@@ -1,0 +1,477 @@
+/* Bellagio admin shell — tokens aligned with static/css/login.css + client reference app chrome */
+
+:root {
+  --navy-deep:   #080E1C;
+  --navy:        #0D1526;
+  --navy-card:   #16213E;
+  --navy-hover:  #1E2D50;
+  --navy-border: rgba(200, 165, 90, 0.18);
+  --gold:        #C8A55A;
+  --gold-light:  #DDB96E;
+  --gold-muted:  rgba(200, 165, 90, 0.25);
+  --cream:       #F0EAD8;
+  --text-p:      #EEE8D8;
+  --text-s:      rgba(238, 232, 216, 0.6);
+  --text-m:      rgba(238, 232, 216, 0.32);
+  --green:       #5CC87C;
+  --red:         #E25C5C;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --header-height: 60px;
+  --sidebar-width: 280px;
+}
+
+/* ─── Base layout ─────────────────────────────────── */
+body.bellagio-admin {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  background-color: var(--navy-deep);
+  color: var(--text-p);
+}
+
+/* ─── Top bar (client .app-header) ─────────────────── */
+.bellagio-admin .top-navbar {
+  background: rgba(13, 21, 38, 0.92) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--navy-border);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+.bellagio-admin .top-navbar .navbar-brand img {
+  height: 32px !important;
+  width: auto;
+  mix-blend-mode: screen;
+  filter: brightness(1.1);
+}
+
+.bellagio-admin .mobile-menu-btn {
+  border-color: var(--navy-border) !important;
+  color: var(--cream) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.bellagio-admin .mobile-menu-btn:hover,
+.bellagio-admin .mobile-menu-btn:focus {
+  background: rgba(200, 165, 90, 0.12) !important;
+  border-color: var(--gold-muted) !important;
+}
+
+.bellagio-admin .user-avatar {
+  background: linear-gradient(135deg, #DDB96E, #8a6030) !important;
+  color: var(--navy-deep) !important;
+  border-radius: 50% !important;
+  width: 34px !important;
+  height: 34px !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.bellagio-admin .user-trigger {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--navy-border);
+}
+
+.bellagio-admin .user-trigger:hover {
+  background: rgba(200, 165, 90, 0.1) !important;
+}
+
+.bellagio-admin .user-trigger .user-name {
+  color: var(--text-p) !important;
+  text-shadow: none;
+}
+
+.bellagio-admin .user-dropdown-header {
+  background: linear-gradient(135deg, var(--navy) 0%, #1a2845 100%) !important;
+}
+
+.bellagio-admin .user-dropdown-header .avatar-lg {
+  border-radius: 8px !important;
+  background: linear-gradient(135deg, #DDB96E, #8a6030) !important;
+  color: var(--navy-deep) !important;
+}
+
+/* ─── Sidebar ─────────────────────────────────────── */
+.bellagio-admin .sidebar {
+  background: var(--navy) !important;
+  border-right: 1px solid var(--navy-border) !important;
+  box-shadow: 4px 0 32px rgba(0, 0, 0, 0.35);
+}
+
+.bellagio-admin .sidebar-header {
+  background: linear-gradient(180deg, var(--navy-card) 0%, var(--navy) 100%) !important;
+  border-bottom: 1px solid var(--navy-border) !important;
+}
+
+.bellagio-admin .sidebar-header h6,
+.bellagio-admin .sidebar-header .text-muted,
+.bellagio-admin .sidebar-header small {
+  color: var(--text-s) !important;
+}
+
+.bellagio-admin .sidebar-collapse-btn {
+  background: rgba(200, 165, 90, 0.1) !important;
+  color: var(--gold) !important;
+}
+
+.bellagio-admin .sidebar-collapse-btn:hover {
+  background: rgba(200, 165, 90, 0.2) !important;
+  color: var(--cream) !important;
+}
+
+.bellagio-admin .sidebar.collapsed .sidebar-section::before {
+  background: var(--navy-border);
+}
+
+.bellagio-admin .sidebar.collapsed .sidebar-section {
+  border-top-color: transparent;
+}
+
+.bellagio-admin .sidebar-menu .nav-link {
+  color: var(--text-p) !important;
+}
+
+.bellagio-admin .sidebar-menu .nav-link:hover {
+  background-color: rgba(200, 165, 90, 0.08) !important;
+  color: var(--cream) !important;
+  border-left-color: var(--gold) !important;
+}
+
+.bellagio-admin .sidebar-menu .nav-link.active {
+  background-color: rgba(200, 165, 90, 0.12) !important;
+  color: var(--cream) !important;
+  border-left-color: var(--gold) !important;
+}
+
+.bellagio-admin .sidebar-menu .nav-link i {
+  color: var(--gold);
+}
+
+.bellagio-admin .sidebar-section {
+  color: var(--gold) !important;
+  border-top-color: var(--navy-border) !important;
+}
+
+.bellagio-admin .sidebar-section:first-child {
+  border-top: none;
+}
+
+/* ─── Main canvas ─────────────────────────────────── */
+.bellagio-admin .main-content {
+  background: radial-gradient(ellipse 90% 80% at 50% 0%, rgba(200, 165, 90, 0.06), transparent 55%),
+    var(--navy-deep);
+  min-height: calc(100vh - var(--header-height));
+}
+
+/* Headings in workspace */
+.bellagio-admin .main-content h1,
+.bellagio-admin .main-content h2,
+.bellagio-admin .main-content h3,
+.bellagio-admin .main-content h4,
+.bellagio-admin .main-content h5,
+.bellagio-admin .main-content h6,
+.bellagio-admin .main-content .card-title {
+  color: var(--cream) !important;
+}
+
+.bellagio-admin .main-content .text-muted {
+  color: var(--text-s) !important;
+}
+
+.bellagio-admin .main-content .text-primary {
+  color: var(--gold) !important;
+}
+
+.bellagio-admin .main-content .text-success {
+  color: var(--green) !important;
+}
+
+.bellagio-admin .main-content .text-danger {
+  color: var(--red) !important;
+}
+
+/* Cards (client .app-card) — dashboard metric/chart cards use own classes */
+.bellagio-admin .main-content .card:not(.metric-card):not(.chart-container) {
+  background: linear-gradient(145deg, #1a2b48, #101e33);
+  border: 1px solid var(--navy-border);
+  border-radius: var(--radius-lg);
+  color: var(--text-p);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+.bellagio-admin .main-content .card.text-bg-success,
+.bellagio-admin .main-content .card.text-bg-danger,
+.bellagio-admin .main-content .card.border-0.shadow-sm[style*='linear-gradient'] {
+  /* circuit breaker marketing cards keep inline gradients */
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.bellagio-admin .main-content .card-header {
+  background: rgba(8, 14, 28, 0.45);
+  border-bottom: 1px solid var(--navy-border);
+  color: var(--cream);
+}
+
+/* Tables */
+.bellagio-admin .main-content .table {
+  color: var(--text-p);
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text-p);
+}
+
+.bellagio-admin .main-content .table thead th {
+  border-color: var(--navy-border);
+  color: var(--text-s);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.bellagio-admin .main-content .table tbody td {
+  border-color: var(--navy-border);
+}
+
+.bellagio-admin .main-content .table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: rgba(200, 165, 90, 0.08);
+  color: var(--cream);
+}
+
+.bellagio-admin .main-content .table-light {
+  --bs-table-bg: rgba(8, 14, 28, 0.55);
+  --bs-table-color: var(--text-s);
+}
+
+/* Forms */
+.bellagio-admin .main-content .form-control,
+.bellagio-admin .main-content .form-select {
+  background: #0f1a2e;
+  border: 1.5px solid var(--navy-border);
+  color: var(--text-p);
+  border-radius: var(--radius-md);
+}
+
+.bellagio-admin .main-content .form-control:focus,
+.bellagio-admin .main-content .form-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200, 165, 90, 0.15);
+  color: var(--text-p);
+}
+
+.bellagio-admin .main-content .form-label {
+  color: var(--text-s);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.bellagio-admin .main-content .form-text {
+  color: var(--text-m);
+}
+
+/* Buttons — login-style gold CTA + navy */
+.bellagio-admin .main-content .btn-primary {
+  background: linear-gradient(135deg, var(--gold-light), #b8924a) !important;
+  border: none !important;
+  color: var(--navy-deep) !important;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+
+.bellagio-admin .main-content .btn-primary:hover {
+  opacity: 0.92;
+  filter: brightness(1.02);
+  color: var(--navy-deep) !important;
+}
+
+.bellagio-admin .main-content .btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--navy-border);
+  color: var(--text-p);
+}
+
+.bellagio-admin .main-content .btn-secondary:hover {
+  background: rgba(200, 165, 90, 0.12);
+  border-color: var(--gold-muted);
+  color: var(--cream);
+}
+
+.bellagio-admin .main-content .btn-danger {
+  border-radius: var(--radius-md);
+}
+
+.bellagio-admin .main-content .btn-outline-navy {
+  border-color: var(--gold-muted) !important;
+  color: var(--gold) !important;
+}
+
+.bellagio-admin .main-content .btn-outline-navy:hover {
+  background: rgba(200, 165, 90, 0.15) !important;
+  color: var(--cream) !important;
+}
+
+.bellagio-admin .btn-gold {
+  background: linear-gradient(135deg, var(--gold-light), #b8924a) !important;
+  border: none !important;
+  color: var(--navy-deep) !important;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+
+.bellagio-admin .btn-gold:hover,
+.bellagio-admin .btn-gold:focus {
+  opacity: 0.92;
+  color: var(--navy-deep) !important;
+}
+
+.bellagio-admin .btn-navy,
+.bellagio-admin .btn-bellagio {
+  background: var(--navy-card) !important;
+  border: 1px solid var(--navy-border) !important;
+  color: var(--cream) !important;
+}
+
+.bellagio-admin .btn-navy:hover,
+.bellagio-admin .btn-bellagio:hover {
+  background: var(--navy-hover) !important;
+  border-color: var(--gold-muted) !important;
+  color: var(--cream) !important;
+}
+
+/* Design system cards */
+.bellagio-admin .card-bellagio {
+  background: linear-gradient(145deg, #1a2b48, #101e33) !important;
+  border: 1px solid var(--navy-border) !important;
+  border-radius: var(--radius-lg) !important;
+}
+
+.bellagio-admin .card-header-bellagio {
+  background: linear-gradient(135deg, var(--navy) 0%, #1a2845 100%) !important;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+}
+
+/* Alerts */
+.bellagio-admin .main-content .alert {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--navy-border);
+}
+
+.bellagio-admin .main-content .alert-info {
+  background: rgba(8, 14, 28, 0.65);
+  color: var(--text-p);
+  border-color: var(--navy-border);
+}
+
+.bellagio-admin .main-content .alert-warning {
+  background: rgba(232, 168, 60, 0.12);
+  color: var(--gold-light);
+  border-color: rgba(200, 165, 90, 0.35);
+}
+
+.bellagio-admin .main-content .alert-success {
+  background: rgba(92, 200, 124, 0.12);
+  color: var(--green);
+}
+
+.bellagio-admin .main-content .alert-danger {
+  background: rgba(226, 92, 92, 0.12);
+  color: #ff8a8a;
+}
+
+/* Modals on dark admin */
+.bellagio-admin .modal-content {
+  background: var(--navy-card);
+  border: 1px solid var(--navy-border);
+  color: var(--text-p);
+}
+
+.bellagio-admin .modal-header,
+.bellagio-admin .modal-footer {
+  border-color: var(--navy-border);
+}
+
+.bellagio-admin .modal-title {
+  color: var(--cream) !important;
+}
+
+.bellagio-admin .modal-body .form-label {
+  color: var(--text-s);
+}
+
+.bellagio-admin .modal-header .btn-close,
+.bellagio-admin .modal-footer .btn-close {
+  filter: invert(1) grayscale(100%) brightness(2);
+  opacity: 0.85;
+}
+
+.bellagio-admin .modal-header .btn-close:hover,
+.bellagio-admin .modal-footer .btn-close:hover {
+  opacity: 1;
+}
+
+/* Dismissible alerts on dark main — default Bootstrap close is nearly invisible */
+.bellagio-admin .main-content .alert-dismissible .btn-close {
+  filter: invert(1) grayscale(100%) brightness(2);
+  opacity: 0.75;
+}
+
+.bellagio-admin .main-content .alert-dismissible .btn-close:hover {
+  opacity: 1;
+}
+
+/* Pagination / badges */
+.bellagio-admin .main-content .page-link {
+  background: var(--navy-card);
+  border-color: var(--navy-border);
+  color: var(--text-p);
+}
+
+.bellagio-admin .main-content .page-item.active .page-link {
+  background: linear-gradient(135deg, var(--gold-light), #b8924a);
+  border-color: transparent;
+  color: var(--navy-deep);
+}
+
+.bellagio-admin .badge.bg-secondary {
+  background: var(--navy-hover) !important;
+  color: var(--text-s) !important;
+}
+
+.bellagio-admin .main-content .text-navy {
+  color: var(--cream) !important;
+}
+
+.bellagio-admin .main-content .text-gold {
+  color: var(--gold) !important;
+}
+
+.bellagio-admin .main-content a.text-navy:hover {
+  color: var(--gold) !important;
+}
+
+.bellagio-admin .main-content .btn-outline-gold {
+  color: var(--gold) !important;
+  border-color: var(--gold-muted) !important;
+  background: transparent !important;
+}
+
+.bellagio-admin .main-content .btn-outline-gold:hover,
+.bellagio-admin .main-content .btn-outline-gold:focus {
+  background: rgba(200, 165, 90, 0.15) !important;
+  color: var(--cream) !important;
+  border-color: var(--gold) !important;
+}
+
+.bellagio-admin .main-content a.btn {
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .bellagio-admin .main-content {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bellagio-admin .top-navbar .container-fluid {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

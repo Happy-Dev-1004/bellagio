@@ -1,0 +1,82 @@
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {% if message.tags == 'error' %}
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {% elif message.tags == 'warning' %}
+            <i class="bi bi-exclamation-triangle me-2"></i>
+        {% elif message.tags == 'success' %}
+            <i class="bi bi-check-circle-fill me-2"></i>
+        {% elif message.tags == 'info' %}
+            <i class="bi bi-info-circle-fill me-2"></i>
+        {% else %}
+            <i class="bi bi-chat-dots me-2"></i>
+        {% endif %}
+        
+        <strong>
+            {% if message.tags == 'error' %}
+                Erro:
+            {% elif message.tags == 'warning' %}
+                Atenção:
+            {% elif message.tags == 'success' %}
+                Sucesso:
+            {% elif message.tags == 'info' %}
+                Informação:
+            {% endif %}
+        </strong>
+        {{ message }}
+        
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    animation: slideInDown 0.4s ease-out;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    color: #856404;
+}
+
+.alert-success {
+    background-color: #d1edff;
+    border-left: 4px solid #28a745;
+    color: #155724;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-left: 4px solid #17a2b8;
+    color: #0c5460;
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+</style>
+{% endif %}

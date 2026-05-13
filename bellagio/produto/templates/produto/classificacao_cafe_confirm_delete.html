@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Classificação de Café - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy">
+        <i class="bi bi-exclamation-triangle icon-gold me-2"></i>
+        Excluir Classificação de Café
+    </h1>
+    <a href="{% url 'produto:classificacao_cafe_list' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card card-bellagio shadow-sm border-danger">
+            <div class="card-header card-header-bellagio bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmar Exclusão
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="bi bi-clipboard-data text-danger mb-3" style="font-size: 3rem;"></i>
+                
+                <p class="mb-3 text-navy">Tem certeza que deseja excluir esta classificação de café?</p>
+                
+                <div class="bg-gold-light p-4 rounded mb-4">
+                    <h6 class="text-navy mb-3">Detalhes da Classificação:</h6>
+                    <div class="row">
+                        <div class="col-md-3 text-start">
+                            <p class="mb-1 text-navy"><strong>Lote:</strong> {{ object.item.codigo_lote }}</p>
+                            <p class="mb-1 text-navy"><strong>Produtor:</strong> {{ object.item.entrada.produtor.nome }}</p>
+                            <p class="mb-1 text-navy"><strong>Sacas:</strong> {{ object.sacas|floatformat:2 }}</p>
+                            <p class="mb-1 text-navy"><strong>Peso:</strong> {{ object.peso|floatformat:3 }} kg</p>
+                        </div>
+                        <div class="col-md-3 text-start">
+                            <p class="mb-1 text-navy"><strong>P 17/18:</strong> {{ object.p17_18|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>P 16 AC:</strong> {{ object.p16_ac|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>MK 9:</strong> {{ object.mk9|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>P 13/16:</strong> {{ object.p13_16|floatformat:1 }}%</p>
+                        </div>
+                        <div class="col-md-3 text-start">
+                            <p class="mb-1 text-navy"><strong>Renda B:</strong> {{ object.renda_b|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>Renda L:</strong> {{ object.renda_l|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>Fundo:</strong> {{ object.fundo|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>Broca:</strong> {{ object.broca|floatformat:1 }}%</p>
+                        </div>
+                        <div class="col-md-3 text-start">
+                            <p class="mb-1 text-navy"><strong>Bebida:</strong> {{ object.get_bebida_display }}</p>
+                            <p class="mb-1 text-navy"><strong>Aprovação:</strong> {{ object.perc_aprovacao|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>% Duro:</strong> {{ object.perc_duro|floatformat:1 }}%</p>
+                            <p class="mb-1 text-navy"><strong>% Riado:</strong> {{ object.perc_riado|floatformat:1 }}%</p>
+                        </div>
+                    </div>
+                    {% if object.observacoes %}
+                    <div class="mt-3 pt-3 border-top border-gold">
+                        <p class="mb-0 text-navy"><strong>Observações:</strong> {{ object.observacoes|truncatechars:200 }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Atenção:</strong> Esta ação não pode ser desfeita. Todos os dados de classificação serão perdidos permanentemente.
+                </div>
+                
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-2">
+                        <i class="bi bi-trash me-1"></i>
+                        Sim, Excluir
+                    </button>
+                    <a href="{% url 'produto:classificacao_cafe_list' %}" class="btn btn-outline-navy">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.nome_fantasia }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="d-flex align-items-center">
+        <div class="me-3">
+            {% if object.logo %}
+                <img src="{{ object.logo.url }}" 
+                     class="rounded-circle border border-2 border-coffee-light" 
+                     style="width: 48px; height: 48px; object-fit: cover;" 
+                     alt="Logo da {{ object.nome_fantasia }}">
+            {% else %}
+                <div class="rounded-circle bg-coffee-light d-flex align-items-center justify-content-center text-white" 
+                     style="width: 48px; height: 48px;">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div>
+            <h1 class="h3 mb-1 text-coffee-dark">{{ object.nome_fantasia }}</h1>
+            <p class="text-muted mb-0">
+                {% if object.ativa %}
+                    <span class="badge bg-plantation-green me-2">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Empresa Ativa
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary me-2">
+                        <i class="bi bi-x-circle-fill me-1"></i>
+                        Inativa
+                    </span>
+                {% endif %}
+                {{ object.razao_social }}
+            </p>
+        </div>
+    </div>
+    <div class="btn-group" role="group">
+        <a class="btn btn-plantation" href="{% url 'empresas:empresa_update' object.pk %}">
+            <i class="bi bi-pencil-square me-2"></i>
+            Editar
+        </a>
+        <a class="btn btn-outline-danger" href="{% url 'empresas:empresa_delete' object.pk %}">
+            <i class="bi bi-trash me-2"></i>
+            Excluir
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light border-0">
+                <h5 class="card-title mb-0 text-coffee-dark">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Informações da Empresa
+                </h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-coffee-dark">
+                        <i class="bi bi-building me-2"></i>
+                        Razão Social
+                    </dt>
+                    <dd class="col-sm-8 mb-3">{{ object.razao_social }}</dd>
+                    
+                    <dt class="col-sm-4 text-coffee-dark">
+                        <i class="bi bi-file-text me-2"></i>
+                        CNPJ
+                    </dt>
+                    <dd class="col-sm-8 mb-3">
+                        <span class="font-monospace">{{ object.cnpj }}</span>
+                    </dd>
+                    
+                    <dt class="col-sm-4 text-coffee-dark">
+                        <i class="bi bi-envelope me-2"></i>
+                        E-mail
+                    </dt>
+                    <dd class="col-sm-8 mb-3">
+                        <a href="mailto:{{ object.email }}" class="text-decoration-none">
+                            {{ object.email }}
+                        </a>
+                    </dd>
+                    
+                    <dt class="col-sm-4 text-coffee-dark">
+                        <i class="bi bi-telephone me-2"></i>
+                        Telefone
+                    </dt>
+                    <dd class="col-sm-8 mb-3">
+                        <a href="tel:{{ object.telefone }}" class="text-decoration-none">
+                            {{ object.telefone }}
+                        </a>
+                    </dd>
+                    
+                    <dt class="col-sm-4 text-coffee-dark">
+                        <i class="bi bi-geo-alt me-2"></i>
+                        Endereço
+                    </dt>
+                    <dd class="col-sm-8 mb-0">
+                        {{ object.endereco }}, {{ object.numero }}<br>
+                        {{ object.bairro }} - {{ object.cidade }}/{{ object.estado }}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light border-0">
+                <h5 class="card-title mb-0 text-coffee-dark">
+                    <i class="bi bi-image me-2"></i>
+                    Logo da Empresa
+                </h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                {% if object.logo %}
+                    <img src="{{ object.logo.url }}" 
+                         class="img-fluid rounded shadow-sm" 
+                         style="max-height: 200px;" 
+                         alt="Logo da {{ object.nome_fantasia }}">
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="bi bi-image display-1 opacity-25 mb-3"></i>
+                        <p class="mb-0">Nenhuma logo cadastrada</p>
+                        <small>Faça upload de uma logo na edição</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

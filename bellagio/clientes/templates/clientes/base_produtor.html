@@ -1,0 +1,573 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Portal do Produtor - Bellagio Corretora{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            /* Bellagio Brand Colors */
+            --primary-navy: #1A1D35;
+            --gold-brass: #BC9B5F;
+            --navy-light: #2A2F47;
+            --gold-light: #D4B373;
+            --gold-dark: #A08449;
+            
+            /* System colors enhanced with brand palette */
+            --bs-primary: #1A1D35;
+            --bs-secondary: #BC9B5F;
+            --bs-success: #198754;
+            --bs-danger: #dc3545;
+            --bs-warning: #BC9B5F;
+            --bs-info: #0dcaf0;
+            --bs-light: #f8f9fa;
+            --bs-dark: #1A1D35;
+            
+            /* Layout Variables */
+            --header-height: 60px;
+            
+            /* Legacy mappings for compatibility */
+            --coffee-dark: #1A1D35;
+            --coffee-medium: #2A2F47;
+            --coffee-light: #BC9B5F;
+            --plantation-green: #1A1D35;
+            --plantation-light: #2A2F47;
+            --earth-beige: #D4B373;
+            --cream: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: var(--primary-navy);
+        }
+        
+        /* Header - Mesmo estilo do Admin */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            background: linear-gradient(135deg, #1A1D35 0%, #2A3155 100%);
+            background-blend-mode: overlay;
+            color: white;
+            height: var(--header-height);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .top-navbar .navbar-brand {
+            color: white !important;
+            font-weight: 600;
+            padding-left: 0;
+            transition: all 0.3s ease;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .top-navbar .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            margin: 0 0.5rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .top-navbar .navbar-nav .nav-link:hover {
+            background-color: rgba(255,255,255,0.2);
+            color: white !important;
+        }
+
+        .portal-nav-badge {
+            border: 1px solid var(--gold-brass);
+            background: transparent !important;
+            color: var(--gold-brass) !important;
+            font-size: 0.65rem !important;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+        }
+        .portal-nav-sair:hover {
+            color: #fff !important;
+        }
+
+        .navbar-brand {
+            height: fit-content;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--gold-light) !important;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 30px rgba(26, 29, 53, 0.15);
+            background: white;
+            border-radius: 12px;
+        }
+
+        .dropdown-item {
+            color: var(--primary-navy);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            margin: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, var(--gold-brass) 0%, var(--gold-light) 100%);
+            color: white;
+        }
+
+        /* Action Cards */
+        .action-card {
+            transition: all 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(26, 29, 53, 0.08);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(26, 29, 53, 0.15);
+        }
+
+        .action-card .card-body {
+            padding: 2rem;
+        }
+
+        .action-card .display-6 {
+            font-size: 3rem;
+            font-weight: 300;
+            color: var(--primary-navy);
+        }
+
+        .action-card.secondary {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+            color: white;
+        }
+
+        .action-card .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: var(--primary-navy);
+        }
+
+        .action-card.secondary .icon {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .action-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+        }
+
+        .action-card.secondary .value {
+            color: white;
+        }
+
+        /* Modern Cards */
+        .modern-card, .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(26, 29, 53, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .modern-card:hover, .card:hover {
+            box-shadow: 0 15px 35px rgba(26, 29, 53, 0.15);
+        }
+
+        .modern-card .card-header, .card-header {
+            border: none;
+            border-radius: 15px 15px 0 0;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+            color: white;
+        }
+
+        /* Chart Improvements */
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        /* News Items */
+        .news-item {
+            border-left: 4px solid var(--gold-brass);
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transition: all 0.3s ease;
+            border-radius: 0 12px 12px 0;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gold-light);
+        }
+
+        .news-item:hover {
+            border-left-color: var(--primary-navy);
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(26, 29, 53, 0.1);
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-title {
+            color: var(--primary-navy);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .news-title:hover {
+            color: var(--gold-brass);
+        }
+
+        .news-meta {
+            font-size: 0.75rem;
+            color: var(--gold-dark);
+        }
+
+        /* Button Improvements */
+        .btn-plantation {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+            border: none;
+            color: white;
+            font-weight: 500;
+            padding: 12px 28px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-plantation:hover {
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--primary-navy) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 29, 53, 0.3);
+            color: white;
+        }
+
+        .btn-outline-plantation {
+            border: 2px solid var(--gold-brass);
+            color: var(--gold-brass);
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-plantation:hover {
+            background: var(--gold-brass);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(188, 155, 95, 0.3);
+        }
+
+        .btn-coffee {
+            background: linear-gradient(135deg, var(--primary-navy), var(--navy-light));
+            border: none;
+            color: white;
+        }
+
+        .btn-coffee:hover {
+            background: linear-gradient(135deg, var(--navy-light), var(--gold-brass));
+            color: white;
+        }
+
+        /* WhatsApp button */
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            background: #22C55E;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .whatsapp-btn i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--primary-navy);
+            font-weight: 600;
+        }
+
+        .text-muted {
+            color: var(--gold-dark) !important;
+        }
+
+        /* Custom Text Colors */
+        .text-plantation {
+            color: var(--primary-navy) !important;
+        }
+
+        .text-plantation-light {
+            color: var(--navy-light) !important;
+        }
+
+        .text-plantation-dark {
+            color: var(--primary-navy) !important;
+        }
+
+        .text-plantation-green {
+            color: var(--primary-navy) !important;
+        }
+
+        .text-coffee-dark {
+            color: var(--primary-navy) !important;
+        }
+
+        .text-coffee-medium {
+            color: var(--gold-brass) !important;
+        }
+
+        .text-coffee-light {
+            color: var(--gold-light) !important;
+        }
+
+        /* Background Colors */
+        .bg-plantation {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%) !important;
+        }
+
+        .bg-plantation-light {
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--primary-navy) 100%) !important;
+        }
+
+        .bg-coffee-light {
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-brass) 100%) !important;
+        }
+
+        /* Forms */
+        .form-label {
+            color: var(--primary-navy);
+            font-weight: 500;
+        }
+
+        .form-control:focus {
+            border-color: var(--gold-brass);
+            box-shadow: 0 0 0 0.2rem rgba(188, 155, 95, 0.25);
+        }
+
+        /* Tables */
+        .table {
+            color: var(--primary-navy);
+        }
+
+        .table th {
+            background: linear-gradient(135deg, var(--gold-brass) 0%, var(--gold-light) 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 0.5em 0.8em;
+            border-radius: 20px;
+        }
+
+        .badge.bg-primary {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%) !important;
+        }
+
+        .badge.bg-warning {
+            background: linear-gradient(135deg, var(--gold-brass) 0%, var(--gold-light) 100%) !important;
+            color: white !important;
+        }
+
+        /* Content wrapper */
+        .content-wrapper {
+            margin-top: 90px;
+            padding: 30px;
+            background: white;
+            margin: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(26, 29, 53, 0.1);
+        }
+
+        /* Animações */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        /* Alert improvements */
+        .alert {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(26, 29, 53, 0.08);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-brass) 100%);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .action-card {
+                margin-bottom: 20px;
+            }
+            
+            .action-card .card-body {
+                padding: 1.5rem;
+            }
+            
+            .action-card .display-6 {
+                font-size: 2rem;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            .top-bar {
+                height: 60px;
+            }
+            
+            .navbar-custom {
+                height: 60px;
+                padding: 0.5rem 0;
+            }
+            
+            .content-wrapper {
+                margin: 10px;
+                padding: 20px;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top Navigation - Mesmo estilo do Admin -->
+    <nav class="navbar navbar-expand-lg top-navbar">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <a class="navbar-brand" href="{% url 'clientes:produtor_dashboard' %}" style="margin-left: 0;">
+                    <img src="{% static 'images/logo-horizontal.png' %}" alt="Bellagio Logo" style="height: 35px;">
+                </a>
+                <span class="badge ms-3 portal-nav-badge text-uppercase">Portal do Produtor</span>
+            </div>
+            
+            <div class="navbar-nav ms-auto d-flex flex-row align-items-center gap-2 gap-md-3">
+                <form method="post" action="{% url 'usuarios:logout' %}" class="d-none d-sm-inline m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link nav-link py-0 border-0 text-white-50 small text-decoration-none portal-nav-sair">Sair</button>
+                </form>
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        {% if user.perfil.foto %}
+                            <img src="{{ user.perfil.foto.url }}"
+                                 class="me-2 rounded-circle"
+                                 style="width:36px; height:36px; object-fit:cover; object-position:center;
+                                        display:block;
+                                        box-shadow: 0 2px 8px rgba(26,29,53,0.35);">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center me-2 rounded-circle text-white fw-bold flex-shrink-0"
+                                 style="width:36px; height:36px; background:var(--gold-brass); font-size:0.85rem;">
+                                {{ user.first_name.0|default:user.username.0|upper }}
+                            </div>
+                        {% endif %}
+                        <span class="d-none d-sm-inline">{{ user.get_full_name|default:user.username }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'clientes:perfil_produtor' %}">
+                            <i class="bi bi-person me-2"></i>Meu Perfil
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'usuarios:password_change' %}">
+                            <i class="bi bi-key me-2"></i>Alterar Senha
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'usuarios:logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Sair
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid produtor-main-shell" style="margin-top: 70px; min-height: calc(100vh - 100px);">
+        <div class="row g-0">
+            <div class="col-12">
+                <div class="{% block content_wrapper_class %}content-wrapper{% endblock %}">
+                    <!-- Messages -->
+                    {% if messages %}
+                        <div class="messages mb-4">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% block content %}
+                    {% endblock %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

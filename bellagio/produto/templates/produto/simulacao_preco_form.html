@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-navy fw-bold">
+            <i class="bi bi-calculator me-2 icon-gold"></i>
+            {% if object %}Editar Simulação{% else %}Nova Simulação de Preço{% endif %}
+        </h1>
+        <a href="{% url 'produto:simulacao_preco_list' %}" class="btn btn-outline-navy">
+            <i class="bi bi-arrow-left me-1"></i> Voltar
+        </a>
+    </div>
+    
+    <div class="card card-bellagio">
+        <div class="card-body">
+            <form method="post" id="simulacao-form">
+                {% csrf_token %}
+                
+                <div class="card mb-4" style="border: none;">
+                    <div class="card-header card-header-bellagio">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Referências de Mercado
+                        </h5>
+                    </div>
+                    <div class="card-body bg-light">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.cotacao_bolsa.id_for_label }}" class="form-label text-navy fw-bold">Cotação da Bolsa</label>
+                                    {{ form.cotacao_bolsa }}
+                                    {% if form.cotacao_bolsa.errors %}
+                                        <div class="text-danger mt-1">{{ form.cotacao_bolsa.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.cotacao_dolar.id_for_label }}" class="form-label text-navy fw-bold">Cotação do Dólar</label>
+                                    {{ form.cotacao_dolar }}
+                                    {% if form.cotacao_dolar.errors %}
+                                        <div class="text-danger mt-1">{{ form.cotacao_dolar.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.bolsa_valor.id_for_label }}" class="form-label text-navy fw-bold">Valor Bolsa</label>
+                                    {{ form.bolsa_valor }}
+                                    {% if form.bolsa_valor.errors %}
+                                        <div class="text-danger mt-1">{{ form.bolsa_valor.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.dolar_valor.id_for_label }}" class="form-label text-navy fw-bold">Valor do Dólar</label>
+                                    {{ form.dolar_valor }}
+                                    {% if form.dolar_valor.errors %}
+                                        <div class="text-danger mt-1">{{ form.dolar_valor.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.taxa_manual.id_for_label }}" class="form-label text-navy fw-bold">Taxa Manual</label>
+                                    {{ form.taxa_manual }}
+                                    {% if form.taxa_manual.errors %}
+                                        <div class="text-danger mt-1">{{ form.taxa_manual.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.qualidade_cafe.id_for_label }}" class="form-label text-navy fw-bold">Qualidade do Café</label>
+                            {{ form.qualidade_cafe }}
+                            {% if form.qualidade_cafe.errors %}
+                                <div class="text-danger">{{ form.qualidade_cafe.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Diferencial será aplicado automaticamente</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-navy fw-bold">Diferencial Aplicado</label>
+                            <div class="form-control bg-light text-navy" id="diferencial-display">
+                                <span id="diferencial-valor">Selecione uma qualidade</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card" style="border-left: 4px solid #BC9B5F;">
+                            <div class="card-body bg-light">
+                                <h6 class="text-navy fw-bold">
+                                    <i class="bi bi-clipboard-data me-2 icon-gold"></i>
+                                    Resultado da Simulação:
+                                </h6>
+                                <div id="resultado-simulacao">
+                                    <p class="mb-1 text-navy">Resultado 1 (Bolsa - Diferencial): <span id="resultado1" class="fw-bold text-gold">-</span></p>
+                                    <p class="mb-1 text-navy">Resultado 2 (Resultado 1 × Taxa): <span id="resultado2" class="fw-bold text-gold">-</span></p>
+                                    <p class="mb-0 h5 text-navy">Proposta Final (R$/saca): <span class="badge badge-gold fs-5">R$ <span id="proposta">-</span></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3 mt-3">
+                    <label for="{{ form.observacoes.id_for_label }}" class="form-label text-navy fw-bold">Observações</label>
+                    {{ form.observacoes }}
+                    {% if form.observacoes.errors %}
+                        <div class="text-danger">{{ form.observacoes.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-gold" onclick="calcularSimulacao()">
+                        <i class="bi bi-calculator me-1"></i> Calcular Prévia
+                    </button>
+                    <div>
+                        <a href="{% url 'produto:simulacao_preco_list' %}" class="btn btn-outline-navy me-2">Cancelar</a>
+                        <button type="submit" class="btn btn-gold">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if object %}Atualizar{% else %}Salvar{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script id="qualidades-data" type="application/json">{{ qualidades_json|safe }}</script>
+<script>
+function calcularSimulacao() {
+    const bolsaValor = parseFloat(document.getElementById('{{ form.bolsa_valor.id_for_label }}').value) || 0;
+    const qualidadeSelect = document.getElementById('{{ form.qualidade_cafe.id_for_label }}');
+    const valorManual = parseFloat(document.getElementById('{{ form.valor_manual.id_for_label }}').value) || 0;
+    const taxaManual = parseFloat(document.getElementById('{{ form.taxa_manual.id_for_label }}').value) || 0;
+    const dolarValor = parseFloat(document.getElementById('{{ form.dolar_valor.id_for_label }}').value) || 0;
+    
+    // Determinar o diferencial a usar
+    const qualidadesMap = JSON.parse(document.getElementById('qualidades-data')?.textContent || '{}');
+    let diferencial = 0;
+    if (qualidadeSelect && qualidadeSelect.value) {
+        diferencial = parseFloat(qualidadesMap[qualidadeSelect.value] || 0);
+        const qualText = qualidadeSelect.options[qualidadeSelect.selectedIndex]?.text || 'Qualidade';
+        document.getElementById('diferencial-valor').textContent = 
+            `${diferencial >= 0 ? '+' : ''}${diferencial.toFixed(4)} (${qualText})`;
+    } else if (valorManual) {
+        diferencial = valorManual;
+        document.getElementById('diferencial-valor').textContent = 
+            `${diferencial >= 0 ? '+' : ''}${diferencial.toFixed(4)} (Manual)`;
+    } else if (valorManual) {
+        diferencial = valorManual;
+        document.getElementById('diferencial-valor').textContent = 
+            `${diferencial >= 0 ? '+' : ''}${diferencial.toFixed(4)} (Manual)`;
+    } else {
+        document.getElementById('diferencial-valor').textContent = 'Selecione uma qualidade ou insira valor manual';
+    }
+    
+    const resultado1 = bolsaValor - diferencial;
+    const resultado2 = resultado1 * taxaManual;
+    const proposta = resultado2 * dolarValor;
+    
+    document.getElementById('resultado1').textContent = resultado1.toFixed(4);
+    document.getElementById('resultado2').textContent = resultado2.toFixed(4);
+    document.getElementById('proposta').textContent = proposta.toFixed(2);
+}
+
+function preencherValoresAutomaticos() {
+    // Preencher valor da bolsa baseado na cotação selecionada
+    const cotacaoBolsaSelect = document.getElementById('{{ form.cotacao_bolsa.id_for_label }}');
+    const bolsaValorInput = document.getElementById('{{ form.bolsa_valor.id_for_label }}');
+    
+    if (cotacaoBolsaSelect && bolsaValorInput && cotacaoBolsaSelect.selectedOptions.length > 0) {
+        const selectedOption = cotacaoBolsaSelect.selectedOptions[0];
+        const valorText = selectedOption.textContent;
+        // Extrair valor numérico do texto da opção (formato: "Bolsa dd/mm/yyyy hh:mm = valor")
+        const valorMatch = valorText.match(/=\s*([\d.,]+)/);
+        if (valorMatch) {
+            const valor = valorMatch[1].replace(',', '.');
+            bolsaValorInput.value = valor;
+        }
+    }
+    
+    // Preencher valor do dólar baseado na cotação selecionada
+    const cotacaoDolarSelect = document.getElementById('{{ form.cotacao_dolar.id_for_label }}');
+    const dolarValorInput = document.getElementById('{{ form.dolar_valor.id_for_label }}');
+    
+    if (cotacaoDolarSelect && dolarValorInput && cotacaoDolarSelect.selectedOptions.length > 0) {
+        const selectedOption = cotacaoDolarSelect.selectedOptions[0];
+        const valorText = selectedOption.textContent;
+        // Extrair valor numérico do texto da opção (formato: "Dólar dd/mm/yyyy hh:mm = valor")
+        const valorMatch = valorText.match(/=\s*([\d.,]+)/);
+        if (valorMatch) {
+            const valor = valorMatch[1].replace(',', '.');
+            dolarValorInput.value = valor;
+        }
+    }
+}
+
+// Calcular automaticamente quando os valores mudarem
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Mapa de diferenciais carregado via JSON script
+    
+    // Preencher valores automáticos na primeira carga (para nova simulação)
+    {% if not object %}
+    preencherValoresAutomaticos();
+    {% endif %}
+    
+    // Event listeners para recalcular quando valores mudarem
+    ['{{ form.bolsa_valor.id_for_label }}', '{{ form.valor_manual.id_for_label }}', '{{ form.taxa_manual.id_for_label }}', '{{ form.dolar_valor.id_for_label }}'].forEach(function(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.addEventListener('input', calcularSimulacao);
+            element.addEventListener('change', calcularSimulacao);
+        }
+    });
+    
+    // Event listener para qualidade do café
+    const qualidadeSelect = document.getElementById('{{ form.qualidade_cafe.id_for_label }}');
+    if (qualidadeSelect) {
+        qualidadeSelect.addEventListener('change', function() {
+            // Limpar valor manual quando selecionar qualidade
+            if (this.value) {
+                document.getElementById('{{ form.valor_manual.id_for_label }}').value = '';
+            }
+            calcularSimulacao();
+        });
+    }
+    
+    // Event listener para valor manual
+    const valorManualInput = document.getElementById('{{ form.valor_manual.id_for_label }}');
+    if (valorManualInput) {
+        valorManualInput.addEventListener('input', function() {
+            // Limpar seleção de qualidade quando digitar valor manual
+            if (this.value && qualidadeSelect) {
+                qualidadeSelect.value = '';
+            }
+            calcularSimulacao();
+        });
+    }
+    
+    // Event listeners para preencher valores quando cotações mudarem
+    const cotacaoBolsaSelect = document.getElementById('{{ form.cotacao_bolsa.id_for_label }}');
+    const cotacaoDolarSelect = document.getElementById('{{ form.cotacao_dolar.id_for_label }}');
+    
+    if (cotacaoBolsaSelect) {
+        cotacaoBolsaSelect.addEventListener('change', function() {
+            const bolsaValorInput = document.getElementById('{{ form.bolsa_valor.id_for_label }}');
+            if (this.value && bolsaValorInput) {
+                const selectedOption = this.selectedOptions[0];
+                const valorText = selectedOption.textContent;
+                // Buscar padrão "= valor" no texto
+                const valorMatch = valorText.match(/=\s*([\d.,]+)/);
+                if (valorMatch) {
+                    let valor = valorMatch[1].replace(',', '.');
+                    bolsaValorInput.value = parseFloat(valor);
+                    calcularSimulacao();
+                }
+            }
+        });
+    }
+    
+    if (cotacaoDolarSelect) {
+        cotacaoDolarSelect.addEventListener('change', function() {
+            const dolarValorInput = document.getElementById('{{ form.dolar_valor.id_for_label }}');
+            if (this.value && dolarValorInput) {
+                const selectedOption = this.selectedOptions[0];
+                const valorText = selectedOption.textContent;
+                // Buscar padrão "= valor" no texto
+                const valorMatch = valorText.match(/=\s*([\d.,]+)/);
+                if (valorMatch) {
+                    let valor = valorMatch[1].replace(',', '.');
+                    dolarValorInput.value = parseFloat(valor);
+                    calcularSimulacao();
+                }
+            }
+        });
+    }
+    
+    // Calcular inicialmente se há valores
+    calcularSimulacao();
+});
+</script>
+{% endblock %}

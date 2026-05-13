@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Setup de Crawlers Padrão{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+.setup-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+.setup-card:hover {
+    border-color: #007bff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,123,255,0.15);
+}
+.feature-check {
+    color: #28a745;
+    margin-right: 0.5rem;
+}
+.fonte-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.fonte-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,123,255,0.15);
+}
+.fonte-card.selected {
+    border: 2px solid #007bff;
+    box-shadow: 0 0 15px rgba(0,123,255,0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h1 class="mb-3">
+            <i class="bi bi-magic text-primary"></i> 
+            Setup de Crawlers Padrão
+        </h1>
+        <p class="lead text-muted">
+            Configure automaticamente crawlers otimizados para coleta de cotações
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="alert alert-info mb-4">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>Setup Automático:</strong> Configure crawlers pré-definidos para começar rapidamente.
+                Escolha entre duas fontes de dados confiáveis.
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Seleção da Fonte -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-database"></i> Selecione a Fonte dos Dados</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card fonte-card border-primary h-100 selected">
+                                    <div class="card-body text-center">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="fonte" id="fonte_bcb" value="bcb" checked>
+                                            <label class="form-check-label w-100" for="fonte_bcb">
+                                                <i class="bi bi-bank text-success" style="font-size: 2rem;"></i>
+                                                <h5 class="mt-2">API Banco Central</h5>
+                                                <p class="text-muted small">
+                                                    Fonte oficial e confiável.<br>
+                                                    Dados sempre atualizados do BCB.<br>
+                                                    <strong>Recomendado para dólar</strong>
+                                                </p>
+                                                <div class="mt-2">
+                                                    <span class="badge bg-success">Oficial</span>
+                                                    <span class="badge bg-info">JSON API</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card fonte-card border-secondary h-100">
+                                    <div class="card-body text-center">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="fonte" id="fonte_investing" value="investing">
+                                            <label class="form-check-label w-100" for="fonte_investing">
+                                                <i class="bi bi-globe text-primary" style="font-size: 2rem;"></i>
+                                                <h5 class="mt-2">Investing.com</h5>
+                                                <p class="text-muted small">
+                                                    Fonte global de cotações.<br>
+                                                    Inclui café e dólar.<br>
+                                                    <strong>Para múltiplas commodities</strong>
+                                                </p>
+                                                <div class="mt-2">
+                                                    <span class="badge bg-warning text-dark">Web Scraping</span>
+                                                    <span class="badge bg-primary">Múltiplas fontes</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhes dos Crawlers BCB -->
+                <div class="card mb-4" id="detalhes_bcb">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-list-check"></i> Crawlers que serão criados - API BCB</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong><i class="bi bi-currency-dollar text-success me-2"></i>Cotação Dólar - Banco Central do Brasil</strong><br>
+                                    <small class="text-muted">API oficial do BCB - Dados PTAX atualizados diariamente</small>
+                                </div>
+                                <span class="badge bg-success">JSON API</span>
+                            </li>
+                        </ul>
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Sobre a API do BCB:</strong> Usa dados oficiais do Sistema de Expectativas de Mercado do Banco Central. 
+                            A cotação é atualizada com os valores PTAX, que são as cotações de fechamento divulgadas pelo BCB.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhes dos Crawlers Investing -->
+                <div class="card mb-4" id="detalhes_investing" style="display: none;">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-list-check"></i> Crawlers que serão criados - Investing.com</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong><i class="bi bi-cup-hot text-warning me-2"></i>Café Arábica - Investing.com</strong><br>
+                                    <small class="text-muted">Cotação da bolsa de café - Coffee C Futures</small>
+                                </div>
+                                <span class="badge bg-warning text-dark">HTML Scraping</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong><i class="bi bi-currency-dollar text-success me-2"></i>USD/BRL - Investing.com</strong><br>
+                                    <small class="text-muted">Cotação do dólar americano em tempo real</small>
+                                </div>
+                                <span class="badge bg-warning text-dark">HTML Scraping</span>
+                            </li>
+                        </ul>
+                        <div class="alert alert-warning mt-3">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Atenção:</strong> Web scraping pode ser menos estável que APIs oficiais. 
+                            Monitore regularmente o funcionamento e ajuste seletores se necessário.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informações Técnicas -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-gear"></i> Configurações Técnicas</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary">API Banco Central:</h6>
+                                <ul class="small">
+                                    <li>Endpoint oficial do BCB</li>
+                                    <li>Formato JSON estruturado</li>
+                                    <li>Dados PTAX atualizados diariamente</li>
+                                    <li>Alta confiabilidade e estabilidade</li>
+                                    <li>Timeout de 30 segundos</li>
+                                    <li>Validação de valores (3.00-10.00 BRL)</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-primary">Investing.com:</h6>
+                                <ul class="small">
+                                    <li>Seletores CSS otimizados</li>
+                                    <li>Headers HTTP customizados</li>
+                                    <li>User-Agent realista</li>
+                                    <li>Periodicidade configurável</li>
+                                    <li>Múltiplas commodities</li>
+                                    <li>Monitoramento de mudanças</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="text-center mb-4">
+                    <button type="submit" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-magic"></i> Criar Crawlers Selecionados
+                    </button>
+                    <a href="{% url 'produto:crawler_list' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-arrow-left"></i> Voltar para Lista
+                    </a>
+                </div>
+            </form>
+
+            <!-- Próximos Passos -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-list-check text-success"></i> Próximos Passos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-success">Após a criação:</h6>
+                            <ol class="small">
+                                <li>Acesse a lista de crawlers</li>
+                                <li>Teste cada crawler manualmente</li>
+                                <li>Verifique se os valores estão sendo extraídos corretamente</li>
+                                <li>Ative os crawlers desejados</li>
+                                <li>Configure agendamentos automáticos</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Monitoramento:</h6>
+                            <ol class="small">
+                                <li>Use o Cockpit para acompanhar execuções</li>
+                                <li>Verifique regularmente as taxas de sucesso</li>
+                                <li>Analise logs de erro quando necessário</li>
+                                <li>Ajuste periodicidade conforme necessário</li>
+                                <li>Mantenha configurações atualizadas</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fonteInputs = document.querySelectorAll('input[name="fonte"]');
+    const detalhesBcb = document.getElementById('detalhes_bcb');
+    const detalhesInvesting = document.getElementById('detalhes_investing');
+    const fonteCards = document.querySelectorAll('.fonte-card');
+    
+    // Função para alternar visibilidade dos detalhes
+    function toggleDetailsSection() {
+        const fonteSelecionada = document.querySelector('input[name="fonte"]:checked');
+        
+        // Atualizar visual dos cards
+        fonteCards.forEach(card => card.classList.remove('selected'));
+        
+        if (fonteSelecionada) {
+            if (fonteSelecionada.value === 'bcb') {
+                detalhesBcb.style.display = 'block';
+                detalhesInvesting.style.display = 'none';
+                document.querySelector('#fonte_bcb').closest('.fonte-card').classList.add('selected');
+            } else {
+                detalhesBcb.style.display = 'none';
+                detalhesInvesting.style.display = 'block';
+                document.querySelector('#fonte_investing').closest('.fonte-card').classList.add('selected');
+            }
+        }
+    }
+    
+    // Event listeners para os inputs de radio
+    fonteInputs.forEach(input => {
+        input.addEventListener('change', toggleDetailsSection);
+    });
+    
+    // Event listeners para os cards (torná-los clicáveis)
+    fonteCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+                toggleDetailsSection();
+            }
+        });
+    });
+    
+    // Executar uma vez no carregamento para configurar estado inicial
+    toggleDetailsSection();
+});
+</script>
+{% endblock %}

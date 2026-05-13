@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-navy">Simulações de Preço</h1>
+        <div>
+            <a href="{% url 'produto:simulacao_preco_create' %}" class="btn btn-gold">
+                <i class="bi bi-calculator me-1"></i> Nova Simulação
+            </a>
+        </div>
+    </div>
+    
+    <div class="card card-bellagio">
+        <div class="card-header card-header-bellagio">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-list-ul me-2"></i>
+                Lista de Simulações
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="text-navy">
+                            <th>Qualidade</th>
+                            <th>Diferencial</th>
+                            <th>Bolsa</th>
+                            <th>Taxa</th>
+                            <th>Dólar</th>
+                            <th>Proposta (R$/saca)</th>
+                            <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for simulacao in page_obj %}
+                            <tr>
+                                <td>
+                                    {% if simulacao.qualidade_cafe %}
+                                        <span class="badge badge-navy">{{ simulacao.qualidade_cafe.codigo }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Manual</span>
+                                    {% endif %}
+                                    <br><small class="text-muted">{{ simulacao.criado_em|date:"d/m/Y H:i" }}</small>
+                                </td>
+                                <td>
+                                    {% if simulacao.qualidade_cafe %}
+                                        <span class="badge badge-gold">{{ simulacao.diferencial_usado|floatformat:4 }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ simulacao.valor_manual|default:0|floatformat:4 }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-secondary">{{ simulacao.bolsa_valor|floatformat:4 }}</span></td>
+                                <td><span class="badge badge-gold">{{ simulacao.taxa_manual|floatformat:6 }}</span></td>
+                                <td><span class="badge badge-navy">{{ simulacao.dolar_valor|floatformat:4 }}</span></td>
+                                <td>
+                                    <span class="badge bg-gold-gradient text-navy fs-6 p-2">
+                                        <i class="bi bi-currency-dollar me-1"></i>
+                                        R$ {{ simulacao.proposta|floatformat:2 }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group" aria-label="Ações">
+                                        <a href="{% url 'produto:simulacao_preco_detail' simulacao.pk %}" 
+                                           class="btn btn-outline-navy btn-sm" 
+                                           title="Visualizar">
+                                            <i class="bi bi-eye me-1"></i>Ver
+                                        </a>
+                                        <a href="{% url 'produto:simulacao_preco_edit' simulacao.pk %}" 
+                                           class="btn btn-navy btn-sm" 
+                                           title="Editar">
+                                            <i class="bi bi-pencil me-1"></i>Editar
+                                        </a>
+                                        <a href="{% url 'produto:simulacao_preco_delete' simulacao.pk %}" 
+                                           class="btn btn-outline-gold btn-sm" 
+                                           title="Excluir">
+                                            <i class="bi bi-trash me-1"></i>Excluir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Navegação de páginas">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link bg-navy border-navy">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link text-navy" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-calculator icon-gold mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="text-navy">Nenhuma simulação cadastrada</h5>
+                    <p class="text-muted">Faça a primeira simulação de preço.</p>
+                    <a href="{% url 'produto:simulacao_preco_create' %}" class="btn btn-gold">
+                        <i class="bi bi-calculator me-1"></i> Fazer Primeira Simulação
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

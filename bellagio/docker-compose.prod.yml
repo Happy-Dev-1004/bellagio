@@ -1,0 +1,115 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    command: postgres -c max_connections=200
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-corretora}
+      POSTGRES_USER: ${POSTGRES_USER:-bellagio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bellagio} -d ${POSTGRES_DB:-corretora}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    image: ${IMAGE_TAG:-bellagio:latest}
+    command: gunicorn corretora.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile -
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+    env_file:
+      - .env.prod
+    environment:
+      DJANGO_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/usuarios/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  celery_worker:
+    image: ${IMAGE_TAG:-bellagio:latest}
+    command: celery -A corretora worker -l warning -Q crawlers,default --concurrency=2
+    volumes:
+      - media_data:/app/media
+    env_file:
+      - .env.prod
+    environment:
+      DJANGO_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: always
+
+  celery_beat:
+    image: ${IMAGE_TAG:-bellagio:latest}
+    command: celery -A corretora beat -l warning --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    env_file:
+      - .env.prod
+    environment:
+      DJANGO_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: always
+
+  flower:
+    image: ${IMAGE_TAG:-bellagio:latest}
+    command: celery -A corretora flower --port=5555 --basic-auth=${FLOWER_USER:-admin}:${FLOWER_PASSWORD:-changeme}
+    env_file:
+      - .env.prod
+    environment:
+      DJANGO_ENV: production
+    depends_on:
+      - redis
+    restart: always
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_data:/var/www/static:ro
+      - media_data:/var/www/media:ro
+      - certbot_data:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+    depends_on:
+      - web
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
+  media_data:
+  static_data:
+  certbot_data:
+  certbot_www:

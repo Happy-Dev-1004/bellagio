@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Cliente{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="text-navy"><i class="bi bi-trash icon-gold me-2"></i> {{ title }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'clientes:list' %}" class="text-gold">Clientes</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'clientes:detail' cliente.pk %}" class="text-gold">{{ cliente.nome_display }}</a></li>
+                    <li class="breadcrumb-item active text-navy">Excluir</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'clientes:detail' cliente.pk %}" class="btn btn-outline-navy">
+                <i class="bi bi-arrow-left me-1"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Aviso de Exclusão -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card card-bellagio border-danger">
+                <div class="card-header card-header-bellagio bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i> Confirmar Exclusão
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <h6 class="alert-heading">Atenção!</h6>
+                        <p>Você está prestes a excluir o cliente <strong>{{ cliente.nome_display }}</strong>.</p>
+                        <hr>
+                        <p class="mb-0">Esta ação <strong>não pode ser desfeita</strong>. Todos os dados relacionados a este cliente serão permanentemente removidos:</p>
+                        <ul class="mt-2 mb-0">
+                            <li>Informações pessoais/jurídicas</li>
+                            <li>Endereços cadastrados ({{ cliente.enderecos.count }})</li>
+                            <li>Contatos cadastrados ({{ cliente.contatos.count }})</li>
+                            {% if cliente.usuario %}
+                            <li><strong>O vínculo com o usuário "{{ cliente.usuario.username }}" será removido</strong></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+
+                    <!-- Resumo do Cliente -->
+                    <div class="card bg-gold-light mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title text-navy">Resumo do Cliente:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-4 text-navy">Nome:</dt>
+                                        <dd class="col-sm-8 text-navy">{{ cliente.nome_display }}</dd>
+                                        
+                                        <dt class="col-sm-4 text-navy">Tipo:</dt>
+                                        <dd class="col-sm-8 text-navy">{{ cliente.get_tipo_pessoa_display }}</dd>
+                                        
+                                        <dt class="col-sm-4 text-navy">Documento:</dt>
+                                        <dd class="col-sm-8 text-navy">{{ cliente.documento_principal|default:"-" }}</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-4 text-navy">E-mail:</dt>
+                                        <dd class="col-sm-8 text-navy">{{ cliente.email|default:"-" }}</dd>
+                                        
+                                        <dt class="col-sm-4 text-navy">Status:</dt>
+                                        <dd class="col-sm-8">
+                                            {% if cliente.ativo %}
+                                                <span class="badge badge-gold">Ativo</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Inativo</span>
+                                            {% endif %}
+                                        </dd>
+                                        
+                                        <dt class="col-sm-4 text-navy">Cadastrado em:</dt>
+                                        <dd class="col-sm-8 text-navy">{{ cliente.created_at|date:"d/m/Y" }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Confirmação -->
+                    <form method="post" class="d-flex justify-content-between">
+                        {% csrf_token %}
+                        <div>
+                            <a href="{% url 'clientes:detail' cliente.pk %}" class="btn btn-outline-navy">
+                                <i class="bi bi-x-lg me-1"></i> Cancelar
+                            </a>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i> Sim, Excluir Cliente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Confirmar exclusão adicional
+document.querySelector('form').addEventListener('submit', function(e) {
+    const confirmed = confirm('ÚLTIMA CONFIRMAÇÃO: Deseja realmente excluir o cliente "{{ cliente.nome_display }}"?\n\nEsta ação é IRREVERSÍVEL!');
+    if (!confirmed) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

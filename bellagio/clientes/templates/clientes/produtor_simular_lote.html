@@ -1,0 +1,186 @@
+{% extends "clientes/base_produtor.html" %}
+{% load static %}
+
+{% block title %}Simular preço — {{ lote.codigo_lote }} | Bellagio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'clientes/css/simular_lote.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sim-page">
+
+    <header class="sim-header">
+        <a class="sim-back" href="{% url 'clientes:produtor_dashboard' %}">
+            <i class="bi bi-arrow-left me-2"></i>Voltar para o painel
+        </a>
+        <h1>Simular preço — Lote {{ lote.codigo_lote }}</h1>
+        <div class="lote-meta">
+            <span class="badge">{{ lote.get_tipo_preparo_display }}</span>
+            <span>{{ lote.quantidade_sacas|floatformat:0 }} sacas</span>
+            <span class="mx-2">·</span>
+            <span>{{ lote.peso_total_kg|floatformat:0 }} kg</span>
+            <span class="mx-2">·</span>
+            <span>Entrada {{ lote.entrada.data_entrada|date:"d/m/Y" }}</span>
+        </div>
+    </header>
+
+    <div class="sim-banner sim-banner-warning" id="sim-banner-cotacao">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Cotação atual indisponível — a simulação pode ficar desatualizada.
+    </div>
+
+    <div class="sim-banner sim-banner-info" id="sim-banner-modo-fixo">
+        <i class="bi bi-info-circle me-2"></i>
+        Esta qualidade usa <strong>preço fixo por saca</strong>. As cotações de bolsa e dólar
+        não interferem no cálculo.
+    </div>
+
+    <section class="sim-controls">
+        <div>
+            <label for="sim-lote">Trocar lote</label>
+            <select id="sim-lote">
+                {% for l in lotes_do_produtor %}
+                    <option value="{{ l.id }}" {% if l.id == lote.id %}selected{% endif %}>
+                        {{ l.codigo_lote }} — {{ l.quantidade_sacas|floatformat:0 }} sacas · {{ l.entrada.data_entrada|date:"d/m/Y" }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="sim-qualidade">Padrão Bellagio</label>
+            <select id="sim-qualidade">
+                <option value="">— selecione um padrão —</option>
+                {% for q in qualidades %}
+                    <option value="{{ q.id }}">{{ q.codigo }}{% if q.descricao %} — {{ q.descricao|truncatechars:40 }}{% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </section>
+
+    <section class="sim-comparison">
+        <h2 class="sim-comparison-title">Comparativo Padrão × Meu café</h2>
+        <table class="sim-table">
+            <thead>
+                <tr>
+                    <th class="col-attr">Atributo</th>
+                    <th class="col-padrao">Padrão Bellagio</th>
+                    <th class="col-delta">Δ</th>
+                    <th class="col-produtor">Meu valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="col-attr">Peneira 17</td>
+                    <td class="col-padrao"><span class="sim-value is-empty" id="sim-padrao-peneira_17">—</span></td>
+                    <td class="col-delta"><span class="sim-delta is-empty" id="sim-delta-peneira_17">—</span></td>
+                    <td class="col-produtor">
+                        <input type="number" step="0.01" min="0" max="100" inputmode="decimal"
+                               class="sim-input" id="sim-input-peneira_17" data-attr="peneira_17"
+                               placeholder="—" aria-label="Peneira 17 (%)">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-attr">Catação</td>
+                    <td class="col-padrao"><span class="sim-value is-empty" id="sim-padrao-catacao">—</span></td>
+                    <td class="col-delta"><span class="sim-delta is-empty" id="sim-delta-catacao">—</span></td>
+                    <td class="col-produtor">
+                        <input type="number" step="0.01" min="0" max="100" inputmode="decimal"
+                               class="sim-input" id="sim-input-catacao" data-attr="catacao"
+                               placeholder="—" aria-label="Catação (%)">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-attr">Fundo</td>
+                    <td class="col-padrao"><span class="sim-value is-empty" id="sim-padrao-fundo">—</span></td>
+                    <td class="col-delta"><span class="sim-delta is-empty" id="sim-delta-fundo">—</span></td>
+                    <td class="col-produtor">
+                        <input type="number" step="0.01" min="0" max="100" inputmode="decimal"
+                               class="sim-input" id="sim-input-fundo" data-attr="fundo"
+                               placeholder="—" aria-label="Fundo (%)">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-attr">Broca</td>
+                    <td class="col-padrao"><span class="sim-value is-empty" id="sim-padrao-broca">—</span></td>
+                    <td class="col-delta"><span class="sim-delta is-empty" id="sim-delta-broca">—</span></td>
+                    <td class="col-produtor">
+                        <input type="number" step="0.01" min="0" max="100" inputmode="decimal"
+                               class="sim-input" id="sim-input-broca" data-attr="broca"
+                               placeholder="—" aria-label="Broca (%)">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-attr">Impureza</td>
+                    <td class="col-padrao"><span class="sim-value is-empty" id="sim-padrao-impureza">—</span></td>
+                    <td class="col-delta"><span class="sim-delta is-empty" id="sim-delta-impureza">—</span></td>
+                    <td class="col-produtor">
+                        <input type="number" step="0.01" min="0" max="100" inputmode="decimal"
+                               class="sim-input" id="sim-input-impureza" data-attr="impureza"
+                               placeholder="—" aria-label="Impureza (%)">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-attr">Bebidas</td>
+                    <td class="col-padrao">
+                        <div class="sim-bebidas" id="sim-bebidas-padrao">
+                            <span class="sim-value is-empty">—</span>
+                        </div>
+                    </td>
+                    <td class="col-delta">—</td>
+                    <td class="col-produtor">
+                        <div class="sim-bebidas" id="sim-bebidas-produtor"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <div class="sim-sticky">
+        <div class="sim-sticky-grid">
+            <div class="sim-price-card padrao">
+                <div class="label">Preço Padrão</div>
+                <div class="value is-empty" id="sim-preco-padrao">—</div>
+                <div class="sub">por saca</div>
+            </div>
+            <div class="sim-price-card delta">
+                <div class="label">Diferença</div>
+                <div class="value is-empty" id="sim-preco-delta">—</div>
+                <div class="sub" id="sim-preco-delta-sub"></div>
+            </div>
+            <div class="sim-price-card produtor">
+                <div class="label">Meu preço simulado</div>
+                <div class="value is-empty" id="sim-preco-produtor">—</div>
+                <div class="sub">por saca</div>
+            </div>
+            <div class="sim-actions">
+                <button type="button" class="sim-btn sim-btn-secondary" id="sim-btn-reset">Resetar</button>
+                <button type="button" class="sim-btn sim-btn-primary" id="sim-btn-salvar" disabled>Salvar simulação</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ qualidades_json|json_script:"qualidades-data" }}
+<script>
+    window.SIM_CONFIG = {
+        loteId: "{{ lote.id }}",
+        cotacoesDisponiveis: {% if cotacao_bolsa and cotacao_dolar %}true{% else %}false{% endif %},
+        urls: {
+            simular: "{% url 'clientes:ajax_simular_preco_produtor' %}",
+            salvar:  "{% url 'clientes:ajax_salvar_simulacao_produtor' %}",
+            simularLoteTpl: "{% url 'clientes:produtor_simular_lote' lote_id='00000000-0000-0000-0000-000000000000' %}".replace('00000000-0000-0000-0000-000000000000', '__id__'),
+        },
+        qualidades: JSON.parse(document.getElementById('qualidades-data').textContent),
+        tiposBebida: [
+            {% for tipo in tipos_bebida %}
+                { "codigo": "{{ tipo.codigo|escapejs }}", "nome": "{{ tipo.nome|escapejs }}" }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+    };
+</script>
+<script src="{% static 'clientes/js/simular_lote.js' %}"></script>
+{% endblock %}

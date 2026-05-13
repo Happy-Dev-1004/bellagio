@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir Regra de Preço{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-bellagio border-danger">
+                <div class="card-header card-header-bellagio bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-trash me-2"></i> Excluir Regra de Preço
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Tem certeza de que deseja excluir esta regra de preço?
+                    </div>
+                    
+                    <div class="mb-3 bg-gold-light p-3 rounded">
+                        <p class="mb-1 text-navy"><strong>Qualidade:</strong> {{ object.qualidade.codigo }}</p>
+                        <p class="mb-1 text-navy"><strong>Modo:</strong> {{ object.get_modo_display }}{% if object.campo_classificacao %} · {{ object.get_campo_classificacao_display }}{% endif %}</p>
+                        <p class="mb-1 text-navy"><strong>Descrição:</strong> {{ object.descricao }}</p>
+                        {% if object.modo == 'BEBIDA' %}
+                            <p class="mb-1 text-navy"><strong>Bebidas:</strong> {% for b in object.bebidas_aplicaveis.all %}{{ b.codigo }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</p>
+                        {% else %}
+                            <p class="mb-1 text-navy"><strong>Faixa:</strong> {{ object.valor_minimo|floatformat:2 }}% - {{ object.valor_maximo|floatformat:2 }}%</p>
+                        {% endif %}
+                        <p class="mb-0 text-navy"><strong>Ajuste:</strong> 
+                        {% if object.ajuste_preco >= 0 %}
+                            <span class="text-success fw-bold">+R$ {{ object.ajuste_preco|floatformat:2 }}</span>
+                        {% else %}
+                            <span class="text-danger fw-bold">R$ {{ object.ajuste_preco|floatformat:2 }}</span>
+                        {% endif %}
+                        </p>
+                    </div>
+                    
+                    <p class="text-navy opacity-75">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Esta ação não pode ser desfeita. A regra será permanentemente removida do sistema.
+                    </p>
+                    
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i> Sim, Excluir
+                        </button>
+                        <a href="{% url 'produto:regra_preco_list' %}" class="btn btn-outline-navy">
+                            <i class="bi bi-x-lg me-1"></i> Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

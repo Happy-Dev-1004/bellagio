@@ -1,0 +1,2693 @@
+{% extends 'clientes/base_produtor.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block content_wrapper_class %}content-wrapper content-wrapper--portal{% endblock %}
+
+{% block title %}Dashboard do Produtor - Bellagio{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Animações */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Animações de atualização de preço */
+@keyframes flash-update {
+    0% {
+        background-color: rgba(40, 167, 69, 0.1);
+        transform: scale(1);
+    }
+    50% {
+        background-color: rgba(40, 167, 69, 0.3);
+        transform: scale(1.02);
+    }
+    100% {
+        background-color: rgba(40, 167, 69, 0.1);
+        transform: scale(1);
+    }
+}
+
+@keyframes fade-in-check {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    30% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
+/* Classes de animação */
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.fade-in:nth-child(1) { animation-delay: 0s; }
+.fade-in:nth-child(2) { animation-delay: 0.1s; }
+.fade-in:nth-child(3) { animation-delay: 0.2s; }
+.fade-in:nth-child(4) { animation-delay: 0.3s; }
+.fade-in:nth-child(5) { animation-delay: 0.4s; }
+.fade-in:nth-child(6) { animation-delay: 0.5s; }
+
+/* Classes para animação de atualização */
+.price-updated {
+    animation: flash-update 0.9s ease-in-out;
+    position: relative;
+}
+
+.update-indicator {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #28a745;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    animation: fade-in-check 2.5s ease-in-out;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Estilo do botão WhatsApp */
+.whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+}
+
+.whatsapp-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6);
+    color: white;
+    text-decoration: none;
+}
+
+/* Cores personalizadas Bellagio */
+.text-coffee-dark {
+    color: var(--primary-navy) !important;
+}
+
+/* Card gradientes com cores da marca */
+.card-gradient-coffee {
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-brass) 100%);
+}
+
+.card-gradient-positive {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+}
+
+.card-gradient-negative {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+}
+
+.card-gradient-dollar {
+    background: linear-gradient(135deg, var(--navy-light) 0%, var(--primary-navy) 100%);
+}
+
+/* Cards de Lotes — estilo definido na seção Premium Minimalista abaixo */
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .chart-container {
+        height: 300px !important;
+    }
+
+    #chart-info {
+        position: static !important;
+        margin-top: 10px;
+        text-align: center;
+    }
+
+    .card-header h5 small {
+        display: block !important;
+        margin-top: 5px !important;
+        margin-left: 0 !important;
+    }
+}
+
+/* Gráfico Café Contrato C Futuros (Lightweight Charts) */
+#cafe-futuros-periods .period-btn {
+    min-width: 38px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+}
+#cafe-futuros-periods .period-btn.active {
+    background: var(--primary-navy);
+    color: #fff;
+    border-color: var(--primary-navy);
+}
+#cafe-futuros-header .cafe-price {
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 768px) {
+    #cafeFuturosChart { min-height: 320px !important; }
+}
+
+/* Card de Notícias (lateral no desktop + empilhado no mobile) */
+.cafe-noticias-card { display: flex; flex-direction: column; }
+.cafe-noticias-body {
+    overflow-y: auto;
+    max-height: 560px;
+}
+.cafe-noticias-item {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+.cafe-noticias-item:last-child { border-bottom: none; }
+.cafe-noticias-item:hover {
+    background: rgba(188, 155, 95, 0.07);
+    color: inherit;
+    text-decoration: none;
+}
+.cafe-noticias-thumb {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    background: #F5F5F0 no-repeat center/cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #BC9B5F;
+    font-size: 1.4rem;
+}
+.cafe-noticias-content { min-width: 0; flex: 1; }
+.cafe-noticias-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--primary-navy, #1A1D35);
+    margin: 0 0 6px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.cafe-noticias-meta {
+    font-size: 11px;
+    color: #7a7a7a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.cafe-noticias-meta .dot { opacity: 0.5; }
+.cafe-noticias-source { font-weight: 600; color: #555; }
+.cafe-noticias-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: #999;
+}
+@media (min-width: 992px) {
+    /* Desktop: altura do card de notícias casa com a do gráfico */
+    #cafe-noticias-desktop-col .cafe-noticias-card { max-height: 100%; }
+    #cafe-noticias-desktop-col .cafe-noticias-body { max-height: 540px; flex: 1 1 auto; }
+}
+@media (max-width: 768px) {
+    .cafe-noticias-thumb { flex-basis: 52px; width: 52px; height: 52px; }
+    .cafe-noticias-title { font-size: 13px; -webkit-line-clamp: 2; }
+    .cafe-noticias-body { max-height: 480px; }
+}
+
+/* =====================================================
+   Card de Lote — Premium Minimalista (Bellagio)
+   ===================================================== */
+.lote-card {
+    --card-bg: #FFFFFF;
+    --card-line: #ECE6D8;
+    --card-shadow: 0 1px 2px rgba(26,29,53,0.04), 0 12px 32px -16px rgba(26,29,53,0.10);
+    --card-shadow-hover: 0 2px 4px rgba(26,29,53,0.06), 0 18px 48px -14px rgba(26,29,53,0.18);
+    --ink-1: #1A1D35;
+    --ink-2: #4A4F6B;
+    --ink-3: #8A8FA8;
+    --ink-4: #D8DAE4;
+    --accent: #BC9B5F;
+    --accent-soft: #FAF6EC;
+    --price-bg: #FAFAF7;
+    --success: #0E8A4E;
+    --warning-bg: #FFF6E5;
+    --warning-ink: #8C5A00;
+    --danger: #B23A3A;
+    --danger-soft: #FBEDED;
+
+    background: var(--card-bg);
+    border: 1px solid var(--card-line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    color: var(--ink-1);
+    font-feature-settings: 'tnum' on, 'lnum' on;
+}
+.lote-card::before { display: none; }
+.lote-card:hover {
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+/* Header */
+.lote-card-head {
+    position: relative;
+    padding: 16px 18px 14px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--card-line);
+}
+.lote-card-head::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    bottom: 18px;
+    left: 14px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+.lote-card-head__eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 2px;
+}
+.lote-card-head__id {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-1);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    margin: 0;
+}
+.lote-card-head__sub {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin: 4px 0 0;
+    line-height: 1.3;
+}
+.lote-card-head__sub .dot {
+    color: var(--ink-4);
+    margin: 0 6px;
+}
+.lote-qualidade-pill {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Price band */
+.lote-preco-container {
+    padding: 14px 18px 16px;
+    background: var(--price-bg);
+    border-bottom: 1px solid var(--card-line);
+    transition: background 0.25s ease;
+}
+.lote-preco-container.is-fora-pregao {
+    background: var(--danger-soft);
+}
+.lote-preco-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.lote-preco-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0;
+}
+.lote-atualizacao {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.lote-preco {
+    display: inline-block;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+}
+.lote-preco .text-success { color: var(--success) !important; }
+.lote-preco .text-danger { color: var(--danger) !important; }
+.lote-status-pregao {
+    margin-left: 8px !important;
+    font-size: 10.5px !important;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 4px 9px !important;
+    border-radius: 999px !important;
+    vertical-align: middle;
+}
+
+/* Volume row */
+.lote-volume {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--card-line);
+}
+.lote-volume__cell {
+    padding: 12px 14px;
+    text-align: center;
+    border-right: 1px solid var(--card-line);
+}
+.lote-volume__cell:last-child { border-right: 0; }
+.lote-volume__value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.lote-volume__value .unit {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-left: 2px;
+}
+.lote-volume__label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-top: 4px;
+    letter-spacing: 0.02em;
+}
+
+/* Classification — minibars */
+.lote-class {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--card-line);
+}
+.lote-class__title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+}
+.lote-class__row {
+    display: grid;
+    grid-template-columns: 88px 1fr 56px;
+    align-items: center;
+    column-gap: 12px;
+    padding: 5px 0;
+}
+.lote-class__name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+}
+.lote-class__bar {
+    height: 6px;
+    background: var(--ink-4);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+}
+.lote-class__bar > span {
+    display: block;
+    height: 100%;
+    width: var(--pct, 0%);
+    background: var(--accent);
+    border-radius: inherit;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lote-class__value {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-1);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Defects band */
+.lote-defeitos {
+    padding: 10px 18px;
+    background: var(--warning-bg);
+    color: var(--warning-ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--card-line);
+}
+.lote-defeitos.is-critical {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+.lote-defeitos__icon { font-size: 14px; flex-shrink: 0; line-height: 1; }
+.lote-defeitos__label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.lote-defeitos__items {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+}
+.lote-defeitos__items .sep { color: currentColor; opacity: 0.4; }
+
+/* Observations */
+.lote-obs {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--card-line);
+    background: #FAFAF7;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+/* Footer */
+.lote-card-footer {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+}
+.lote-card-data {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.lote-card-footer .whatsapp-proposta-btn {
+    background: linear-gradient(135deg, #25D366 0%, #1EB855 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: none;
+    box-shadow: 0 1px 2px rgba(37, 211, 102, 0.18);
+    display: inline-flex;
+    align-items: center;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+}
+.lote-card-footer .whatsapp-proposta-btn:hover {
+    background: linear-gradient(135deg, #1EB855 0%, #128C7E 100%);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 211, 102, 0.28);
+}
+.lote-card-footer .whatsapp-proposta-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.lote-card-footer .whatsapp-proposta-btn.circuit-break-disabled,
+.lote-card-footer .whatsapp-proposta-btn.circuit-break-disabled:hover {
+    background: linear-gradient(135deg, #C44A52 0%, #A83A43 100%);
+    color: #fff;
+    cursor: not-allowed;
+    opacity: 0.92;
+    transform: none;
+    pointer-events: none;
+    box-shadow: none;
+}
+.lote-card-footer .lote-simular-btn {
+    background: transparent;
+    color: var(--gold-brass, #BC9B5F);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold-brass, #BC9B5F);
+    display: inline-flex;
+    align-items: center;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.lote-card-footer .lote-simular-btn:hover {
+    background: var(--gold-brass, #BC9B5F);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.lote-card-footer .lote-simular-btn:focus-visible {
+    outline: 2px solid var(--accent, #BC9B5F);
+    outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .lote-card-head { padding: 14px 14px 12px 18px; }
+    .lote-card-head::before { left: 10px; }
+    .lote-preco-container,
+    .lote-class,
+    .lote-card-footer { padding-left: 14px; padding-right: 14px; }
+    .lote-volume__cell { padding: 10px 8px; }
+    .lote-volume__value { font-size: 14.5px; }
+    .lote-class__row { grid-template-columns: 78px 1fr 50px; column-gap: 8px; }
+    .lote-class__name, .lote-class__value { font-size: 12px; }
+    .lote-defeitos { padding: 10px 14px; font-size: 11.5px; }
+}
+
+/* Boletim Bellagio — flex para igualar altura ao card vizinho + rolagem em conteúdos longos */
+.boletim-card {
+    display: flex;
+    flex-direction: column;
+}
+.boletim-card .card-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+}
+.boletim-card .card-body::-webkit-scrollbar {
+    width: 8px;
+}
+.boletim-card .card-body::-webkit-scrollbar-thumb {
+    background: rgba(188, 155, 95, 0.5);
+    border-radius: 4px;
+}
+.boletim-card .card-body::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-brass);
+}
+.boletim-card .card-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+/* Card "Destaque do Dia" — abaixo do gráfico, na coluna esquerda */
+.destaque-dia-card {
+    background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+.destaque-dia-card .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.destaque-dia-card .destaque-dia-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--gold-brass);
+    font-weight: 700;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+.destaque-dia-card .destaque-dia-conteudo {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: #fff;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+}
+.destaque-dia-card .destaque-dia-conteudo::-webkit-scrollbar { width: 6px; }
+.destaque-dia-card .destaque-dia-conteudo::-webkit-scrollbar-thumb {
+    background: rgba(188, 155, 95, 0.5);
+    border-radius: 3px;
+}
+.destaque-dia-card .destaque-dia-conteudo::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-brass);
+}
+
+/* Níveis técnicos (resistência / suporte) — abaixo das métricas */
+.niveis-tecnicos .nivel-card {
+    background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-left: 3px solid transparent;
+}
+.niveis-tecnicos .nivel-resistencia { border-left-color: #ef5350; }
+.niveis-tecnicos .nivel-suporte { border-left-color: #26a69a; }
+.niveis-tecnicos .nivel-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.1;
+}
+.niveis-tecnicos .nivel-resistencia .nivel-label { color: #ef5350; }
+.niveis-tecnicos .nivel-suporte .nivel-label { color: #26a69a; }
+.niveis-tecnicos .nivel-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.niveis-tecnicos .nivel-lista li {
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    line-height: 1.5;
+}
+.niveis-tecnicos .nivel-lista li:empty { display: none; }
+.niveis-tecnicos .nivel-lista li::before {
+    content: "- ";
+    color: var(--gold-brass);
+    font-weight: 700;
+}
+
+/* =====================================================
+   Portal producer dashboard — dark layout (reference UI)
+   ===================================================== */
+.content-wrapper.content-wrapper--portal {
+    background: transparent;
+    box-shadow: none;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 6rem;
+    max-width: 1320px;
+    border-radius: 0;
+}
+
+.portal-dashboard--ref {
+    --pd-bg: #0a0e18;
+    --pd-surface: #121a2e;
+    --pd-surface-2: #1a2540;
+    --pd-border: rgba(188, 155, 95, 0.22);
+    --pd-text: #e8eaef;
+    --pd-muted: #9aa3b5;
+    --pd-gold: #c4a35a;
+    --pd-gold-dim: #8a7344;
+    --pd-green: #2ee59d;
+    --pd-red: #ff6b7a;
+    color: var(--pd-text);
+}
+
+.portal-dashboard--ref .dashboard-hero__salute {
+    font-size: 0.95rem;
+    color: var(--pd-muted);
+    margin-bottom: 0.35rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.portal-dashboard--ref .dashboard-hero__salute .bi {
+    color: var(--pd-gold);
+}
+.portal-dashboard--ref .dashboard-hero__name {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin: 0 0 0.35rem;
+}
+.portal-dashboard--ref .dashboard-hero__date {
+    color: var(--pd-muted);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.portal-card {
+    background: linear-gradient(165deg, var(--pd-surface) 0%, var(--pd-surface-2) 100%);
+    border: 1px solid var(--pd-border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.portal-card--futures {
+    border-radius: 20px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+.portal-card--futures .portal-futures-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.85rem 1.1rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+@media (min-width: 992px) {
+    .portal-card--futures .portal-futures-top {
+        padding: 0.95rem 1.35rem 0.85rem;
+    }
+}
+.portal-card--futures .portal-futures-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pd-muted);
+    margin: 0 0 0.35rem;
+}
+.portal-card--futures .portal-futures-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+.portal-card--futures .portal-futures-stats30 {
+    display: flex;
+    gap: 0.75rem 1rem;
+    text-align: right;
+}
+.portal-card--futures .portal-futures-stat30__label {
+    font-size: 0.58rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--pd-gold-dim);
+    display: block;
+    margin-bottom: 0.35rem;
+    line-height: 1.25;
+    max-width: 7.5rem;
+}
+.portal-card--futures .portal-futures-stat30__val {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+.portal-card--futures .portal-futures-stat30__val--hi { color: #5fd4be; }
+.portal-card--futures .portal-futures-stat30__val--lo { color: #f07187; }
+
+.portal-card--futures .portal-futures-price-row {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.12) 100%);
+    padding: 0.85rem 1.1rem 0.75rem !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+}
+.portal-card--futures .portal-futures-price-main {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+.portal-card--futures .portal-futures-price-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+}
+.portal-card--futures .portal-futures-price-line .cafe-price {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.85rem, 4.2vw, 2.65rem) !important;
+    font-weight: 600;
+    color: #fff !important;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+.portal-card--futures .portal-futures-unit {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--pd-gold) !important;
+    letter-spacing: 0.04em;
+}
+.portal-card--futures .portal-futures-change-block {
+    margin-top: 0.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+.portal-card--futures .portal-futures-badge-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.portal-card--futures .portal-futures-badge-trend--up {
+    background: rgba(46, 229, 157, 0.2);
+    color: #7bedc1;
+    border: 1px solid rgba(46, 229, 157, 0.45);
+}
+.portal-card--futures .portal-futures-badge-trend--down {
+    background: rgba(255, 107, 122, 0.15);
+    color: #ffb4bc;
+    border: 1px solid rgba(255, 107, 122, 0.35);
+}
+.portal-card--futures .portal-futures-change-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.portal-card--futures .portal-futures-day-meta {
+    margin-top: 0.45rem;
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.55) !important;
+    line-height: 1.5;
+    max-width: 36rem;
+}
+.portal-card--futures .portal-futures-updated-inline {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+}
+@media (min-width: 992px) {
+    .portal-card--futures .portal-futures-price-row {
+        padding: 0.95rem 1.35rem 0.85rem !important;
+    }
+}
+
+.portal-card--futures .portal-futures-ctas {
+    background: rgba(0, 0, 0, 0.22);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.portal-card--futures .portal-futures-ctas .portal-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    border: 1px solid transparent;
+}
+.portal-card--futures .portal-futures-ctas .portal-cta--primary {
+    background: linear-gradient(135deg, #d4b56a 0%, var(--pd-gold) 45%, #a3843f 100%);
+    color: #0f1118 !important;
+    box-shadow: 0 8px 28px rgba(196, 163, 90, 0.35);
+}
+.portal-card--futures .portal-futures-ctas .portal-cta--primary:hover {
+    color: #0a0c12 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(196, 163, 90, 0.45);
+}
+.portal-card--futures .portal-futures-ctas .portal-cta--secondary {
+    background: rgba(26, 37, 64, 0.95);
+    color: #fff !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+.portal-card--futures .portal-futures-ctas .portal-cta--secondary:hover {
+    border-color: var(--pd-gold);
+    color: #fff !important;
+}
+.portal-card--futures .portal-futures-ctas .portal-cta--disabled {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.portal-card--futures #cafe-futuros-indicadores {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+    background: rgba(0, 0, 0, 0.12);
+}
+.portal-card--futures #cafe-futuros-indicadores small {
+    color: var(--pd-muted) !important;
+    font-size: 0.62rem !important;
+}
+.portal-card--futures #cafe-futuros-indicadores .border-end {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+.portal-card--futures #cafe-futuros-indicadores .fw-bold {
+    color: #fff !important;
+    font-size: 0.92rem !important;
+}
+
+.portal-card--futures #cafe-futuros-periods {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+    background: rgba(0, 0, 0, 0.18);
+    justify-content: center;
+    gap: 0.35rem !important;
+}
+.portal-card--futures #cafe-futuros-periods .period-btn {
+    border-radius: 999px !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: var(--pd-muted) !important;
+    background: transparent !important;
+    min-width: 34px;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+}
+.portal-card--futures #cafe-futuros-periods .period-btn.active {
+    background: var(--pd-gold) !important;
+    color: #0a0e18 !important;
+    border-color: var(--pd-gold) !important;
+}
+
+/* Altura do gráfico: cabe o card inteiro em uma tela típica sem rolagem excessiva */
+.portal-card--futures .portal-futures-chart-wrap {
+    background: #0d1220;
+    flex-shrink: 0;
+    height: clamp(160px, 24vh, 220px);
+    max-height: min(220px, 32vh);
+}
+@media (min-width: 992px) {
+    .portal-card--futures .portal-futures-chart-wrap {
+        height: clamp(180px, 26vh, 240px);
+        max-height: min(240px, 34vh);
+    }
+}
+@media (min-width: 992px) and (min-height: 900px) {
+    .portal-card--futures .portal-futures-chart-wrap {
+        height: clamp(200px, 28vh, 280px);
+        max-height: min(280px, 36vh);
+    }
+}
+.portal-card--futures #cafeFuturosChart {
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+}
+.portal-card--futures #cafe-futuros-loading {
+    background: rgba(10, 14, 24, 0.92) !important;
+}
+.portal-card--futures #cafe-futuros-dolar-strip {
+    font-size: 0.78rem;
+    color: var(--pd-muted);
+    padding: 0.35rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(0, 0, 0, 0.2);
+}
+.portal-card--futures #cafe-futuros-dolar-strip .bi {
+    color: var(--pd-gold);
+}
+
+.portal-cta-row .portal-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1.25rem;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    border: 1px solid transparent;
+}
+.portal-cta-row .portal-cta--primary {
+    background: linear-gradient(135deg, #d4b56a 0%, var(--pd-gold) 45%, #a3843f 100%);
+    color: #0f1118 !important;
+    box-shadow: 0 8px 28px rgba(196, 163, 90, 0.35);
+}
+.portal-cta-row .portal-cta--primary:hover {
+    color: #0a0c12 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(196, 163, 90, 0.45);
+}
+.portal-cta-row .portal-cta--secondary {
+    background: rgba(26, 37, 64, 0.95);
+    color: #fff !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+.portal-cta-row .portal-cta--secondary:hover {
+    border-color: var(--pd-gold);
+    color: #fff !important;
+}
+.portal-cta-row .portal-cta--disabled {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.portal-section-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.portal-section-title .bi {
+    color: var(--pd-gold);
+}
+
+.portal-analise {
+    background: var(--pd-surface);
+    border: 1px solid var(--pd-border);
+    border-radius: 16px;
+    padding: 1.25rem 1.35rem;
+}
+.portal-analise .portal-sinal {
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+.portal-analise .portal-sinal--destaque {
+    background: rgba(46, 229, 157, 0.1);
+    border: 1px solid rgba(46, 229, 157, 0.35);
+    color: #c8f5e0;
+}
+.portal-analise .portal-sinal--titulo {
+    background: rgba(196, 163, 90, 0.12);
+    border: 1px solid rgba(196, 163, 90, 0.35);
+    color: var(--pd-text);
+}
+.portal-analise .portal-sinal .bi {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: var(--pd-green);
+}
+.portal-analise .portal-sinal--titulo .bi {
+    color: var(--pd-gold);
+}
+.portal-analise .portal-resumo {
+    color: var(--pd-muted);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    margin-bottom: 1rem;
+}
+.portal-analise details.portal-tecnico {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    background: rgba(0, 0, 0, 0.2);
+}
+.portal-analise details.portal-tecnico summary {
+    cursor: pointer;
+    color: var(--pd-muted);
+    font-size: 0.85rem;
+    list-style: none;
+}
+.portal-analise details.portal-tecnico summary::-webkit-details-marker { display: none; }
+.portal-analise .portal-tecnico-body {
+    font-size: 0.88rem;
+    color: var(--pd-muted);
+    padding-top: 0.75rem;
+    white-space: pre-wrap;
+    line-height: 1.55;
+}
+
+.portal-analise.portal-analise--premium {
+    padding: 1.65rem 1.5rem 1.85rem;
+    border-radius: 18px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.38);
+    background: linear-gradient(165deg, #161d2f 0%, #111a2c 55%, #0f1626 100%);
+}
+@media (min-width: 768px) {
+    .portal-analise.portal-analise--premium {
+        padding: 2rem 2.25rem 2.1rem;
+    }
+}
+.portal-analise .portal-sinal-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 0.35rem;
+    background: var(--pd-green);
+    box-shadow: 0 0 14px rgba(46, 229, 157, 0.9);
+}
+.portal-analise .portal-sinal--destaque .portal-sinal-text,
+.portal-analise .portal-sinal--destaque .destaque-dia-conteudo-portal {
+    flex: 1;
+    min-width: 0;
+    color: #d4f5e8;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+.portal-analise .portal-cenario-row {
+    margin-top: 0.15rem;
+}
+.portal-analise .portal-cenario {
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    height: 100%;
+}
+.portal-analise .portal-cenario-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+}
+.portal-analise .portal-cenario--up .portal-cenario-label {
+    color: #5fd4be;
+}
+.portal-analise .portal-cenario--down .portal-cenario-label {
+    color: #f07187;
+}
+.portal-analise .portal-cenario-body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.95rem;
+    color: var(--pd-text);
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+.portal-analise .portal-analise__subhead {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pd-muted);
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+}
+
+.portal-sidebar-card {
+    background: var(--pd-surface);
+    border: 1px solid var(--pd-border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+.portal-sidebar-card .card-header-portal {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.portal-sidebar-card .card-header-portal .bi {
+    color: var(--pd-gold);
+}
+.portal-sidebar-card .card-body-portal {
+    padding: 1rem;
+    color: var(--pd-muted);
+    font-size: 0.9rem;
+}
+.portal-sidebar-card .destaque-dia-conteudo-portal {
+    white-space: pre-wrap;
+    line-height: 1.55;
+    color: var(--pd-text);
+}
+
+.portal-duvida-title {
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.5rem;
+}
+.portal-duvida-text {
+    font-size: 0.88rem;
+    color: var(--pd-muted);
+    margin-bottom: 1rem;
+}
+
+.portal-fab-whatsapp {
+    position: fixed;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    z-index: 1040;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 6px 28px rgba(37, 211, 102, 0.45);
+    border: none;
+}
+.portal-sidebar-card .whatsapp-btn {
+    width: 100%;
+    justify-content: center;
+    display: inline-flex !important;
+}
+
+/* Notícias — card (layout referência) */
+.portal-dashboard--ref .portal-card.cafe-noticias-card {
+    background: linear-gradient(180deg, #121a2e 0%, #0f1628 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .card-header-portal.cafe-noticias-card__header {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-weight: 500;
+    font-size: 1rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    letter-spacing: 0.01em;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .card-header-portal.cafe-noticias-card__header .bi-newspaper {
+    color: #fff;
+    font-size: 1.1rem;
+    opacity: 0.95;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-card__badge {
+    background: linear-gradient(135deg, #e8d5a0 0%, #c4a35a 100%) !important;
+    color: #0f1419 !important;
+    font-weight: 700;
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    padding: 0.28rem 0.65rem;
+    border: none;
+}
+
+.portal-dashboard--ref .portal-col-main {
+    gap: 1.25rem !important;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-body {
+    max-height: min(52vh, 480px);
+    background: rgba(0, 0, 0, 0.12);
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-item {
+    padding: 16px 18px;
+    gap: 16px;
+    align-items: flex-start;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-item:last-child {
+    border-bottom: none;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-thumb {
+    position: relative;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background-color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    color: #b8954a !important;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-thumb--photo {
+    background-color: #0f172a !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-thumb--photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-content {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 1px;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff !important;
+    -webkit-line-clamp: 4;
+    margin: 0 0 6px 0;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-meta {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #94a3b8 !important;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-source {
+    font-weight: 500;
+    color: #a8b5c8 !important;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-meta .dot {
+    opacity: 0.55;
+}
+.portal-dashboard--ref .portal-card.cafe-noticias-card .cafe-noticias-empty {
+    padding: 2.25rem 1.25rem;
+    color: var(--pd-muted);
+}
+
+/* Notícias + classificações — coluna principal */
+.portal-dashboard--ref .portal-lotes-wrap {
+    padding: 0;
+}
+.portal-dashboard--ref .portal-lotes-wrap .lotes-section {
+    padding: 0 0 4px;
+}
+.portal-dashboard--ref .portal-lotes-wrap .lotes-section > .d-flex {
+    padding: 1rem 1.15rem 0.85rem;
+    margin-bottom: 0.75rem !important;
+}
+
+/* Lotes — cartão escuro */
+.portal-dashboard--ref .lotes-section .d-flex.align-items-center {
+    border-bottom-color: var(--pd-border) !important;
+}
+.portal-dashboard--ref .lotes-section h4 {
+    color: #fff !important;
+    font-size: 1.1rem;
+}
+.portal-dashboard--ref .lote-card {
+    --card-bg: var(--pd-surface);
+    --card-line: rgba(255, 255, 255, 0.08);
+    --ink-1: #f0f2f7;
+    --ink-2: #c5cad8;
+    --ink-3: var(--pd-muted);
+    --price-bg: rgba(0, 0, 0, 0.25);
+    --warning-bg: #f5ecd8;
+    --warning-ink: #1a1a1a;
+}
+.portal-dashboard--ref .lote-defeitos:not(.is-critical) {
+    background: #f5ecd8;
+    color: #1a1a1a;
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+.portal-dashboard--ref .lote-defeitos:not(.is-critical) .lote-defeitos__icon {
+    color: #d4a017;
+}
+.portal-dashboard--ref .lote-defeitos:not(.is-critical) .lote-defeitos__label {
+    color: #b08933;
+    letter-spacing: 0.12em;
+}
+.portal-dashboard--ref .lote-defeitos:not(.is-critical) .lote-defeitos__items {
+    color: #1a1a1a;
+    font-weight: 600;
+}
+.portal-dashboard--ref .lote-obs {
+    background: rgba(0, 0, 0, 0.22);
+    color: var(--pd-muted);
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+.portal-dashboard--ref .lote-obs .bi {
+    color: var(--pd-gold);
+}
+.portal-dashboard--ref .portal-lotes-wrap .lote-card-footer {
+    flex-wrap: wrap;
+    justify-content: stretch;
+    gap: 10px;
+    padding: 14px 16px;
+}
+.portal-dashboard--ref .portal-lotes-wrap .lote-card-footer .whatsapp-proposta-btn,
+.portal-dashboard--ref .portal-lotes-wrap .lote-card-footer .lote-simular-btn {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    min-width: min(100%, 160px);
+}
+.portal-dashboard--ref .portal-lotes-wrap .lote-card-footer .lote-card-data {
+    flex: 1 1 100%;
+    justify-content: center;
+    color: var(--pd-muted);
+}
+.portal-dashboard--ref .text-center.py-5 .text-muted {
+    color: var(--pd-muted) !important;
+}
+
+body:has(.portal-dashboard--ref) {
+    background-color: #070a12;
+}
+.produtor-main-shell:has(.content-wrapper--portal) {
+    background: linear-gradient(180deg, #070a12 0%, #0a0e18 40%, #0d1324 100%);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-dashboard portal-dashboard--ref">
+{% if circuit_break_ativo %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-danger d-flex align-items-start fade-in mb-4 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-octagon-fill fs-3 me-3 mt-1"></i>
+            <div class="flex-grow-1">
+                <strong>Bellagio não está comprando café no momento.</strong>
+                {% if circuit_break_motivo %}
+                <div class="small mt-1"><em>Motivo:</em> {{ circuit_break_motivo }}</div>
+                {% endif %}
+                <div class="small mt-1 text-white-50">O envio de propostas está temporariamente desabilitado. Você pode entrar em contato pelo WhatsApp geral abaixo.</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<section class="dashboard-hero mb-4" aria-label="Saudação">
+    <p class="dashboard-hero__salute mb-0">
+        <i class="bi bi-cup-hot" aria-hidden="true"></i>
+        <span id="portal-saudacao">Olá</span>
+    </p>
+    <h1 class="dashboard-hero__name">{{ user.get_full_name|default:user.username }}</h1>
+    <p class="dashboard-hero__date" id="portal-data-extensa" data-iso-date="{% now 'c' %}"></p>
+</section>
+
+<!-- Gráfico Café Contrato C Futuros — largura total -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="portal-card portal-card--futures fade-in h-100" id="cafe-futuros-card">
+            <div class="portal-futures-top">
+                <div>
+                    <p class="portal-futures-eyebrow mb-0">Café arábica · Contrato C futuros</p>
+                    <div class="portal-futures-title-row align-items-center">
+                        <span class="badge rounded-pill px-2 py-1" style="background: var(--pd-gold); color: #0a0e18; font-weight: 700; font-size: 0.7rem;">KCN26</span>
+                    </div>
+                </div>
+                <div class="portal-futures-stats30 d-flex flex-wrap justify-content-end gap-2 gap-md-3 w-100 mt-1 mt-md-0" title="Valores calculados a partir dos candles do período selecionado no gráfico.">
+                    <div>
+                        <span class="portal-futures-stat30__label">Máxima<br>30 dias <span class="fw-normal opacity-75">(gráfico)</span></span>
+                        <span class="portal-futures-stat30__val portal-futures-stat30__val--hi" id="cafe-futuros-range-hi">—</span>
+                    </div>
+                    <div>
+                        <span class="portal-futures-stat30__label">Mínima<br>30 dias <span class="fw-normal opacity-75">(gráfico)</span></span>
+                        <span class="portal-futures-stat30__val portal-futures-stat30__val--lo" id="cafe-futuros-range-lo">—</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-column">
+                <div id="cafe-futuros-header" class="portal-futures-price-row border-bottom">
+                    <div class="portal-futures-price-main">
+                        <div class="portal-futures-price-line">
+                            <span class="cafe-price" id="cafe-futuros-price">—</span>
+                            <span class="portal-futures-unit">US¢/lb</span>
+                        </div>
+                        <div id="cafe-futuros-change" class="portal-futures-change-block" aria-live="polite"></div>
+                        <div id="cafe-futuros-day-meta" class="portal-futures-day-meta"></div>
+                    </div>
+                    <span id="cafe-futuros-updated" class="portal-futures-updated-inline align-self-start ms-md-auto"></span>
+                </div>
+
+                <div id="cafe-futuros-indicadores" class="row g-0 border-bottom text-center py-0">
+                    <div class="col-6 col-md-3 py-2 border-end">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Fechamento</small>
+                        <span class="fw-bold" id="cafe-futuros-fechamento" style="font-size: 1.05rem;">—</span>
+                    </div>
+                    <div class="col-6 col-md-3 py-2 border-end">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Variação dia</small>
+                        <span class="fw-bold" id="cafe-futuros-variacao" style="font-size: 1.05rem;">—</span>
+                    </div>
+                    <div class="col-6 col-md-3 py-2 border-end">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Mínima do dia</small>
+                        <span class="fw-bold" id="cafe-futuros-minima" style="font-size: 1.05rem;">—</span>
+                    </div>
+                    <div class="col-6 col-md-3 py-2">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Máxima do dia</small>
+                        <span class="fw-bold" id="cafe-futuros-maxima" style="font-size: 1.05rem;">—</span>
+                    </div>
+                </div>
+
+                <div id="cafe-futuros-periods" class="d-flex align-items-center flex-wrap gap-1 px-2 py-1 border-bottom" role="group" aria-label="Seletor de período">
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn active" data-period="1h">1H</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="1d">1D</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="5d">5D</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="1mo">1M</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="3mo">3M</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="6mo">6M</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="1y">1A</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="5y">5A</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark period-btn" data-period="max">Máx</button>
+                </div>
+
+                <div class="position-relative portal-futures-chart-wrap">
+                    <div id="cafeFuturosChart" style="height: 100%; width: 100%;"></div>
+                    <div id="cafe-futuros-loading" class="d-flex justify-content-center align-items-center position-absolute w-100 h-100" style="top: 0; left: 0; background: rgba(10,14,24,0.92); z-index: 10;">
+                        <div class="text-center">
+                            <div class="spinner-border" style="color: #BC9B5F;" role="status"></div>
+                            <div class="small mt-2" style="color: #9aa3b5;">Carregando dados...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cafe-futuros-dolar-strip" class="d-flex flex-wrap align-items-center gap-2">
+                    <i class="bi bi-currency-dollar" aria-hidden="true"></i>
+                    <span>Dólar <strong class="text-white">R$&nbsp;{{ cotacao_dolar|floatformat:4|default:"0,0000" }}</strong></span>
+                    <span class="text-white-50 ms-auto small" id="cafe-futuros-dolar-atualizado"></span>
+                </div>
+
+                <div class="portal-futures-ctas border-top">
+                    <div class="row g-2 px-2 py-2 px-md-3 py-md-2">
+                        <div class="col-12 col-md-6">
+                            {% if whatsapp_numero %}
+                            <a class="portal-cta portal-cta--primary" href="https://wa.me/{{ whatsapp_numero }}" target="_blank" rel="noopener noreferrer">
+                                <i class="bi bi-cup-hot" style="font-size:1.05rem" aria-hidden="true"></i>
+                                Quero vender meu café agora
+                            </a>
+                            {% else %}
+                            <span class="portal-cta portal-cta--primary portal-cta--disabled" title="WhatsApp da corretora não configurado">
+                                <i class="bi bi-cup-hot" aria-hidden="true"></i>
+                                Quero vender meu café agora
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <a class="portal-cta portal-cta--secondary" href="#analise-dia">
+                                <i class="bi bi-bar-chart-line" style="font-size:1.05rem" aria-hidden="true"></i>
+                                Ver análise completa do dia
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="analise-dia" class="portal-analise portal-analise--premium mb-4" aria-labelledby="analise-dia-heading">
+    <h2 id="analise-dia-heading" class="portal-section-title mb-3">
+        <i class="bi bi-megaphone" aria-hidden="true"></i>
+        Análise do dia{% if boletim_destaque %} · {{ boletim_destaque.data_publicacao|date:"d/m/Y" }}{% else %} · {% now "d/m/Y" %}{% endif %}
+    </h2>
+    {% if boletim_destaque %}
+        {% if boletim_destaque.destaques_dia|striptags %}
+        <div class="portal-sinal portal-sinal--destaque" role="status">
+            <span class="portal-sinal-dot" aria-hidden="true"></span>
+            <div class="destaque-dia-conteudo-portal">{{ boletim_destaque.destaques_dia }}</div>
+        </div>
+        {% if boletim_destaque.titulo %}
+        <p class="portal-futures-eyebrow mb-2" style="color: var(--pd-gold);">{{ boletim_destaque.titulo }}</p>
+        {% endif %}
+        {% elif boletim_destaque.titulo %}
+        <div class="portal-sinal portal-sinal--titulo" role="status">
+            <i class="bi bi-journal-text" aria-hidden="true"></i>
+            <div class="portal-sinal-text"><strong>{{ boletim_destaque.titulo }}</strong></div>
+        </div>
+        {% endif %}
+
+        {% if boletim_destaque.conteudo %}
+        <div class="portal-resumo">{{ boletim_destaque.conteudo }}</div>
+        {% endif %}
+
+        {% if boletim_destaque.niveis_resistencia or boletim_destaque.niveis_suporte %}
+        <h3 class="portal-analise__subhead mt-1">Relatório técnico{% if boletim_destaque.data_publicacao %} ({{ boletim_destaque.data_publicacao|date:"d/m/Y" }}){% endif %}</h3>
+        <div class="row g-3 portal-cenario-row">
+            {% if boletim_destaque.niveis_resistencia %}
+            <div class="col-12 {% if boletim_destaque.niveis_suporte %}col-md-6{% endif %}">
+                <article class="portal-cenario portal-cenario--up">
+                    <div class="portal-cenario-label">▲ Resistências · cenário de alta</div>
+                    <div class="portal-cenario-body">{{ boletim_destaque.niveis_resistencia }}</div>
+                </article>
+            </div>
+            {% endif %}
+            {% if boletim_destaque.niveis_suporte %}
+            <div class="col-12 {% if boletim_destaque.niveis_resistencia %}col-md-6{% endif %}">
+                <article class="portal-cenario portal-cenario--down">
+                    <div class="portal-cenario-label">▼ Suportes · cenário de baixa</div>
+                    <div class="portal-cenario-body">{{ boletim_destaque.niveis_suporte }}</div>
+                </article>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <p class="portal-resumo mb-0">Em breve a Bellagio publicará a análise do dia. Enquanto isso, acompanhe o gráfico e as notícias do mercado.</p>
+    {% endif %}
+</section>
+
+<div class="row g-4 mb-4 align-items-start">
+    <div class="col-12 col-lg-8 d-flex flex-column gap-4 portal-col-main">
+        <div class="portal-card cafe-noticias-card h-100">
+            <div class="card-header-portal cafe-noticias-card__header">
+                <i class="bi bi-newspaper" aria-hidden="true"></i>
+                Notícias
+                <span class="badge ms-auto rounded-pill cafe-noticias-card__badge">Investing</span>
+            </div>
+            <div class="card-body-portal p-0 cafe-noticias-body" data-cafe-noticias-container="main">
+                <div class="text-center py-4 small cafe-noticias-placeholder" style="color: var(--pd-muted);">
+                    <div class="spinner-border spinner-border-sm" style="color: #BC9B5F;" role="status"></div>
+                    <div class="mt-2">Carregando notícias...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="portal-card portal-lotes-wrap">
+<!-- Seção de Classificações do Café -->
+<div class="lotes-section mb-0">
+    <div class="d-flex align-items-center mb-3 pb-2" style="border-bottom: 1px solid var(--pd-border);">
+        <i class="bi bi-search me-2" style="color: var(--pd-gold); font-size: 1.25rem;"></i>
+        <h4 class="mb-0" style="color: #fff; font-weight: 600;">Classificações do seu café por lote</h4>
+        {% if classificacoes_com_preco %}
+            <span class="ms-auto badge rounded-pill" style="background: var(--pd-gold); color: #0a0e18;">{{ classificacoes_com_preco|length }} lote{{ classificacoes_com_preco|length|pluralize }}</span>
+        {% endif %}
+    </div>
+    {% if classificacoes_com_preco %}
+        <div class="row g-3">
+            {% for item in classificacoes_com_preco %}
+            {% with classificacao=item.classificacao diferencial=item.diferencial diferencial_base=item.diferencial_base ajustes_regras=item.ajustes_regras percentual=item.percentual hora_abertura=item.hora_abertura hora_fechamento=item.hora_fechamento usar_base_saca_fixa=item.usar_base_saca_fixa valor_base_saca=item.valor_base_saca %}
+            <div class="col-12">
+                <article class="lote-card h-100">
+                    <header class="lote-card-head">
+                        <div>
+                            <p class="lote-card-head__eyebrow">Lote</p>
+                            <h6 class="lote-card-head__id">{{ classificacao.item.codigo_lote }}</h6>
+                            <p class="lote-card-head__sub">
+                                {% with tipo=classificacao.item.tipo_cafe %}
+                                    {{ tipo.nome|default:"Tipo não definido" }}
+                                    {% with qs=classificacao.bebidas_tipos.all %}
+                                        {% if qs|length == 1 %}
+                                            {% with b=qs.first %}
+                                                {% if not tipo or b.nome != tipo.nome %}
+                                                    <span class="dot">·</span>Bebida {{ b.nome }}
+                                                {% endif %}
+                                            {% endwith %}
+                                        {% elif qs|length > 1 %}
+                                            <span class="dot">·</span>Bebida {% for bebida in qs %}{{ bebida.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        {% if classificacao.qualidade %}
+                            <span class="lote-qualidade-pill">{{ classificacao.qualidade.codigo }}</span>
+                        {% endif %}
+                    </header>
+
+                    <div class="lote-volume">
+                        <div class="lote-volume__cell">
+                            <div class="lote-volume__value">{{ classificacao.item.quantidade_sacas|floatformat:0 }}</div>
+                            <div class="lote-volume__label">sacas</div>
+                        </div>
+                        <div class="lote-volume__cell">
+                            <div class="lote-volume__value">{{ classificacao.item.peso_total_kg|floatformat:0 }}<span class="unit">kg</span></div>
+                            <div class="lote-volume__label">peso total</div>
+                        </div>
+                        <div class="lote-volume__cell">
+                            <div class="lote-volume__value">{{ classificacao.item.peso_medio_saca|floatformat:1 }}<span class="unit">kg</span></div>
+                            <div class="lote-volume__label">peso/saca</div>
+                        </div>
+                    </div>
+
+                    {% with fundo=classificacao.fundo|default:0 broca=classificacao.broca|default:0 %}
+                    {% if fundo or broca %}
+                    <div class="lote-defeitos {% if fundo > 15 or broca > 15 %}is-critical{% endif %}">
+                        <i class="bi bi-exclamation-triangle-fill lote-defeitos__icon"></i>
+                        <span class="lote-defeitos__label">Defeitos</span>
+                        <span class="lote-defeitos__items">
+                            <span>Fundo {{ fundo|floatformat:1 }}%</span>
+                            <span class="sep">·</span>
+                            <span>Broca {{ broca|floatformat:1 }}%</span>
+                        </span>
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+
+                    {% if classificacao.observacoes %}
+                    <div class="lote-obs">
+                        <i class="bi bi-chat-left-text"></i>
+                        <span>{{ classificacao.observacoes|truncatechars:120 }}</span>
+                    </div>
+                    {% endif %}
+
+                    <footer class="lote-card-footer">
+                        {% if circuit_break_ativo %}
+                        <a href="#"
+                           class="btn whatsapp-proposta-btn circuit-break-disabled"
+                           role="button"
+                           aria-disabled="true"
+                           tabindex="-1"
+                           title="Bellagio não está comprando café no momento">
+                            <i class="bi bi-x-circle me-2"></i>Não estamos comprando
+                        </a>
+                        {% else %}
+                        <a href="#"
+                           class="btn whatsapp-proposta-btn"
+                           data-lote="{{ classificacao.item.codigo_lote }}"
+                           data-tipo="{{ classificacao.item.tipo_cafe.nome|default:'Café' }}"
+                           data-sacas="{{ classificacao.item.quantidade_sacas|floatformat:0 }}"
+                           data-qualidade="{{ classificacao.qualidade.codigo|default:'N/A' }}"
+                           data-produtor="{{ request.user.get_full_name|default:request.user.username }}"
+                           aria-label="Venda seu café agora — lote {{ classificacao.item.codigo_lote }}"
+                           title="Venda seu café agora via WhatsApp">
+                            <i class="bi bi-whatsapp me-2"></i>Venda seu café agora
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'clientes:produtor_simular_lote' lote_id=classificacao.item.id %}"
+                           class="btn lote-simular-btn"
+                           title="Simular o preço deste lote escolhendo um padrão Bellagio"
+                           aria-label="Simular preço do lote {{ classificacao.item.codigo_lote }}">
+                            <i class="bi bi-calculator me-2"></i>Simular meu lote
+                        </a>
+                        <small class="lote-card-data">
+                            <i class="bi bi-clock"></i>{{ classificacao.criado_em|date:"d/m H:i" }}
+                        </small>
+                    </footer>
+                </article>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 px-3 portal-empty-classif">
+            <i class="bi bi-cup-hot d-block mb-3" style="font-size: 3.5rem; color: var(--pd-gold); opacity: 0.45;"></i>
+            <h6 style="color: var(--pd-muted);">Nenhuma classificação ainda</h6>
+            <p class="small mb-0" style="color: var(--pd-muted); max-width: 420px; margin-left: auto; margin-right: auto;">As classificações de café aparecerão aqui após as análises dos lotes.</p>
+        </div>
+    {% endif %}
+</div>
+        </div>
+
+    </div>
+    <aside class="col-12 col-lg-4">
+        {% if boletim_destaque and boletim_destaque.destaques_dia %}
+        <div class="portal-sidebar-card mb-3">
+            <div class="card-header-portal">
+                <i class="bi bi-lightning-charge-fill" style="color:#ffd54f" aria-hidden="true"></i>
+                Destaques do dia
+            </div>
+            <div class="card-body-portal">
+                <div class="destaque-dia-conteudo-portal">{{ boletim_destaque.destaques_dia }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if whatsapp_numero %}
+        <div class="portal-sidebar-card">
+            <div class="card-body-portal">
+                <div class="portal-duvida-title">Alguma dúvida?</div>
+                <p class="portal-duvida-text mb-3">Fale com a equipe da Bellagio para negociar ou tirar dúvidas sobre cotações e contratos.</p>
+                <a href="https://wa.me/{{ whatsapp_numero }}" target="_blank" rel="noopener noreferrer" class="whatsapp-btn w-100 justify-content-center">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                    Contato via WhatsApp
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+
+{% if whatsapp_numero %}
+<a href="https://wa.me/{{ whatsapp_numero }}" class="portal-fab-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Falar com a Bellagio no WhatsApp">
+    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+    Falar com a Bellagio
+</a>
+{% endif %}
+
+<script>
+(function () {
+    var saud = document.getElementById('portal-saudacao');
+    if (saud) {
+        var h = new Date().getHours();
+        saud.textContent = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+    }
+    var dataEl = document.getElementById('portal-data-extensa');
+    if (dataEl) {
+        var iso = dataEl.getAttribute('data-iso-date');
+        var d = iso ? new Date(iso) : new Date();
+        if (isNaN(d.getTime())) d = new Date();
+        var s = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        dataEl.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+    }
+})();
+</script>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js (mini-gráfico da bolsa) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- TradingView Lightweight Charts (gráfico principal Café Contrato C) -->
+<script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Debug: adicionar informações do usuário no console
+    console.log('Dashboard do produtor carregado');
+    console.log('Usuário atual:', '{{ user.username }}');
+    console.log('Empresa atual:', '{{ user.perfil.empresa.nome|default:"Não definida" }}');
+
+    // Sistema de atualização dinâmica de preços
+    class LotePricingManager {
+        constructor() {
+            this.updateInterval = null;
+            this.updateIntervalMs = 10000; // 10 segundos
+            this.cotacaoAtual = {
+                bolsa: parseFloat({% localize off %}{{ cotacao_atual|default:0 }}{% endlocalize %}) || 0,
+                dolar: parseFloat({% localize off %}{{ cotacao_dolar|default:0 }}{% endlocalize %}) || 0
+            };
+            console.log('Cotações iniciais:', this.cotacaoAtual);
+        }
+
+        calcularPrecoLote(diferencialBase, ajustesRegras, percentual = 0, horaAbertura = '09:00', horaFechamento = '17:00', usarBaseFixa = false, valorBaseSacaFixo = null) {
+            // Se modo fixo está ativado e temos valor base saca, usar direto
+            // IMPORTANTE: mesmo no modo FIXO, as regras de qualidade (ajustesRegras) devem ser somadas em R$/saca.
+            if (usarBaseFixa && valorBaseSacaFixo !== null && valorBaseSacaFixo > 0) {
+                // Modo FIXO: valor base saca já definido, não depende de bolsa/dólar
+                let valorSaca = valorBaseSacaFixo;
+
+                // Verificar horário de pregão para aplicar percentual no valor fixo
+                const parseHora = (h) => {
+                    if (!h) return { h: 9, m: 0 };
+                    const [hh, mm] = h.split(':');
+                    return { h: parseInt(hh, 10) || 0, m: parseInt(mm, 10) || 0 };
+                };
+                const now = new Date();
+                const diaSemana = now.getDay();
+                const { h: abH, m: abM } = parseHora(String(horaAbertura || '09:00'));
+                const { h: feH, m: feM } = parseHora(String(horaFechamento || '17:00'));
+                const afterClose = now.getHours() > feH || (now.getHours() === feH && now.getMinutes() > feM);
+                const beforeOpen = now.getHours() < abH || (now.getHours() === abH && now.getMinutes() < abM);
+                const fimDeSemana = (diaSemana === 0 || diaSemana === 6);
+                const foraDoPregao = fimDeSemana || afterClose || beforeOpen;
+
+                // Aplicar percentual sobre o valor fixo se fora do pregão
+                const perc = Math.max(parseFloat(percentual) || 0, 0);
+                if (foraDoPregao && perc > 0) {
+                    valorSaca = valorSaca * (1 + perc / 100);
+                }
+
+                // Somar ajustes das regras (R$/saca)
+                const ajustes = parseFloat(ajustesRegras) || 0;
+                valorSaca = valorSaca + ajustes;
+
+                console.debug('[PreçoLote] Modo FIXO:', {
+                    valorBaseSacaFixo,
+                    percentual: perc,
+                    foraDoPregao,
+                    ajustesRegras: ajustes,
+                    valorFinal: valorSaca
+                });
+
+                return {
+                    valor: Math.max(valorSaca, 0),
+                    foraDoPregao: foraDoPregao,
+                    modoFixo: true
+                };
+            }
+            
+            // Modo DINÂMICO: cálculo seguindo EXATAMENTE a lógica do SimulacaoPreco
+            // diferencial_aplicado = diferencial_base + ajustes_regras (AMBOS em cents/lb)
+            // resultado1 = bolsa - diferencial_aplicado
+            // resultado2 = resultado1 * taxa_manual (1.3228)
+            // proposta = resultado2 * dolar
+            
+            if (!this.cotacaoAtual.bolsa || !this.cotacaoAtual.dolar) {
+                return { valor: 0, foraDoPregao: false, modoFixo: false };
+            }
+            
+            // Helpers de horário
+            const parseHora = (h) => {
+                if (!h) return { h: 9, m: 0 };
+                const [hh, mm] = h.split(':');
+                return { h: parseInt(hh, 10) || 0, m: parseInt(mm, 10) || 0 };
+            };
+            const now = new Date();
+            const diaSemana = now.getDay(); // 0=Dom, 6=Sáb
+            const { h: abH, m: abM } = parseHora(String(horaAbertura || '09:00'));
+            const { h: feH, m: feM } = parseHora(String(horaFechamento || '17:00'));
+            const afterClose = now.getHours() > feH || (now.getHours() === feH && now.getMinutes() > feM);
+            const beforeOpen = now.getHours() < abH || (now.getHours() === abH && now.getMinutes() < abM);
+            const fimDeSemana = (diaSemana === 0 || diaSemana === 6);
+            const foraDoPregao = fimDeSemana || afterClose || beforeOpen;
+            
+            // Diferenciais em cents/lb (MANTER SINAL como no backend)
+            const diffBase = parseFloat(diferencialBase) || 0;
+            // Ajustes das regras também em cents/lb (pode ser + ou -)
+            const ajustesRegrasValor = parseFloat(ajustesRegras) || 0;
+            
+            // diferencial_aplicado = diferencial_base + ajustes_regras (ambos cents/lb, com sinal)
+            let diferencialAplicado = diffBase + ajustesRegrasValor;
+            
+            // Aplicar percentual adicional fora do pregão sobre o diferencial (mesma lógica do backend)
+            const perc = Math.max(parseFloat(percentual) || 0, 0);
+            if (foraDoPregao && perc > 0) {
+                diferencialAplicado = diferencialAplicado + (diferencialAplicado * (perc / 100));
+            }
+            
+            // Cálculo seguindo exatamente a lógica do SimulacaoPreco.calcular_proposta():
+            // resultado1 = bolsa - diferencial_aplicado
+            // resultado2 = resultado1 * taxa_manual (1.3228)
+            // proposta = resultado2 * dolar
+            const taxaManual = 1.3228; // Taxa padrão usada na simulação
+            const resultado1 = Math.max(this.cotacaoAtual.bolsa - diferencialAplicado, 0);
+            const resultado2 = resultado1 * taxaManual;
+            const valorSaca = resultado2 * this.cotacaoAtual.dolar;
+            
+            // Debug
+            console.debug('[PreçoLote] Modo DINÂMICO:', { 
+                bolsa: this.cotacaoAtual.bolsa, 
+                dolar: this.cotacaoAtual.dolar, 
+                diferencialBase: diffBase, 
+                ajustesRegras: ajustesRegrasValor,
+                diferencialAplicado,
+                percentual: perc, 
+                horaAbertura, 
+                horaFechamento, 
+                foraDoPregao, 
+                taxaManual,
+                resultado1, 
+                resultado2,
+                valorSaca 
+            });
+            
+            return { 
+                valor: Math.max(valorSaca, 0),
+                foraDoPregao: foraDoPregao,
+                modoFixo: false
+            };
+        }
+
+        async atualizarCotacoes() {
+            try {
+                console.log('Buscando cotações atuais...');
+                const response = await fetch(`{% url 'clientes:ajax_cotacoes_atuais' %}`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    console.error('Erro na resposta:', response.status, response.statusText);
+                    return null;
+                }
+                
+                const data = await response.json();
+                console.log('Resposta da API:', data);
+                
+                if (data.success) {
+                    this.cotacaoAtual.bolsa = parseFloat(data.data.cotacao_bolsa) || 0;
+                    this.cotacaoAtual.dolar = parseFloat(data.data.cotacao_dolar) || 0;
+                    
+                    console.log('Cotações atualizadas:', this.cotacaoAtual);
+                    this.atualizarTodosPrecos(data.data.ultima_atualizacao);
+                    
+                    return data.data.ultima_atualizacao;
+                } else {
+                    console.error('Erro na API:', data.error);
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar cotações:', error);
+            }
+            return null;
+        }
+
+        getCsrfFromCookie() {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 10) === 'csrftoken=') {
+                        cookieValue = decodeURIComponent(cookie.substring(10));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async atualizarTodosPrecos(ultimaAtualizacao = null) {
+            const elementos = Array.from(document.querySelectorAll('.lote-preco[data-classificacao-id]'));
+            console.log(`Encontrados ${elementos.length} elementos para atualizar`);
+
+            if (elementos.length === 0) return;
+
+            const ids = elementos
+                .map(el => el.getAttribute('data-classificacao-id'))
+                .filter(Boolean);
+
+            try {
+                const url = `{% url 'clientes:ajax_precos_lotes_produtor' %}?ids=${encodeURIComponent(ids.join(','))}`;
+                const resp = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'same-origin',
+                });
+
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+                }
+
+                const payload = await resp.json();
+                if (!payload.success) {
+                    throw new Error(payload.error || 'Falha ao calcular preços');
+                }
+
+                const precos = (payload.data && payload.data.precos) || {};
+
+                const agora = new Date();
+                const horaAtual = agora.getHours().toString().padStart(2, '0') + ':' + agora.getMinutes().toString().padStart(2, '0');
+
+                elementos.forEach((elemento) => {
+                    const id = elemento.getAttribute('data-classificacao-id');
+                    const info = id ? precos[id] : null;
+                    if (!info) return;
+
+                    const precoCalculado = parseFloat(info.valor_saca) || 0;
+                    const foraDoPregao = !!info.fora_pregao;
+                    const percentual = parseFloat(info.percentual) || 0;
+
+                    const containerElement = elemento.closest('.lote-preco-container');
+                    const priceClass = foraDoPregao ? 'text-danger' : 'text-success';
+                    elemento.innerHTML = `<span class="${priceClass}">R$ ${precoCalculado.toFixed(2)}</span>`;
+
+                    if (containerElement) {
+                        containerElement.classList.toggle('is-fora-pregao', foraDoPregao);
+                    }
+
+                    const cardBody = elemento.closest('.lote-card');
+                    if (cardBody) {
+                        const statusElement = cardBody.querySelector('.lote-status-pregao');
+                        if (statusElement) {
+                            const aplicandoPercentual = foraDoPregao && percentual > 0;
+                            if (aplicandoPercentual) {
+                                statusElement.innerHTML = `+${percentual}% aplicado`;
+                                statusElement.className = 'badge lote-status-pregao bg-warning text-dark';
+                                statusElement.style.display = 'inline-block';
+                            } else if (percentual > 0) {
+                                statusElement.innerHTML = 'Pregão aberto';
+                                statusElement.className = 'badge lote-status-pregao bg-success text-white';
+                                statusElement.style.display = 'inline-block';
+                            } else {
+                                statusElement.style.display = 'none';
+                            }
+                        }
+
+                        if (ultimaAtualizacao) {
+                            const atualizacaoElement = cardBody.querySelector('.lote-atualizacao');
+                            if (atualizacaoElement) {
+                                const dataAtualizacao = new Date(ultimaAtualizacao);
+                                atualizacaoElement.innerHTML = `<i class="bi bi-clock me-1"></i>${dataAtualizacao.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
+                            }
+                        }
+                    }
+
+                    elemento.style.animation = 'flash-update 0.5s ease-in-out';
+                    setTimeout(() => {
+                        elemento.style.animation = '';
+                    }, 500);
+                });
+
+                console.log(`Preços atualizados (backend) para ${elementos.length} lotes às ${horaAtual}`);
+            } catch (err) {
+                console.error('Falha ao atualizar preços via backend, usando fallback local:', err);
+
+                // Fallback: mantém o comportamento antigo para não quebrar o dashboard em caso de erro
+                const agora = new Date();
+                const horaAtual = agora.getHours().toString().padStart(2, '0') + ':' + agora.getMinutes().toString().padStart(2, '0');
+
+                elementos.forEach(elemento => {
+                    const diferencialBase = parseFloat(elemento.getAttribute('data-diferencial-base')) || 0;
+                    const ajustesRegras = parseFloat(elemento.getAttribute('data-ajustes-regras')) || 0;
+                    const percentual = parseFloat(elemento.getAttribute('data-percentual')) || 0;
+                    const horaAbertura = elemento.getAttribute('data-hora-abertura') || '09:00';
+                    const horaFechamento = elemento.getAttribute('data-hora-fechamento') || '17:00';
+                    const usarBaseFixa = elemento.getAttribute('data-usar-base-fixa') === 'true';
+                    const valorBaseSacaFixo = parseFloat(elemento.getAttribute('data-valor-base-saca')) || null;
+
+                    const resultado = this.calcularPrecoLote(diferencialBase, ajustesRegras, percentual, horaAbertura, horaFechamento, usarBaseFixa, valorBaseSacaFixo);
+                    const precoCalculado = resultado.valor;
+                    const foraDoPregao = resultado.foraDoPregao;
+
+                    const containerElement = elemento.closest('.lote-preco-container');
+                    const priceClass = foraDoPregao ? 'text-danger' : 'text-success';
+                    elemento.innerHTML = `<span class="${priceClass}">R$ ${precoCalculado.toFixed(2)}</span>`;
+
+                    if (containerElement) {
+                        containerElement.classList.toggle('is-fora-pregao', foraDoPregao);
+                    }
+
+                    elemento.style.animation = 'flash-update 0.5s ease-in-out';
+                    setTimeout(() => { elemento.style.animation = ''; }, 500);
+                });
+
+                console.log(`Preços atualizados (fallback) para ${elementos.length} lotes às ${horaAtual}`);
+            }
+        }
+
+        iniciarAtualizacaoAutomatica() {
+            console.log('Iniciando sistema de atualização automática...');
+            
+            // Calcular preços iniciais imediatamente e já buscar cotações
+            setTimeout(() => {
+                this.atualizarTodosPrecos();
+                this.atualizarCotacoes();
+            }, 300);
+            
+            // Intervalo principal: buscar cotações do servidor (5 minutos)
+            this.updateInterval = setInterval(() => {
+                console.log('Executando atualização de cotações...');
+                this.atualizarCotacoes();
+            }, this.updateIntervalMs);
+            
+            // Intervalo secundário: recalcular preços baseado no horário (30 segundos)
+            this.priceUpdateInterval = setInterval(() => {
+                console.log('Recalculando preços baseado no horário atual...');
+                this.atualizarTodosPrecos();
+            }, 30000); // 30 segundos
+            
+            console.log('Atualização automática configurada:');
+            console.log('- Cotações:', this.updateIntervalMs/1000, 'segundos');
+            console.log('- Preços:', '30 segundos');
+        }
+
+        pararAtualizacaoAutomatica() {
+            if (this.updateInterval) {
+                clearInterval(this.updateInterval);
+                this.updateInterval = null;
+            }
+            if (this.priceUpdateInterval) {
+                clearInterval(this.priceUpdateInterval);
+                this.priceUpdateInterval = null;
+            }
+            console.log('Todos os intervalos de atualização foram parados');
+        }
+    }
+
+    // Inicializar gerenciador de preços
+    const pricingManager = new LotePricingManager();
+    window.pricingManager = pricingManager;
+    
+    // Aguardar um pouco para garantir que o DOM está pronto
+    setTimeout(() => {
+        pricingManager.iniciarAtualizacaoAutomatica();
+        
+        // Carregar gráfico diário após inicializar preços
+        setTimeout(() => {
+            console.log('Iniciando carregamento dos gráficos...');
+            carregarCafeFuturos();
+        }, 1500);
+    }, 1000);
+
+
+    // Gráfico Café Contrato C Futuros (ICE KC=F) via Lightweight Charts
+    const CAFE_FUTUROS_URL = "{% url 'clientes:ajax_cafe_futuros' %}";
+    // Cada período mapeia pra granularidade + range do backend.
+    // Escolhido pra dar candles com boa densidade visual em cada janela.
+    const CAFE_FUTUROS_PERIODS = {
+        '1h':  { interval: '1m',  range: '1d'  },
+        '1d':  { interval: '5m',  range: '1d'  },
+        '5d':  { interval: '15m', range: '5d'  },
+        '1mo': { interval: '1h',  range: '1mo' },
+        '3mo': { interval: '1d',  range: '3mo' },
+        '6mo': { interval: '1d',  range: '6mo' },
+        '1y':  { interval: '1d',  range: '1y'  },
+        '5y':  { interval: '1w',  range: '5y'  },
+        'max': { interval: '1mo', range: 'max' },
+    };
+    // Em horizontes muito longos o histograma de volume só polui
+    const CAFE_FUTUROS_HIDE_VOLUME_ON_PERIOD = new Set(['5y', 'max']);
+    let cafeFuturosPeriod = '1h';
+
+    function initCafeFuturosChart() {
+        const container = document.getElementById('cafeFuturosChart');
+        if (!container || window.cafeFuturos) return;
+
+        const w = container.clientWidth || container.offsetWidth || 800;
+        const h = container.clientHeight || container.offsetHeight || 440;
+        console.log('[cafeFuturos] container dims w=' + w + ' h=' + h);
+
+        const chart = LightweightCharts.createChart(container, {
+            width: w,
+            height: h,
+            autoSize: false,
+            layout: {
+                background: { type: 'solid', color: '#0d1220' },
+                textColor: '#a8b0c4',
+                fontFamily: 'inherit',
+            },
+            grid: {
+                vertLines: { color: 'rgba(255,255,255,0.06)' },
+                horzLines: { color: 'rgba(255,255,255,0.06)' },
+            },
+            timeScale: {
+                timeVisible: true,
+                secondsVisible: false,
+                borderColor: 'rgba(255,255,255,0.12)',
+            },
+            rightPriceScale: {
+                borderColor: 'rgba(255,255,255,0.12)',
+                scaleMargins: { top: 0.08, bottom: 0.28 },
+            },
+            // Gráfico estático: usuário não pode arrastar, dar zoom nem ver crosshair no hover.
+            // O range de tempo (1H, 1D...) é controlado pelos botões de período.
+            handleScroll: false,
+            handleScale: false,
+            crosshair: { mode: LightweightCharts.CrosshairMode.Hidden },
+            localization: {
+                locale: 'pt-BR',
+                priceFormatter: p => p.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            },
+        });
+
+        const candle = chart.addCandlestickSeries({
+            upColor: '#26a69a',
+            downColor: '#ef5350',
+            borderUpColor: '#26a69a',
+            borderDownColor: '#ef5350',
+            wickUpColor: '#26a69a',
+            wickDownColor: '#ef5350',
+            priceLineVisible: true,
+            lastValueVisible: true,
+        });
+
+        const volume = chart.addHistogramSeries({
+            priceFormat: { type: 'volume' },
+            priceScaleId: 'volume',
+        });
+        chart.priceScale('volume').applyOptions({
+            scaleMargins: { top: 0.78, bottom: 0 },
+        });
+
+        window.cafeFuturos = { chart, candle, volume, container };
+
+        // Responsive: ResizeObserver cobre casos onde o card aparece depois (fade-in, layout shift)
+        const ro = new ResizeObserver(entries => {
+            for (const e of entries) {
+                const cw = Math.floor(e.contentRect.width);
+                const ch = Math.floor(e.contentRect.height);
+                if (cw > 0 && ch > 0) chart.applyOptions({ width: cw, height: ch });
+            }
+        });
+        ro.observe(container);
+
+        // Fallback extra: se o container ainda estava com 0 quando criamos, re-aplica após 1 frame
+        requestAnimationFrame(() => {
+            const cw = container.clientWidth;
+            const ch = container.clientHeight;
+            if (cw > 0 && ch > 0) chart.applyOptions({ width: cw, height: ch });
+        });
+    }
+
+    function formatPrice(v) {
+        return (v == null) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderCafeFuturos(data) {
+        if (!window.cafeFuturos) return;
+        const { candle, volume, chart } = window.cafeFuturos;
+        const hideVolume = CAFE_FUTUROS_HIDE_VOLUME_ON_PERIOD.has(cafeFuturosPeriod);
+
+        candle.setData(data.candles || []);
+        volume.setData(hideVolume ? [] : (data.volume || []));
+
+        // Se esconder volume, candles ocupam ~100% da altura
+        chart.priceScale('right').applyOptions({
+            scaleMargins: hideVolume ? { top: 0.08, bottom: 0.08 } : { top: 0.08, bottom: 0.28 },
+        });
+        chart.priceScale('volume').applyOptions({
+            scaleMargins: hideVolume ? { top: 1, bottom: 0 } : { top: 0.78, bottom: 0 },
+        });
+
+        if (cafeFuturosPeriod === '1h' && data.candles && data.candles.length) {
+            // Usa índice lógico (não timestamp) para mostrar exatamente os últimos
+            // 60 candles de 1m. setVisibleRange por timestamp esticava a janela
+            // pra dias anteriores quando lastTime - 3600 caía fora do pregão.
+            const total = data.candles.length;
+            chart.timeScale().setVisibleLogicalRange({
+                from: Math.max(0, total - 60),
+                to: total - 1,
+            });
+        } else {
+            chart.timeScale().fitContent();
+        }
+
+        const priceEl = document.getElementById('cafe-futuros-price');
+        const changeEl = document.getElementById('cafe-futuros-change');
+        const updatedEl = document.getElementById('cafe-futuros-updated');
+        if (!priceEl || !changeEl || !updatedEl) return;
+
+        const fmt = (v) => (v === null || v === undefined) ? '—' : formatPrice(v);
+        const isPositive = (data.change || 0) >= 0;
+        const color = isPositive ? '#7bedc1' : '#ffb4bc';
+        const arrow = isPositive ? '▲' : '▼';
+        const sign = isPositive ? '+' : '';
+        const badgeCls = isPositive ? 'portal-futures-badge-trend portal-futures-badge-trend--up' : 'portal-futures-badge-trend portal-futures-badge-trend--down';
+        const badgeTxt = isPositive ? 'Alta' : 'Baixa';
+
+        priceEl.textContent = formatPrice(data.last_price);
+        priceEl.style.color = '#fff';
+        changeEl.innerHTML = `<span class="${badgeCls}"><span aria-hidden="true">${arrow}</span> ${badgeTxt}</span><span class="portal-futures-change-text" style="color:${color}">${sign}${(data.change ?? 0).toFixed(2)} pts · ${sign}${(data.change_pct ?? 0).toFixed(2)}% hoje</span>`;
+        updatedEl.textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR');
+
+        const dayMeta = document.getElementById('cafe-futuros-day-meta');
+        if (dayMeta) {
+            dayMeta.textContent = 'Mínima do dia: ' + fmt(data.day_low) + ' · Máxima do dia: ' + fmt(data.day_high);
+        }
+
+        // Indicadores do dia
+        const fechamentoEl = document.getElementById('cafe-futuros-fechamento');
+        const variacaoEl = document.getElementById('cafe-futuros-variacao');
+        const minimaEl = document.getElementById('cafe-futuros-minima');
+        const maximaEl = document.getElementById('cafe-futuros-maxima');
+        const trendColor = isPositive ? '#26a69a' : '#ef5350';
+        if (fechamentoEl) fechamentoEl.textContent = fmt(data.last_price);
+        if (variacaoEl) {
+            const ch = data.change ?? 0;
+            variacaoEl.textContent = `${ch >= 0 ? '+' : ''}${ch.toFixed(2)} pts`;
+            variacaoEl.style.color = trendColor;
+        }
+        if (minimaEl) {
+            minimaEl.textContent = fmt(data.day_low);
+            minimaEl.style.color = '#ef5350';
+        }
+        if (maximaEl) {
+            maximaEl.textContent = fmt(data.day_high);
+            maximaEl.style.color = '#26a69a';
+        }
+
+        const hiRange = document.getElementById('cafe-futuros-range-hi');
+        const loRange = document.getElementById('cafe-futuros-range-lo');
+        if (data.candles && data.candles.length && hiRange && loRange) {
+            let hi = -Infinity;
+            let lo = Infinity;
+            for (const c of data.candles) {
+                if (c.high != null && !Number.isNaN(Number(c.high))) hi = Math.max(hi, Number(c.high));
+                if (c.low != null && !Number.isNaN(Number(c.low))) lo = Math.min(lo, Number(c.low));
+            }
+            if (Number.isFinite(hi)) hiRange.textContent = fmt(hi);
+            else hiRange.textContent = '—';
+            if (Number.isFinite(lo)) loRange.textContent = fmt(lo);
+            else loRange.textContent = '—';
+        }
+
+        const dolarStrip = document.getElementById('cafe-futuros-dolar-atualizado');
+        if (dolarStrip && updatedEl) {
+            dolarStrip.textContent = updatedEl.textContent || '';
+        }
+    }
+
+    function showCafeFuturosError(msg) {
+        const loading = document.getElementById('cafe-futuros-loading');
+        if (!loading) return;
+        loading.classList.remove('d-none');
+        loading.classList.add('d-flex');
+        loading.innerHTML = `
+            <div class="text-center">
+                <i class="bi bi-exclamation-triangle text-warning" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">Erro ao carregar dados</p>
+                <small class="text-danger">${msg}</small>
+            </div>`;
+    }
+
+    function carregarCafeFuturos(period) {
+        if (period && CAFE_FUTUROS_PERIODS[period]) cafeFuturosPeriod = period;
+        const cfg = CAFE_FUTUROS_PERIODS[cafeFuturosPeriod];
+        console.log('[cafeFuturos] carregando period=' + cafeFuturosPeriod + ' (interval=' + cfg.interval + ', range=' + cfg.range + ')');
+
+        if (typeof LightweightCharts === 'undefined') {
+            console.error('[cafeFuturos] LightweightCharts lib nao carregou');
+            showCafeFuturosError('Biblioteca de gráfico não carregou (CDN bloqueado?)');
+            return;
+        }
+        try {
+            initCafeFuturosChart();
+        } catch (err) {
+            console.error('[cafeFuturos] init falhou:', err);
+            showCafeFuturosError('Falha ao inicializar gráfico: ' + err.message);
+            return;
+        }
+
+        const loading = document.getElementById('cafe-futuros-loading');
+        if (loading) {
+            loading.classList.remove('d-none');
+            loading.classList.add('d-flex');
+            loading.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border" style="color: #BC9B5F;" role="status"></div>
+                    <div class="text-muted small mt-2">Carregando dados...</div>
+                </div>`;
+        }
+
+        fetch(`${CAFE_FUTUROS_URL}?interval=${encodeURIComponent(cfg.interval)}&range=${encodeURIComponent(cfg.range)}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        })
+        .then(r => {
+            console.log('[cafeFuturos] HTTP ' + r.status);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
+        .then(data => {
+            if (!data.success) throw new Error(data.error || 'Dados inválidos');
+            console.log('[cafeFuturos] candles=' + (data.candles||[]).length);
+            try {
+                renderCafeFuturos(data);
+                if (loading) { loading.classList.remove('d-flex'); loading.classList.add('d-none'); }
+            } catch (err) {
+                console.error('[cafeFuturos] render falhou:', err);
+                showCafeFuturosError('Falha ao renderizar: ' + err.message);
+            }
+        })
+        .catch(err => {
+            console.error('[cafeFuturos] fetch falhou:', err);
+            showCafeFuturosError(err.message);
+        });
+    }
+
+    // Wire up period buttons
+    document.querySelectorAll('#cafe-futuros-periods .period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#cafe-futuros-periods .period-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            carregarCafeFuturos(btn.dataset.period);
+        });
+    });
+
+    // Notícias do Café (Investing) - popula desktop (lateral) e mobile (abaixo)
+    const CAFE_NOTICIAS_URL = "{% url 'clientes:ajax_cafe_noticias' %}";
+
+    function escapeHtml(s) {
+        if (s == null) return '';
+        return String(s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function renderNoticiaItem(item) {
+        const hasImg = !!(item.imagem);
+        const thumbStyle = hasImg
+            ? `style="background-image:url('${escapeHtml(item.imagem)}');"`
+            : '';
+        const thumbClass = 'cafe-noticias-thumb' + (hasImg ? ' cafe-noticias-thumb--photo' : '');
+        const thumbIcon = hasImg ? '' : '<i class="bi bi-newspaper" aria-hidden="true"></i>';
+        return `
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="cafe-noticias-item">
+                <div class="${thumbClass}" ${thumbStyle}>${thumbIcon}</div>
+                <div class="cafe-noticias-content">
+                    <div class="cafe-noticias-title">${escapeHtml(item.titulo)}</div>
+                    <div class="cafe-noticias-meta">
+                        <span class="cafe-noticias-source">${escapeHtml(item.fonte)}</span>
+                        <span class="dot">·</span>
+                        <span>${escapeHtml(item.data_relativa)}</span>
+                    </div>
+                </div>
+            </a>`;
+    }
+
+    function renderNoticiasInto(container, items) {
+        if (!container) return;
+        if (!items || !items.length) {
+            container.innerHTML = `
+                <div class="cafe-noticias-empty">
+                    <i class="bi bi-rss" style="font-size: 2rem; opacity: 0.4;"></i>
+                    <p class="small mb-0 mt-2">Nenhuma notícia disponível no momento.</p>
+                </div>`;
+            return;
+        }
+        container.innerHTML = items.map(renderNoticiaItem).join('');
+    }
+
+    function carregarCafeNoticias() {
+        const containers = document.querySelectorAll('[data-cafe-noticias-container]');
+        if (!containers.length) return;
+
+        fetch(`${CAFE_NOTICIAS_URL}?limit=12`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        })
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
+        .then(data => {
+            if (!data.success) throw new Error(data.error || 'Erro ao carregar notícias');
+            containers.forEach(c => renderNoticiasInto(c, data.items || []));
+        })
+        .catch(err => {
+            console.error('[cafeNoticias] falhou:', err);
+            containers.forEach(c => {
+                c.innerHTML = `
+                    <div class="cafe-noticias-empty">
+                        <i class="bi bi-exclamation-triangle text-warning" style="font-size: 1.6rem;"></i>
+                        <p class="small mb-0 mt-2 text-danger">${escapeHtml(err.message)}</p>
+                    </div>`;
+            });
+        });
+    }
+
+    // Dispara carregamento inicial junto com o gráfico e refresh a cada 5min (abaixo)
+    setTimeout(carregarCafeNoticias, 1600);
+
+    // Recarregar Café Futuros e Notícias a cada 5 minutos
+    setInterval(() => {
+        console.log('Recarregando gráficos automaticamente...');
+        carregarCafeFuturos();
+        carregarCafeNoticias();
+    }, 300000); // 5 minutos
+
+    // Parar atualizações quando sair da página
+    window.addEventListener('beforeunload', function() {
+        pricingManager.pararAtualizacaoAutomatica();
+    });
+    
+    // ==================== BOTÃO WHATSAPP PROPOSTA ====================
+    // Número fixo da corretora (ajuste conforme necessário)
+    const WHATSAPP_CORRETORA = '{{ whatsapp_numero }}';
+    
+    // Função para formatar a proposta WhatsApp
+    function gerarLinkWhatsApp(lote, tipo, sacas, qualidade, produtor, valorSaca) {
+        const agora = new Date();
+        const dataHora = agora.toLocaleString('pt-BR', { 
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric',
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+        
+        const mensagem = `🌿 *PROPOSTA DE VENDA - BELLAGIO CAFÉ*
+
+📦 *Lote:* ${lote}
+☕ *Tipo:* ${tipo}
+📊 *Qualidade:* ${qualidade}
+🎒 *Quantidade:* ${sacas} sacas
+
+💰 *Valor por Saca:* R$ ${valorSaca}
+💵 *Valor Total Estimado:* R$ ${(parseFloat(valorSaca.replace(',', '.')) * parseInt(sacas)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+👤 *Produtor:* ${produtor}
+📅 *Data/Hora:* ${dataHora}
+
+_Proposta gerada automaticamente pelo sistema Bellagio._
+_Valores sujeitos a confirmação._`;
+        
+        const mensagemEncoded = encodeURIComponent(mensagem);
+        return `https://wa.me/${WHATSAPP_CORRETORA}?text=${mensagemEncoded}`;
+    }
+    
+    // Event listener para botões WhatsApp
+    document.querySelectorAll('.whatsapp-proposta-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (this.classList.contains('circuit-break-disabled')) {
+                return;
+            }
+
+            const lote = this.dataset.lote;
+            const tipo = this.dataset.tipo;
+            const sacas = this.dataset.sacas;
+            const qualidade = this.dataset.qualidade;
+            const produtor = this.dataset.produtor;
+            
+            // Pegar o valor atual do preço do card pai
+            const card = this.closest('.lote-card') || this.closest('.card');
+            const precoElement = card.querySelector('.lote-preco');
+            let valorSaca = '0,00';
+            
+            if (precoElement) {
+                const textoPreco = precoElement.textContent || precoElement.innerText;
+                const match = textoPreco.match(/R\$\s*([\d.,]+)/);
+                if (match) {
+                    valorSaca = match[1];
+                }
+            }
+            
+            const link = gerarLinkWhatsApp(lote, tipo, sacas, qualidade, produtor, valorSaca);
+            window.open(link, '_blank');
+        });
+    });
+});
+</script>
+{% endblock %}

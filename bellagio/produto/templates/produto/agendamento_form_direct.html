@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'produto:admin_dashboard' %}">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'produto:agendamento_list' %}">Agendamentos</a>
+            </li>
+            <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+    </nav>
+
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-calendar-plus me-2"></i>{{ title }}</h2>
+            <p class="text-muted mb-0">Configure um novo agendamento para execução automática de crawlers</p>
+        </div>
+        <a href="{% url 'produto:agendamento_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Voltar
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Formulário Principal -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Configuração do Agendamento</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Nome -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.nome.id_for_label }}" class="form-label">Nome do Agendamento *</label>
+                                {{ form.nome }}
+                                <div class="help-text">Um nome descritivo para identificar este agendamento</div>
+                                {% if form.nome.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.nome.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Crawler -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.crawler.id_for_label }}" class="form-label">Crawler *</label>
+                                {{ form.crawler }}
+                                <div class="help-text">Selecione o crawler que será executado</div>
+                                {% if form.crawler.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.crawler.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="mb-3">
+                            <label for="{{ form.descricao.id_for_label }}" class="form-label">Descrição</label>
+                            {{ form.descricao }}
+                            <div class="help-text">Descrição opcional com detalhes sobre quando e por que este agendamento será executado</div>
+                            {% if form.descricao.errors %}
+                                <div class="invalid-feedback d-block">{{ form.descricao.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <!-- Periodicidade -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.periodicidade.id_for_label }}" class="form-label">Periodicidade *</label>
+                                {{ form.periodicidade }}
+                                <div class="help-text">Com que frequência o agendamento deve ser executado</div>
+                                {% if form.periodicidade.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.periodicidade.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">Status *</label>
+                                {{ form.status }}
+                                <div class="help-text">Status inicial do agendamento</div>
+                                {% if form.status.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.status.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Data Início -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_inicio.id_for_label }}" class="form-label">Data/Hora de Início</label>
+                                {{ form.data_inicio }}
+                                <div class="help-text">Quando o agendamento deve começar a ser executado</div>
+                                {% if form.data_inicio.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.data_inicio.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Data Fim -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_fim.id_for_label }}" class="form-label">Data/Hora de Fim</label>
+                                {{ form.data_fim }}
+                                <div class="help-text">Quando o agendamento deve parar de ser executado (opcional)</div>
+                                {% if form.data_fim.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.data_fim.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'produto:agendamento_list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Criar Agendamento
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Informações dos Crawlers -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-robot"></i> Crawlers Disponíveis</h6>
+                </div>
+                <div class="card-body">
+                    {% if crawlers %}
+                        {% for crawler in crawlers %}
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                            <div>
+                                <strong>{{ crawler.nome }}</strong>
+                                <br>
+                                <small class="text-muted">{{ crawler.get_tipo_display }}</small>
+                            </div>
+                            <span class="badge {% if crawler.tipo == 'DOLAR' %}bg-success{% else %}bg-info text-dark{% endif %}">
+                                {{ crawler.get_tipo_display }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-robot fa-2x mb-2"></i>
+                            <p>Nenhum crawler ativo disponível</p>
+                            <a href="{% url 'produto:crawler_list' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i> Criar Crawler
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Dicas -->
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Dicas</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-check2-circle text-success me-2"></i>
+                            <small>Escolha periodicidades adequadas para não sobrecarregar os sites</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check2-circle text-success me-2"></i>
+                            <small>Para testes, use intervalos maiores (30min+)</small>
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-check2-circle text-success me-2"></i>
+                            <small>Monitore os agendamentos no Dashboard</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1.5px solid #e0e6ed;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--coffee-brown);
+    box-shadow: 0 0 0 0.2rem rgba(139, 69, 19, 0.25);
+}
+
+.help-text {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(139, 69, 19, 0.1);
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--coffee-brown), var(--coffee-light));
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--coffee-light), var(--coffee-brown));
+    transform: translateY(-1px);
+}
+</style>
+{% endblock %}

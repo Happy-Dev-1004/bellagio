@@ -1,0 +1,962 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scheduler — Controle de Agendamentos{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+
+<div class="container-fluid">
+
+    {# ── Header ──────────────────────────────────────────────────── #}
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-calendar-check text-primary"></i> Scheduler
+            </h2>
+            <p class="text-muted mb-1">Sistema de agendamento e controle de crawlers</p>
+            {% if health_status %}
+                {% if health_status.status == 'HEALTHY' %}
+                    <span class="badge bg-success">
+                        <i class="bi bi-check-circle me-1"></i>Sistema Saudável — {{ health_status.health_percentage|floatformat:0 }}%
+                    </span>
+                {% elif health_status.status == 'WARNING' %}
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-exclamation-triangle me-1"></i>Atenção — {{ health_status.health_percentage|floatformat:0 }}%
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger">
+                        <i class="bi bi-x-octagon me-1"></i>Crítico — {{ health_status.health_percentage|floatformat:0 }}%
+                    </span>
+                {% endif %}
+                <small class="text-muted ms-2"><i class="bi bi-arrow-repeat"></i> Auto-recuperação ativa</small>
+            {% endif %}
+        </div>
+        <div class="btn-group mt-1">
+            <button onclick="location.reload()" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-clockwise"></i> Atualizar
+            </button>
+            <a href="{% url 'produto:agendamento_list' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-list-ul"></i> Lista Completa
+            </a>
+            <a href="{% url 'produto:crawler_cockpit' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-speedometer2"></i> Cockpit
+            </a>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Erro ao carregar dados:</strong> {{ error }}
+        </div>
+    {% else %}
+
+    {# ── Tabs ─────────────────────────────────────────────────────── #}
+    <ul class="nav nav-tabs mb-4" id="schedulerTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-dashboard"
+                    type="button" role="tab">
+                <i class="bi bi-bar-chart-line me-1"></i>Dashboard
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-circuit-breakers"
+                    type="button" role="tab">
+                <i class="bi bi-shield-exclamation me-1"></i>Circuit Breakers
+                {% if stats.circuit_breaker_open > 0 %}
+                    <span class="badge bg-danger ms-1">{{ stats.circuit_breaker_open }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-infra"
+                    type="button" role="tab">
+                <i class="bi bi-server me-1"></i>Infraestrutura
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-maintenance"
+                    type="button" role="tab">
+                <i class="bi bi-tools me-1"></i>Manutenção
+                {% if overdue_schedules > 0 %}
+                    <span class="badge bg-warning text-dark ms-1">{{ overdue_schedules }}</span>
+                {% endif %}
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="schedulerTabContent">
+
+        {# ══════════════════════════════════════════════════════════ #}
+        {# ABA 1 — DASHBOARD                                          #}
+        {# ══════════════════════════════════════════════════════════ #}
+        <div class="tab-pane fade show active" id="tab-dashboard" role="tabpanel">
+
+            {# Contadores principais #}
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card bg-primary text-white h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fs-2 fw-bold">{{ stats.total }}</div>
+                                <div class="small opacity-75">Total Agendamentos</div>
+                            </div>
+                            <i class="bi bi-calendar-week fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card bg-success text-white h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fs-2 fw-bold">{{ stats.active }}</div>
+                                <div class="small opacity-75">Ativos</div>
+                            </div>
+                            <i class="bi bi-play-circle fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card bg-warning text-dark h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fs-2 fw-bold">{{ stats.pending }}</div>
+                                <div class="small opacity-75">Pendentes</div>
+                            </div>
+                            <i class="bi bi-hourglass-split fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card {% if overdue_schedules > 0 %}bg-danger text-white{% else %}bg-light{% endif %} h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fs-2 fw-bold {% if overdue_schedules == 0 %}text-success{% endif %}">
+                                    {{ overdue_schedules }}
+                                </div>
+                                <div class="small {% if overdue_schedules > 0 %}opacity-75{% else %}text-muted{% endif %}">Em Atraso</div>
+                            </div>
+                            <i class="bi bi-{% if overdue_schedules > 0 %}exclamation-triangle{% else %}check-circle{% endif %} fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+
+                {# Agendamentos com problemas #}
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center {% if problem_schedules %}bg-warning bg-opacity-25{% endif %}">
+                            <i class="bi bi-exclamation-triangle me-2 {% if problem_schedules %}text-warning{% else %}text-success{% endif %}"></i>
+                            <h6 class="mb-0">Agendamentos com Problemas</h6>
+                            {% if problem_schedules %}
+                                <span class="badge bg-warning text-dark ms-auto">{{ problem_schedules|length }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="card-body p-0">
+                            {% if problem_schedules %}
+                                {% for schedule in problem_schedules %}
+                                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                    <div>
+                                        <div class="fw-semibold small">{{ schedule.nome }}</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">{{ schedule.crawler.nome }}</div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-1 justify-content-end" style="max-width: 55%;">
+                                        {% for issue in schedule.issues %}
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.7rem;">{{ issue }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-check-circle fs-2 text-success d-block mb-2"></i>
+                                    Nenhum problema detectado
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {# Próximas execuções #}
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center bg-info bg-opacity-10">
+                            <i class="bi bi-clock me-2 text-info"></i>
+                            <h6 class="mb-0">Próximas Execuções</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if upcoming_schedules %}
+                                {% for schedule in upcoming_schedules %}
+                                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                    <div>
+                                        <div class="fw-semibold small">{{ schedule.nome }}</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">{{ schedule.crawler.nome }}</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small fw-semibold">{{ schedule.proxima_execucao|date:"d/m H:i" }}</div>
+                                        <span class="badge bg-secondary" style="font-size: 0.7rem;">
+                                            {{ schedule.get_periodicidade_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                                    Nenhuma execução agendada
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Execuções recentes 24h #}
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-clock-history me-2 text-primary"></i>
+                        <h6 class="d-inline mb-0">Execuções Recentes</h6>
+                        <span class="text-muted small ms-2">(últimas 24h)</span>
+                    </div>
+                    {% if stats.recent_executions > 0 %}
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-success small">
+                            <i class="bi bi-check-circle"></i> {{ stats.recent_successes }} ok
+                        </span>
+                        <span class="text-danger small">
+                            <i class="bi bi-x-circle"></i> {{ stats.recent_errors }} erro
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if stats.recent_executions > 0 %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Taxa de sucesso</span>
+                                <span>{% widthratio stats.recent_successes stats.recent_executions 100 %}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-success"
+                                     style="width: {% widthratio stats.recent_successes stats.recent_executions 100 %}%">
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if recent_executions %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Crawler</th>
+                                        <th>Status</th>
+                                        <th>Duração</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exec in recent_executions %}
+                                    <tr>
+                                        <td class="text-muted small">{{ exec.data_inicio|date:"d/m H:i" }}</td>
+                                        <td class="small">{{ exec.crawler.nome }}</td>
+                                        <td>
+                                            {% if exec.status == 'SUCESSO' %}
+                                                {% if exec.cotacao_criada %}
+                                                    <span class="badge bg-success">Sucesso</span>
+                                                {% else %}
+                                                    <span class="badge bg-info text-dark">Sem mudança</span>
+                                                {% endif %}
+                                            {% elif exec.status == 'ERRO' %}
+                                                <span class="badge bg-danger">Erro</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ exec.get_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small text-muted">{{ exec.duracao_formatada }}</td>
+                                        <td class="small">
+                                            {% if exec.valor_processado %}
+                                                <strong>{{ exec.valor_processado }}</strong>
+                                                {% if not exec.cotacao_criada and exec.status == 'SUCESSO' %}
+                                                    <span class="text-muted">(=)</span>
+                                                {% endif %}
+                                            {% else %}—{% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% if recent_executions.has_other_pages %}
+                            <nav class="mt-3">
+                                <ul class="pagination pagination-sm justify-content-center mb-0">
+                                    {% if recent_executions.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ recent_executions.previous_page_number }}">‹</a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item disabled"><span class="page-link">‹</span></li>
+                                    {% endif %}
+
+                                    <li class="page-item disabled">
+                                        <span class="page-link text-muted">
+                                            {{ recent_executions.number }} / {{ recent_executions.paginator.num_pages }}
+                                        </span>
+                                    </li>
+
+                                    {% if recent_executions.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ recent_executions.next_page_number }}">›</a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item disabled"><span class="page-link">›</span></li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-3">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            Nenhuma execução registrada
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>{# /tab-dashboard #}
+
+
+        {# ══════════════════════════════════════════════════════════ #}
+        {# ABA 2 — CIRCUIT BREAKERS                                   #}
+        {# ══════════════════════════════════════════════════════════ #}
+        <div class="tab-pane fade" id="tab-circuit-breakers" role="tabpanel">
+
+            {# Contadores resumo #}
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card text-center border-success">
+                        <div class="card-body py-3">
+                            <div class="fs-3 fw-bold text-success">{{ stats.active }}</div>
+                            <div class="small text-muted">Funcionando</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card text-center {% if stats.circuit_breaker_open > 0 %}border-danger{% endif %}">
+                        <div class="card-body py-3">
+                            <div class="fs-3 fw-bold {% if stats.circuit_breaker_open > 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ stats.circuit_breaker_open }}
+                            </div>
+                            <div class="small text-muted">Pausados</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card text-center {% if stats.circuit_breaker_half_open > 0 %}border-warning{% endif %}">
+                        <div class="card-body py-3">
+                            <div class="fs-3 fw-bold {% if stats.circuit_breaker_half_open > 0 %}text-warning{% else %}text-muted{% endif %}">
+                                {{ stats.circuit_breaker_half_open }}
+                            </div>
+                            <div class="small text-muted">Em Teste</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body py-3">
+                            <div class="fs-3 fw-bold text-info">{{ stats.circuit_breaker_com_falhas }}</div>
+                            <div class="small text-muted">Com Falhas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="bi bi-shield-exclamation me-2"></i>
+                                Agendamentos com Circuit Breaker
+                            </h6>
+                            {% if circuit_breaker_schedules %}
+                            <button onclick="resetAllCircuitBreakers()" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Resetar Todos
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div class="card-body p-0">
+                            {% if circuit_breaker_schedules %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Agendamento</th>
+                                                <th>Estado</th>
+                                                <th>Falhas</th>
+                                                <th>Último Erro</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for schedule in circuit_breaker_schedules %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">{{ schedule.nome }}</div>
+                                                    <small class="text-muted">{{ schedule.crawler.nome }}</small>
+                                                </td>
+                                                <td>
+                                                    {% if schedule.circuit_breaker_estado == 'OPEN' %}
+                                                        <span class="badge bg-danger">
+                                                            <i class="bi bi-circle-fill me-1" style="font-size:0.5rem"></i>Pausado
+                                                        </span>
+                                                    {% elif schedule.circuit_breaker_estado == 'HALF_OPEN' %}
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="bi bi-circle-half me-1" style="font-size:0.5rem"></i>Em Teste
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">
+                                                            <i class="bi bi-circle-fill me-1" style="font-size:0.5rem"></i>Normal
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary">
+                                                        {{ schedule.circuit_breaker_falhas_consecutivas }}/3
+                                                    </span>
+                                                </td>
+                                                <td class="small text-muted">
+                                                    {% if schedule.circuit_breaker_ultimo_erro %}
+                                                        {{ schedule.circuit_breaker_ultimo_erro|date:"d/m H:i" }}
+                                                    {% else %}—{% endif %}
+                                                </td>
+                                                <td>
+                                                    <button onclick="resetCircuitBreaker({{ schedule.id }})"
+                                                            class="btn btn-outline-primary btn-sm">
+                                                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-shield-check fs-2 text-success d-block mb-2"></i>
+                                    Todos os circuit breakers estão funcionando normalmente
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 bg-light mb-3">
+                        <div class="card-body">
+                            <h6 class="fw-semibold mb-3">
+                                <i class="bi bi-info-circle text-primary me-2"></i>Como funciona
+                            </h6>
+                            <div class="d-flex align-items-start mb-2">
+                                <span class="badge bg-success me-2 mt-1" style="min-width:60px">Normal</span>
+                                <small class="text-muted">Crawler executando sem problemas</small>
+                            </div>
+                            <div class="d-flex align-items-start mb-2">
+                                <span class="badge bg-danger me-2 mt-1" style="min-width:60px">Pausado</span>
+                                <small class="text-muted">3 falhas consecutivas → aguarda 2 min antes de tentar novamente</small>
+                            </div>
+                            <div class="d-flex align-items-start mb-2">
+                                <span class="badge bg-warning text-dark me-2 mt-1" style="min-width:60px">Em Teste</span>
+                                <small class="text-muted">Após pausa, tenta 1 execução de recuperação</small>
+                            </div>
+                            <div class="d-flex align-items-start">
+                                <span class="badge bg-info text-dark me-2 mt-1" style="min-width:60px">Auto</span>
+                                <small class="text-muted">Circuit breakers pausados por mais de 2h são resetados automaticamente</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card border-success border-opacity-50">
+                        <div class="card-body">
+                            <h6 class="text-success fw-semibold mb-2">
+                                <i class="bi bi-arrow-repeat me-1"></i>Auto-Recuperação
+                            </h6>
+                            <ul class="small text-muted mb-0 ps-3">
+                                <li>Circuit breakers resetados automaticamente após 2h</li>
+                                <li>Execuções perdidas recuperadas automaticamente</li>
+                                <li>Verificação a cada 10 minutos</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>{# /tab-circuit-breakers #}
+
+
+        {# ══════════════════════════════════════════════════════════ #}
+        {# ABA 3 — INFRAESTRUTURA                                     #}
+        {# ══════════════════════════════════════════════════════════ #}
+        <div class="tab-pane fade" id="tab-infra" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-md-7">
+
+                    {# Status do scheduler #}
+                    <div class="card mb-3 border-start border-4 {% if scheduler_seems_active %}border-success{% else %}border-danger{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                {% if scheduler_seems_active %}
+                                    <i class="bi bi-check-circle-fill text-success fs-4 me-2"></i>
+                                    <h6 class="mb-0 text-success">Scheduler Ativo</h6>
+                                {% else %}
+                                    <i class="bi bi-x-circle-fill text-danger fs-4 me-2"></i>
+                                    <h6 class="mb-0 text-danger">Scheduler Inativo / Com Problemas</h6>
+                                {% endif %}
+                            </div>
+
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    <span class="text-muted">Ambiente</span>
+                                    <div class="fw-semibold">
+                                        {% if is_render %}
+                                            <i class="bi bi-globe me-1"></i>Render.com
+                                        {% elif is_production %}
+                                            <i class="bi bi-building me-1"></i>Produção
+                                        {% else %}
+                                            <i class="bi bi-laptop me-1"></i>Desenvolvimento
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted">Thread Scheduler</span>
+                                    <div class="fw-semibold">
+                                        {% if scheduler_thread_active %}
+                                            <span class="text-success"><i class="bi bi-circle-fill me-1" style="font-size:0.6rem"></i>Ativa</span>
+                                        {% else %}
+                                            <span class="text-danger"><i class="bi bi-circle-fill me-1" style="font-size:0.6rem"></i>Inativa</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted">Última Execução</span>
+                                    <div class="fw-semibold">
+                                        {% if last_execution_time %}
+                                            {{ last_execution_time|date:"d/m/Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">Nunca</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted">Threads Ativas</span>
+                                    <div class="fw-semibold">{{ active_threads }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Lista de threads #}
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="bi bi-cpu me-2"></i>Threads do Processo
+                                <span class="badge bg-secondary ms-1">{{ active_threads }}</span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for t in thread_names %}
+                                    <span class="badge bg-light text-dark border {% if 'scheduler' in t|lower or 'render' in t|lower %}border-success text-success{% endif %}">
+                                        {{ t }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            <p class="text-muted small mt-3 mb-0">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Execução das tarefas é feita pelos workers Celery em segundo plano. As threads listadas acima são do processo web Django.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-5">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="bi bi-table me-2"></i>Agendamentos por Estado</h6>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-circle-fill text-success me-2" style="font-size:0.6rem"></i>Ativos</span>
+                                <span class="badge bg-success rounded-pill">{{ stats.active }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-circle-fill text-warning me-2" style="font-size:0.6rem"></i>Pausados</span>
+                                <span class="badge bg-warning text-dark rounded-pill">{{ stats.paused }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-circle-fill text-danger me-2" style="font-size:0.6rem"></i>Cancelados</span>
+                                <span class="badge bg-danger rounded-pill">{{ stats.cancelled }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-circle-fill text-secondary me-2" style="font-size:0.6rem"></i>Total</span>
+                                <span class="badge bg-secondary rounded-pill">{{ stats.total }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>{# /tab-infra #}
+
+
+        {# ══════════════════════════════════════════════════════════ #}
+        {# ABA 4 — MANUTENÇÃO                                         #}
+        {# ══════════════════════════════════════════════════════════ #}
+        <div class="tab-pane fade" id="tab-maintenance" role="tabpanel">
+
+            {# Orientação contextual #}
+            {% if overdue_schedules > 0 %}
+                <div class="alert alert-warning d-flex align-items-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-3 fs-5"></i>
+                    <div>
+                        <strong>{{ overdue_schedules }} agendamento(s) em atraso.</strong>
+                        Recomendamos executar <em>Forçar Execução</em> ou <em>Diagnóstico</em> abaixo.
+                    </div>
+                </div>
+            {% elif not scheduler_thread_active %}
+                <div class="alert alert-danger d-flex align-items-center mb-4">
+                    <i class="bi bi-x-octagon-fill me-3 fs-5"></i>
+                    <div>
+                        <strong>Thread do scheduler inativa.</strong>
+                        Recomendamos <em>Reiniciar Scheduler</em> na seção de emergência abaixo.
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-success d-flex align-items-center mb-4">
+                    <i class="bi bi-check-circle-fill me-3 fs-5"></i>
+                    <div><strong>Sistema operando normalmente.</strong> Nenhuma ação necessária no momento.</div>
+                </div>
+            {% endif %}
+
+            <div class="row g-3">
+
+                {# Coluna esquerda: ações normais #}
+                <div class="col-md-8">
+
+                    {# Grupo 1: Operação #}
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary bg-opacity-10">
+                            <h6 class="mb-0 text-primary">
+                                <i class="bi bi-play-circle me-2"></i>Operação
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">Forçar Execução Agora</div>
+                                    <div class="text-muted small">
+                                        Dispara imediatamente os agendamentos que estão prontos para rodar.
+                                        Use quando quiser atualizar as cotações sem esperar o próximo ciclo.
+                                    </div>
+                                </div>
+                                <button onclick="executePending()" class="btn btn-primary ms-3 flex-shrink-0">
+                                    <i class="bi bi-play-fill me-1"></i>Executar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Grupo 2: Diagnóstico #}
+                    <div class="card mb-3">
+                        <div class="card-header bg-warning bg-opacity-10">
+                            <h6 class="mb-0 text-warning">
+                                <i class="bi bi-wrench me-2"></i>Diagnóstico
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="fw-semibold mb-1">
+                                            <i class="bi bi-clock-history text-warning me-1"></i>
+                                            Recuperar Perdidos
+                                        </div>
+                                        <div class="text-muted small mb-3">
+                                            Recalcula a próxima execução de agendamentos que falharam em disparar
+                                            nas últimas 12 horas por algum motivo externo (restart do servidor, etc.).
+                                        </div>
+                                        <button onclick="recoverMissed()" class="btn btn-outline-warning btn-sm w-100">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i>Recuperar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="fw-semibold mb-1">
+                                            <i class="bi bi-bug text-warning me-1"></i>
+                                            Corrigir Quebrados
+                                        </div>
+                                        <div class="text-muted small mb-3">
+                                            Detecta e corrige agendamentos com configuração inválida
+                                            (sem próxima execução, expressão cron malformada, etc.).
+                                        </div>
+                                        <button onclick="fixBrokenSchedules()" class="btn btn-outline-warning btn-sm w-100">
+                                            <i class="bi bi-wrench me-1"></i>Corrigir
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Grupo 3: Emergência #}
+                    <div class="card border-danger border-opacity-50">
+                        <div class="card-header bg-danger bg-opacity-10">
+                            <h6 class="mb-0 text-danger">
+                                <i class="bi bi-exclamation-octagon me-2"></i>Emergência
+                                <span class="text-muted fw-normal small ms-1">— use apenas se o sistema estiver paralisado</span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="border border-danger border-opacity-25 rounded p-3 h-100">
+                                        <div class="fw-semibold mb-1 text-danger">
+                                            <i class="bi bi-lightning-charge me-1"></i>
+                                            Execução de Emergência
+                                        </div>
+                                        <div class="text-muted small mb-3">
+                                            Ação única que combina: recuperar perdidos + executar pendentes + corrigir quebrados.
+                                            Use quando o sistema estiver completamente parado.
+                                        </div>
+                                        <button onclick="emergencyExecute()" class="btn btn-danger btn-sm w-100">
+                                            <i class="bi bi-lightning-charge me-1"></i>Emergência
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="border border-danger border-opacity-25 rounded p-3 h-100">
+                                        <div class="fw-semibold mb-1 text-danger">
+                                            <i class="bi bi-arrow-repeat me-1"></i>
+                                            Reiniciar Scheduler
+                                        </div>
+                                        <div class="text-muted small mb-3">
+                                            Reinicia completamente a thread interna do scheduler.
+                                            Pode interromper execuções em andamento. Use se a thread estiver inativa.
+                                        </div>
+                                        <button onclick="restartScheduler()" class="btn btn-outline-danger btn-sm w-100">
+                                            <i class="bi bi-power me-1"></i>Reiniciar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                {# Coluna direita: estado atual resumido #}
+                <div class="col-md-4">
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h6 class="fw-semibold mb-3">Estado Atual</h6>
+                            <div class="small">
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted">Scheduler</span>
+                                    <span class="fw-semibold {% if scheduler_seems_active %}text-success{% else %}text-danger{% endif %}">
+                                        {% if scheduler_seems_active %}Ativo{% else %}Inativo{% endif %}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted">Em Atraso</span>
+                                    <span class="fw-semibold {% if overdue_schedules > 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ overdue_schedules }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted">CB Pausados</span>
+                                    <span class="fw-semibold {% if stats.circuit_breaker_open > 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ stats.circuit_breaker_open }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2">
+                                    <span class="text-muted">Última execução</span>
+                                    <span class="fw-semibold">
+                                        {% if last_execution_time %}{{ last_execution_time|date:"H:i" }}{% else %}—{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>{# /tab-maintenance #}
+
+    </div>{# /tab-content #}
+
+    {% endif %}{# /if not error #}
+
+</div>{# /container-fluid #}
+
+{# ── Modal de progresso ─────────────────────────────────────────── #}
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Processando...</span>
+                </div>
+                <p class="mb-0 text-muted" id="loadingMessage">Processando...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+function showLoading(msg) {
+    document.getElementById('loadingMessage').textContent = msg || 'Processando...';
+    new bootstrap.Modal(document.getElementById('loadingModal')).show();
+}
+
+function hideLoading() {
+    bootstrap.Modal.getInstance(document.getElementById('loadingModal'))?.hide();
+}
+
+function notify(type, message) {
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} alert-dismissible fade show position-fixed shadow`;
+    el.style.cssText = 'top:20px;right:20px;z-index:9999;min-width:300px;max-width:420px';
+    el.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+}
+
+async function apiPost(url, loadingMsg) {
+    showLoading(loadingMsg);
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        });
+        return await res.json();
+    } catch (e) {
+        return { success: false, error: 'Erro de conexão: ' + e.message };
+    } finally {
+        hideLoading();
+    }
+}
+
+async function executePending() {
+    const data = await apiPost('{% url "produto:scheduler_execute_pending" %}', 'Disparando agendamentos...');
+    if (data.success) {
+        notify('success', `<i class="bi bi-check-circle me-2"></i>${data.message || 'Execução disparada com sucesso!'}`);
+        setTimeout(() => location.reload(), 2500);
+    } else {
+        notify('danger', `<i class="bi bi-x-circle me-2"></i>Erro: ${data.error}`);
+    }
+}
+
+async function recoverMissed() {
+    const data = await apiPost('{% url "produto:scheduler_recover" %}', 'Recuperando agendamentos perdidos...');
+    if (data.success) {
+        notify('success', `<i class="bi bi-check-circle me-2"></i>${data.message}`);
+        setTimeout(() => location.reload(), 2500);
+    } else {
+        notify('danger', `<i class="bi bi-x-circle me-2"></i>Erro: ${data.error}`);
+    }
+}
+
+async function fixBrokenSchedules() {
+    if (!confirm('Corrigir agendamentos com problemas de configuração?')) return;
+    const data = await apiPost('{% url "produto:scheduler_fix" %}', 'Corrigindo agendamentos...');
+    if (data.success) {
+        notify('success', `<i class="bi bi-check-circle me-2"></i>${data.fixed} agendamento(s) corrigido(s).`);
+        setTimeout(() => location.reload(), 2500);
+    } else {
+        notify('danger', `<i class="bi bi-x-circle me-2"></i>Erro: ${data.error}`);
+    }
+}
+
+async function emergencyExecute() {
+    if (!confirm('Execução de Emergência\n\nIsto irá:\n• Recuperar agendamentos perdidos\n• Executar todos os pendentes\n• Corrigir configurações quebradas\n\nContinuar?')) return;
+    const data = await apiPost('{% url "produto:scheduler_emergency" %}', 'Executando protocolo de emergência...');
+    if (data.success) {
+        notify('success', `<i class="bi bi-check-circle me-2"></i>${data.message}`);
+        setTimeout(() => location.reload(), 2500);
+    } else {
+        notify('danger', `<i class="bi bi-x-circle me-2"></i>Erro: ${data.error}`);
+    }
+}
+
+async function restartScheduler() {
+    if (!confirm('Reiniciar Scheduler\n\nIsso pode interromper execuções em andamento.\nContinuar?')) return;
+    const data = await apiPost('{% url "produto:scheduler_restart" %}', 'Reiniciando scheduler...');
+    if (data.success) {
+        notify('success', `<i class="bi bi-check-circle me-2"></i>${data.message}`);
+        setTimeout(() => location.reload(), 3000);
+    } else {
+        notify('danger', `<i class="bi bi-x-circle me-2"></i>Erro: ${data.error}`);
+    }
+}
+
+function resetCircuitBreaker(scheduleId) {
+    if (!confirm('Resetar o circuit breaker deste agendamento?')) return;
+    apiPost(`/produto/scheduler/circuit-breaker/${scheduleId}/reset/`, 'Resetando circuit breaker...')
+        .then(data => {
+            if (data.success) {
+                notify('success', `<i class="bi bi-check-circle me-2"></i>${data.message}`);
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                notify('danger', `<i class="bi bi-x-circle me-2"></i>${data.error}`);
+            }
+        });
+}
+
+function resetAllCircuitBreakers() {
+    if (!confirm('Resetar TODOS os circuit breakers?\n\nIsso reativa todos os crawlers pausados.')) return;
+    apiPost('/produto/scheduler/circuit-breaker/reset-all/', 'Resetando todos os circuit breakers...')
+        .then(data => {
+            if (data.success) {
+                notify('success', `<i class="bi bi-check-circle me-2"></i>${data.message}`);
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                notify('danger', `<i class="bi bi-x-circle me-2"></i>${data.error}`);
+            }
+        });
+}
+
+// Auto-refresh silencioso apenas na aba Dashboard
+setInterval(() => {
+    const active = document.querySelector('#schedulerTabs .nav-link.active');
+    if (active && active.getAttribute('data-bs-target') === '#tab-dashboard') {
+        fetch('{% url "produto:scheduler_status" %}', { headers: { 'Content-Type': 'application/json' } })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) return;
+                const map = {
+                    'stat-total':   data.stats?.total,
+                    'stat-active':  data.stats?.active,
+                    'stat-pending': data.stats?.pending,
+                    'stat-overdue': data.overdue_schedules,
+                };
+                Object.entries(map).forEach(([id, val]) => {
+                    const el = document.getElementById(id);
+                    if (el && val !== undefined) el.textContent = val;
+                });
+            })
+            .catch(() => {});
+    }
+}, 30000);
+</script>
+{% endblock %}

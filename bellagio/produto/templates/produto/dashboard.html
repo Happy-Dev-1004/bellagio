@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4 text-navy">Dashboard - Sistema de Produtos</h1>
+    
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card card-bellagio">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon stat-icon-gold me-3">
+                            <i class="bi bi-download fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs fw-bold text-navy text-uppercase mb-1">
+                                Total de Entradas
+                            </div>
+                            <div class="h4 mb-0 fw-bold text-gold">{{ total_entradas }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card card-bellagio">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon stat-icon-navy me-3">
+                            <i class="bi bi-box-seam fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs fw-bold text-navy text-uppercase mb-1">
+                                Itens de Café
+                            </div>
+                            <div class="h4 mb-0 fw-bold text-gold">{{ total_itens }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card card-bellagio">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon stat-icon-gold me-3">
+                            <i class="bi bi-clipboard-check fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs fw-bold text-navy text-uppercase mb-1">
+                                Classificações
+                            </div>
+                            <div class="h4 mb-0 fw-bold text-gold">{{ total_classificacoes }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card card-bellagio">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon stat-icon-navy me-3">
+                            <i class="bi bi-calculator fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs fw-bold text-navy text-uppercase mb-1">
+                                Simulações
+                            </div>
+                            <div class="h4 mb-0 fw-bold text-gold">{{ total_simulacoes }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card card-bellagio">
+                <div class="card-header card-header-bellagio py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-clock-history me-2"></i>Últimas Entradas
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if ultimas_entradas %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr class="text-navy">
+                                        <th>Data</th>
+                                        <th>Produtor</th>
+                                        <th>Documento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for entrada in ultimas_entradas %}
+                                    <tr>
+                                        <td>{{ entrada.data_entrada|date:"d/m/Y" }}</td>
+                                        <td>{{ entrada.produtor.nome|truncatechars:30 }}</td>
+                                        <td>{{ entrada.numero_documento|default:"-" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'produto:entrada_cafe_list' %}" class="btn btn-navy">
+                                <i class="bi bi-list me-1"></i>Ver Todas
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Nenhuma entrada cadastrada ainda.</p>
+                        <a href="{% url 'produto:entrada_cafe_create' %}" class="btn btn-gold">
+                            <i class="bi bi-plus-lg me-1"></i>Cadastrar Primeira Entrada
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card card-bellagio">
+                <div class="card-header card-header-bellagio py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-graph-up me-2"></i>Últimas Simulações
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if ultimas_simulacoes %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr class="text-navy">
+                                        <th>Data</th>
+                                        <th>Bolsa</th>
+                                        <th>Dólar</th>
+                                        <th>Proposta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for simulacao in ultimas_simulacoes %}
+                                    <tr>
+                                        <td>{{ simulacao.criado_em|date:"d/m/Y" }}</td>
+                                        <td>{{ simulacao.bolsa_valor|floatformat:4 }}</td>
+                                        <td>{{ simulacao.dolar_valor|floatformat:4 }}</td>
+                                        <td class="text-gold fw-bold">R$ {{ simulacao.proposta|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'produto:simulacao_preco_list' %}" class="btn btn-navy">
+                                <i class="bi bi-list me-1"></i>Ver Todas
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Nenhuma simulação cadastrada ainda.</p>
+                        <a href="{% url 'produto:simulacao_preco_create' %}" class="btn btn-gold">
+                            <i class="bi bi-plus-lg me-1"></i>Fazer Primeira Simulação
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-bellagio">
+                <div class="card-header card-header-gold py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-lightning-charge me-2"></i>Ações Rápidas
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'produto:entrada_cafe_create' %}" class="btn btn-outline-gold w-100">
+                                <i class="bi bi-plus-lg me-1"></i> Nova Entrada
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'produto:simulacao_preco_create' %}" class="btn btn-outline-navy w-100">
+                                <i class="bi bi-calculator me-1"></i> Nova Simulação
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'produto:cotacao_dolar_create' %}" class="btn btn-outline-gold w-100">
+                                <i class="bi bi-currency-dollar me-1"></i> Cotação Dólar
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'produto:tipo_cafe_create' %}" class="btn btn-outline-navy w-100">
+                                <i class="bi bi-cup-hot me-1"></i> Tipo de Café
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

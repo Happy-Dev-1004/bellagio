@@ -1,0 +1,981 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema Bellagio Café{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts — Nunito + Cormorant (login / client reference) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Bellagio Brand Color Palette */
+            --primary-navy: #1A1D35;
+            --gold-brass: #BC9B5F;
+            --dark-forest: #132F28;
+            --light-gray: #DCDCDC;
+            --cream-beige: #EDE0C7;
+            
+            /* Layout Variables */
+            --sidebar-width: 280px;
+            --header-height: 60px;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Header */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            background: linear-gradient(135deg, #1A1D35 0%, #2A3155 100%);
+            background-blend-mode: overlay;
+            color: white;
+            height: var(--header-height);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .top-navbar .navbar-brand {
+            color: white !important;
+            font-weight: 600;
+            padding-left: 0;
+            transition: all 0.3s ease;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .top-navbar .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            margin: 0 0.5rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .top-navbar .navbar-nav .nav-link:hover {
+            background-color: rgba(255,255,255,0.2);
+            color: white !important;
+        }
+
+        /* User avatar com foto ou iniciais — formato 3x4 */
+        .user-avatar {
+            width: 28px;
+            height: 37px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #BC9B5F 0%, #d4b483 100%);
+            color: #1A1D35;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(26,29,53,0.25);
+        }
+        .user-avatar img,
+        .avatar-lg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        /* Remove caret nativo do Bootstrap no trigger */
+        .user-trigger.dropdown-toggle::after {
+            display: none;
+        }
+
+        /* Trigger do dropdown */
+        .user-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 4px 10px 4px 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none !important;
+        }
+        .user-trigger:hover {
+            background: rgba(255,255,255,0.16) !important;
+        }
+        .user-trigger .user-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.95) !important;
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .user-trigger .bi-chevron-down {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.6) !important;
+            transition: transform 0.2s;
+        }
+        .user-trigger.show .bi-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown panel */
+        .user-dropdown-menu {
+            min-width: 240px;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+            padding: 0;
+            overflow: hidden;
+            margin-top: 6px !important;
+        }
+
+        /* Cabeçalho do dropdown com info do usuário */
+        .user-dropdown-header {
+            background: linear-gradient(135deg, #1A1D35 0%, #2a2f52 100%);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-dropdown-header .avatar-lg {
+            width: 42px;
+            height: 56px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #BC9B5F 0%, #d4b483 100%);
+            color: #1A1D35;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .user-dropdown-header .user-info-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.3;
+        }
+        .user-dropdown-header .user-info-email {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.55);
+            margin-top: 1px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 155px;
+        }
+
+        /* Itens do dropdown */
+        .user-dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            font-size: 0.875rem;
+            color: #374151;
+            border-radius: 0;
+            transition: background 0.15s;
+        }
+        .user-dropdown-menu .dropdown-item i {
+            font-size: 0.95rem;
+            width: 16px;
+            text-align: center;
+            color: #6b7280;
+        }
+        .user-dropdown-menu .dropdown-item:hover {
+            background: #f9fafb;
+            color: #1A1D35;
+        }
+        .user-dropdown-menu .dropdown-item:hover i {
+            color: #BC9B5F;
+        }
+        .user-dropdown-menu .dropdown-divider {
+            margin: 4px 0;
+            border-color: #f3f4f6;
+        }
+        .user-dropdown-menu .dropdown-item.item-danger {
+            color: #dc2626;
+        }
+        .user-dropdown-menu .dropdown-item.item-danger i {
+            color: #dc2626;
+        }
+        .user-dropdown-menu .dropdown-item.item-danger:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        .user-dropdown-menu .dropdown-item.item-danger:hover i {
+            color: #b91c1c;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--header-height));
+            background: white;
+            border-right: 1px solid #e9ecef;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 1025;
+            transition: width 0.3s ease;
+        }
+
+        /* Mini sidebar: 60px, apenas ícones */
+        .sidebar.collapsed {
+            width: 60px;
+        }
+
+        /* Esconde texto dos links no modo mini (font-size:0 preserva ícones) */
+        .sidebar.collapsed .nav-link {
+            font-size: 0;
+            padding: 0.75rem;
+            justify-content: center;
+            border-left-width: 2px;
+        }
+        .sidebar.collapsed .nav-link i {
+            font-size: 1.1rem;
+            margin-right: 0;
+            width: auto;
+        }
+        .sidebar.collapsed .sidebar-section {
+            font-size: 0;
+            padding: 0.75rem 0;
+            border-top-color: #e9ecef;
+            margin-top: 0.5rem;
+        }
+        /* Linha separadora no lugar do label da seção */
+        .sidebar.collapsed .sidebar-section::before {
+            content: '';
+            display: block;
+            height: 1px;
+            background: #e9ecef;
+            margin: 0 12px;
+        }
+        .sidebar.collapsed .sidebar-section:first-child::before {
+            display: none;
+        }
+        /* Header mini: centraliza o botão */
+        .sidebar.collapsed .sidebar-header {
+            justify-content: center;
+            padding: 1rem 0;
+        }
+        .sidebar.collapsed .sidebar-header > div:first-child {
+            display: none;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid #e9ecef;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-menu .nav-link {
+            color: #1A1D35;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .sidebar-menu .nav-link:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-navy);
+            border-left-color: var(--gold-brass);
+        }
+
+        .sidebar-menu .nav-link.active {
+            background-color: rgba(26, 29, 53, 0.1);
+            color: var(--primary-navy);
+            border-left-color: var(--gold-brass);
+            font-weight: 500;
+        }
+
+        .sidebar-menu .nav-link i {
+            width: 20px;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-section {
+            padding: 1rem 1.5rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #BC9B5F;
+            border-top: 1px solid #e9ecef;
+            margin-top: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-section:first-child {
+            border-top: none;
+            margin-top: 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--header-height));
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.mini {
+            margin-left: 60px;
+        }
+
+        /* Toggle dentro do sidebar */
+        .sidebar-collapse-btn {
+            background: rgba(26,29,53,0.06);
+            border: none;
+            color: #6b7280;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: background 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .sidebar-collapse-btn:hover {
+            background: rgba(26,29,53,0.12);
+            color: #1A1D35;
+        }
+
+        /* Botão hamburger (visível só em mobile) */
+        .mobile-menu-btn {
+            background: transparent;
+            border: 1px solid rgba(26,29,53,0.15);
+            color: #1A1D35;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .mobile-menu-btn:hover, .mobile-menu-btn:focus {
+            background: rgba(26,29,53,0.06);
+            border-color: rgba(26,29,53,0.25);
+            outline: none;
+        }
+        .mobile-menu-btn:active {
+            background: rgba(26,29,53,0.12);
+        }
+
+        /* Backdrop overlay (mobile) */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1040;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .sidebar-backdrop.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Responsive — mobile: sidebar sai completamente */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: var(--sidebar-width) !important;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 1050;
+            }
+
+            .sidebar.collapsed {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content,
+            .main-content.mini {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            color: #1A1D35 !important;
+        }
+        
+        .text-muted {
+            color: #BC9B5F !important;
+        }
+        
+        .btn-primary {
+            background-color: #1A1D35;
+            border-color: #1A1D35;
+        }
+        
+        .btn-primary:hover {
+            background-color: #BC9B5F;
+            border-color: #BC9B5F;
+        }
+        
+        .text-primary {
+            color: #1A1D35 !important;
+        }
+        
+        .text-success {
+            color: #BC9B5F !important;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: var(--primary-navy);
+            color: white;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+    </style>
+    
+    <style>
+        /* ============================================
+           BELLAGIO DESIGN SYSTEM — Custom Components
+           ============================================ */
+
+        /* Text utilities */
+        .text-navy { color: #1A1D35 !important; }
+        .text-gold  { color: #BC9B5F !important; }
+
+        /* Badges */
+        .badge-navy {
+            display: inline-block;
+            background-color: #1A1D35;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.35em 0.65em;
+            border-radius: 4px;
+        }
+        .badge-gold {
+            display: inline-block;
+            background-color: #BC9B5F;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.35em 0.65em;
+            border-radius: 4px;
+        }
+
+        /* Buttons */
+        .btn-gold {
+            background-color: #BC9B5F;
+            border-color: #BC9B5F;
+            color: #ffffff;
+            font-weight: 500;
+        }
+        .btn-gold:hover, .btn-gold:focus {
+            background-color: #a8875a;
+            border-color: #a8875a;
+            color: #ffffff;
+        }
+        .btn-navy {
+            background-color: #1A1D35;
+            border-color: #1A1D35;
+            color: #ffffff;
+            font-weight: 500;
+        }
+        .btn-navy:hover, .btn-navy:focus {
+            background-color: #2A3155;
+            border-color: #2A3155;
+            color: #ffffff;
+        }
+        .btn-outline-navy {
+            border: 1px solid #1A1D35;
+            color: #1A1D35;
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-outline-navy:hover, .btn-outline-navy:focus {
+            background-color: #1A1D35;
+            color: #ffffff;
+        }
+        .btn-outline-gold {
+            border: 1px solid #BC9B5F;
+            color: #7a6a4f;
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-outline-gold:hover, .btn-outline-gold:focus {
+            background-color: #BC9B5F;
+            color: #ffffff;
+        }
+        .btn-bellagio {
+            background-color: #1A1D35;
+            border-color: #1A1D35;
+            color: #ffffff;
+            font-weight: 500;
+        }
+        .btn-bellagio:hover, .btn-bellagio:focus {
+            background-color: #2A3155;
+            border-color: #2A3155;
+            color: #ffffff;
+        }
+
+        /* Cards */
+        .card-bellagio {
+            border: 1px solid #e2d9c9;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(26, 29, 53, 0.06);
+        }
+        .card-header-bellagio {
+            background: linear-gradient(135deg, #1A1D35 0%, #2A3155 100%);
+            color: #ffffff;
+            border-radius: 9px 9px 0 0 !important;
+            padding: 1rem 1.25rem;
+        }
+        .card-header-bellagio .card-title,
+        .card-header-bellagio h5,
+        .card-header-bellagio h6 {
+            color: #ffffff !important;
+        }
+
+        /* Forest green — used for delete/secondary danger actions */
+        .btn-forest {
+            background-color: #132F28;
+            border-color: #132F28;
+            color: #ffffff;
+            font-weight: 500;
+        }
+        .btn-forest:hover, .btn-forest:focus {
+            background-color: #1d4a3a;
+            border-color: #1d4a3a;
+            color: #ffffff;
+        }
+
+        /* Misc */
+        .icon-gold  { color: #BC9B5F; }
+        .bg-navy    { background-color: #1A1D35 !important; }
+        .border-navy { border-color: #1A1D35 !important; }
+    </style>
+
+    <link rel="stylesheet" href="{% static 'css/admin-shell.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bellagio-admin">
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg top-navbar">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <button type="button" class="mobile-menu-btn d-md-none me-2" onclick="openMobileSidebar()" aria-label="Abrir menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <a class="navbar-brand" href="{% url 'produto:admin_dashboard' %}" style="margin-left: 0;">
+                    <img src="{% static 'images/logo-horizontal.png' %}" alt="Bellagio Logo" style="height: 35px;">
+                </a>
+            </div>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="user-trigger dropdown-toggle" href="#"
+                       id="navbarDropdown" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <div class="user-avatar">
+                            {% if user.perfil.foto %}
+                                <img src="{{ user.perfil.foto.url }}" alt="{{ user.get_full_name }}">
+                            {% else %}
+                                {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% if not user.first_name and not user.last_name %}{{ user.username|slice:":2"|upper }}{% endif %}
+                            {% endif %}
+                        </div>
+                        <span class="user-name d-none d-md-block">
+                            {{ user.get_full_name|default:user.username }}
+                        </span>
+                        <i class="bi bi-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
+                        {# Cabeçalho com info do usuário #}
+                        <li>
+                            <div class="user-dropdown-header">
+                                <div class="avatar-lg">
+                                    {% if user.perfil.foto %}
+                                        <img src="{{ user.perfil.foto.url }}" alt="{{ user.get_full_name }}">
+                                    {% else %}
+                                        {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% if not user.first_name and not user.last_name %}{{ user.username|slice:":2"|upper }}{% endif %}
+                                    {% endif %}
+                                </div>
+                                <div style="overflow:hidden;">
+                                    <div class="user-info-name">
+                                        {{ user.get_full_name|default:user.username }}
+                                    </div>
+                                    {% if user.email %}
+                                    <div class="user-info-email" title="{{ user.email }}">
+                                        {{ user.email }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </li>
+                        {# Ações #}
+                        <li style="padding: 4px 0;">
+                            <a class="dropdown-item" href="{% url 'usuarios:perfil' %}">
+                                <i class="bi bi-person"></i>Meu Perfil
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li style="padding-bottom: 4px;">
+                            <form method="post" action="{% url 'usuarios:logout' %}" class="d-inline w-100">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item item-danger w-100">
+                                    <i class="bi bi-box-arrow-right"></i>Sair
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="mb-0 text-muted">Painel Administrativo</h6>
+                <small class="text-muted">Gestão Completa</small>
+            </div>
+            <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="Recolher menu">
+                <i class="bi bi-layout-sidebar-inset-reverse"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <!-- Dashboard -->
+            <div class="sidebar-section">Dashboard</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:admin_dashboard' %}">
+                        <i class="bi bi-pie-chart"></i>
+                        Visão Geral
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'clientes:admin_produtor_dashboard' %}">
+                        <i class="bi bi-person-badge"></i>
+                        Dashboard do Produtor
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Operações -->
+            <div class="sidebar-section">Operações</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:entrada_cafe_list' %}">
+                        <i class="bi bi-truck"></i>
+                        Entradas de Café
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:classificacao_cafe_list' %}">
+                        <i class="bi bi-clipboard-check"></i>
+                        Classificações
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:simulacao_preco_list' %}">
+                        <i class="bi bi-calculator"></i>
+                        Simulações de Preço
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Cadastros -->
+            <div class="sidebar-section">Cadastros</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:qualidade_cafe_list' %}">
+                        <i class="bi bi-award"></i>
+                        Qualidades do Café
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:tipo_cafe_list' %}">
+                        <i class="bi bi-cup-hot"></i>
+                        Tipos de Café
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:armazem_list' %}">
+                        <i class="bi bi-building"></i>
+                        Armazéns
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'clientes:list' %}">
+                        <i class="bi bi-people"></i>
+                        Clientes/Produtores
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Regras de Preço -->
+            <div class="sidebar-section">Regras de Preço</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:regra_preco_list' %}">
+                        <i class="bi bi-gear"></i>
+                        Regras de Preço
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Automação -->
+            <div class="sidebar-section">Automação</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:scheduler_dashboard' %}">
+                        <i class="bi bi-clock-history"></i>
+                        Dashboard Scheduler
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:crawler_list' %}">
+                        <i class="bi bi-robot"></i>
+                        Crawlers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:cotacao_dolar_list' %}">
+                        <i class="bi bi-currency-dollar"></i>
+                        Cotação Dólar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:cotacao_bolsa_list' %}">
+                        <i class="bi bi-graph-up"></i>
+                        Cotação Bolsa
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:noticia_cafe_list' %}">
+                        <i class="bi bi-newspaper"></i>
+                        Notícias do Café
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Sistema -->
+            <div class="sidebar-section">Sistema</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'usuarios:usuario_list' %}">
+                        <i class="bi bi-person-gear"></i>
+                        Usuários
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'empresas:empresa_list' %}">
+                        <i class="bi bi-building"></i>
+                        Empresas
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Comunicação -->
+            <div class="sidebar-section">Comunicação</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produto:boletim_list' %}">
+                        <i class="bi bi-megaphone"></i>
+                        Boletins Bellagio
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Configurações -->
+            <div class="sidebar-section">Configurações</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'empresas:circuit_break_config' %}">
+                        <i class="bi bi-shield-exclamation"></i>
+                        Circuit Break
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Backdrop overlay (mobile) — clicar fora fecha sidebar -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Toggle Sidebar — comporta-se diferente em mobile e desktop
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const icon = document.querySelector('.sidebar-collapse-btn i');
+
+            // Mobile: o botão de dentro da sidebar fecha a sidebar
+            if (window.innerWidth <= 768) {
+                closeMobileSidebar();
+                return;
+            }
+
+            // Desktop: alterna entre normal e mini (60px só com ícones)
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('mini');
+
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            if (icon) {
+                icon.className = isCollapsed
+                    ? 'bi bi-layout-sidebar-inset'
+                    : 'bi bi-layout-sidebar-inset-reverse';
+            }
+        }
+
+        // Mobile: abre a sidebar como overlay
+        function openMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            sidebar.classList.remove('collapsed');
+            sidebar.classList.add('show');
+            backdrop.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Mobile: fecha a sidebar overlay
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            sidebar.classList.remove('show');
+            sidebar.classList.add('collapsed');
+            backdrop.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Responsive sidebar — ao redimensionar, volta ao estado certo
+        function handleResize() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const backdrop = document.getElementById('sidebarBackdrop');
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                sidebar.classList.remove('show');
+                mainContent.classList.remove('mini');
+                if (backdrop) backdrop.classList.remove('show');
+                document.body.style.overflow = '';
+            } else {
+                sidebar.classList.remove('collapsed');
+                sidebar.classList.remove('show');
+                mainContent.classList.remove('mini');
+                if (backdrop) backdrop.classList.remove('show');
+                document.body.style.overflow = '';
+                const icon = document.querySelector('.sidebar-collapse-btn i');
+                if (icon) icon.className = 'bi bi-layout-sidebar-inset-reverse';
+            }
+        }
+        
+        // Initialize
+        window.addEventListener('resize', handleResize);
+        document.addEventListener('DOMContentLoaded', handleResize);
+        
+        // Chevron do user dropdown
+        document.addEventListener('DOMContentLoaded', function() {
+            const trigger = document.getElementById('navbarDropdown');
+            if (trigger) {
+                trigger.addEventListener('show.bs.dropdown', () => trigger.classList.add('show'));
+                trigger.addEventListener('hide.bs.dropdown', () => trigger.classList.remove('show'));
+            }
+        });
+
+        // Highlight active menu item + fecha sidebar no mobile ao clicar em link
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const menuLinks = document.querySelectorAll('.sidebar-menu .nav-link');
+
+            menuLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 768) {
+                        closeMobileSidebar();
+                    }
+                });
+            });
+        });
+
+        // Fecha sidebar com tecla ESC (mobile)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && window.innerWidth <= 768) {
+                closeMobileSidebar();
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

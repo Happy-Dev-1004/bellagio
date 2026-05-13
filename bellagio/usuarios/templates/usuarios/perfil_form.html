@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Editar Perfil - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-navy mb-1">
+            <i class="bi bi-person-gear me-2"></i>Editar Perfil
+        </h2>
+        <p class="text-muted mb-0">Atualize suas informações pessoais</p>
+    </div>
+    <a href="{% url 'usuarios:perfil' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="perfilForm">
+{% csrf_token %}
+<div class="row">
+    <div class="col-lg-8">
+            
+            <!-- Informações Pessoais -->
+            <div class="card mb-4">
+                <div class="card-header card-header-bellagio">
+                    <h6 class="mb-0"><i class="bi bi-person-fill me-2"></i>Informações Pessoais</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">
+                                    Nome *
+                                </label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.first_name.errors|first }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">
+                                    Sobrenome *
+                                </label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.last_name.errors|first }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">
+                                    E-mail *
+                                </label>
+                                {{ form.email }}
+                                <small class="text-muted">Usado para login e notificações</small>
+                                {% if form.email.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.email.errors|first }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.telefone.id_for_label }}" class="form-label fw-semibold">
+                                    Telefone
+                                </label>
+                                {{ form.telefone }}
+                                <small class="text-muted">Formato: (11) 99999-9999</small>
+                                {% if form.telefone.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.telefone.errors|first }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações Profissionais -->
+            <div class="card mb-4">
+                <div class="card-header card-header-bellagio">
+                    <h6 class="mb-0"><i class="bi bi-briefcase-fill me-2"></i>Informações Profissionais</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.cargo.id_for_label }}" class="form-label fw-semibold">
+                                    Cargo
+                                </label>
+                                {{ form.cargo }}
+                                {% if form.cargo.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.cargo.errors|first }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Empresa</label>
+                                <div class="d-flex align-items-center bg-light p-3 rounded">
+                                    <div class="rounded p-2 me-3" style="background: rgba(188,155,95,0.12);">
+                                        <i class="bi bi-building text-gold"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ perfil.empresa.nome_fantasia }}</div>
+                                        <small class="text-muted">{{ perfil.empresa.razao_social }}</small>
+                                    </div>
+                                </div>
+                                <small class="text-muted">A empresa não pode ser alterada pelo perfil</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preferências -->
+            <div class="card mb-4">
+                <div class="card-header card-header-bellagio">
+                    <h6 class="mb-0"><i class="bi bi-gear-fill me-2"></i>Preferências</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    {{ form.recebe_notificacoes }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.recebe_notificacoes.id_for_label }}">
+                                        Receber Notificações por E-mail
+                                    </label>
+                                </div>
+                                <small class="text-muted">
+                                    Você receberá notificações sobre atividades importantes, 
+                                    atualizações do sistema e comunicados da corretora
+                                </small>
+                                {% if form.recebe_notificacoes.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.recebe_notificacoes.errors|first }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'usuarios:perfil' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-gold">
+                    <i class="bi bi-check-circle me-2"></i>Salvar Alterações
+                </button>
+            </div>
+        </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Avatar / Upload de Foto -->
+        <div class="card mb-4">
+            <div class="card-header card-header-bellagio">
+                <h6 class="mb-0"><i class="bi bi-camera-fill me-2"></i>Foto do Perfil</h6>
+            </div>
+            <div class="card-body text-center">
+                <!-- Preview atual -->
+                <div class="mb-3">
+                    {% if perfil.foto %}
+                        <div class="mx-auto"
+                             style="width:108px; height:144px; border-radius:10px; overflow:hidden; position:relative;
+                                    box-shadow: 0 8px 28px rgba(26,29,53,0.20), 0 3px 8px rgba(26,29,53,0.10);">
+                            <img src="{{ perfil.foto.url }}" alt="Foto de perfil"
+                                 style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;">
+                            <div style="position:absolute; bottom:0; left:0; right:0; height:40px;
+                                        background:linear-gradient(to bottom, transparent, #ffffff);"></div>
+                        </div>
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center mx-auto"
+                             style="width:108px; height:144px; background:linear-gradient(135deg,#1A1D35,#2A2F47);
+                                    border-radius:10px;
+                                    box-shadow: 0 8px 28px rgba(26,29,53,0.20), 0 3px 8px rgba(26,29,53,0.10);">
+                            <span class="text-white fw-bold" style="font-size:2rem;">
+                                {{ perfil.user.first_name|first|upper }}{{ perfil.user.last_name|first|upper }}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Campo de upload -->
+                <div class="mb-2">
+                    {{ form.foto }}
+                </div>
+                {% if form.foto.errors %}
+                    <div class="text-danger small mt-1">{{ form.foto.errors|first }}</div>
+                {% endif %}
+                <small class="text-muted d-block mt-1">JPG, PNG ou WebP · máx. 2MB</small>
+
+                <hr class="my-3">
+                <p class="text-navy fw-semibold mb-0">{{ perfil.user.get_full_name|default:perfil.user.username }}</p>
+                <small class="text-muted">{{ perfil.grupo_principal }}</small>
+            </div>
+        </div>
+
+        <!-- Dicas -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Dicas</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Mantenha seus dados sempre atualizados
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Use um e-mail que você acessa regularmente
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        O telefone ajuda em contatos urgentes
+                    </li>
+                    <li class="mb-0">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Configure as notificações conforme sua preferência
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Segurança -->
+        <div class="card">
+            <div class="card-header card-header-bellagio">
+                <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Segurança</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Mantenha sua conta segura:</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'usuarios:password_change' %}" class="btn btn-outline-gold btn-sm">
+                        <i class="bi bi-key me-2"></i>Alterar Senha
+                    </a>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    Recomendamos alterar a senha regularmente
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+
+<script>
+// Máscara para telefone
+document.getElementById('{{ form.telefone.id_for_label }}').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 11) {
+        value = value.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+    } else if (value.length >= 7) {
+        value = value.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
+    } else if (value.length >= 3) {
+        value = value.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+    } else if (value.length >= 1) {
+        value = value.replace(/^(\d{0,2})/, '($1');
+    }
+    e.target.value = value;
+});
+
+// Validação do formulário
+document.getElementById('perfilForm').addEventListener('submit', function(e) {
+    const requiredFields = document.querySelectorAll('input[required]');
+    let hasError = false;
+
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            field.classList.add('is-invalid');
+            hasError = true;
+        } else {
+            field.classList.remove('is-invalid');
+        }
+    });
+
+    if (hasError) {
+        e.preventDefault();
+        alert('Por favor, preencha todos os campos obrigatórios.');
+    }
+});
+</script>
+{% endblock %}

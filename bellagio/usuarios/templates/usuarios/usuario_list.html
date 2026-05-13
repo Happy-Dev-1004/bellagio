@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Usuários - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-navy mb-1">
+            <i class="bi bi-people-fill me-2 icon-gold"></i>Usuários
+        </h2>
+        <p class="text-muted mb-0">Gerenciar usuários do sistema</p>
+    </div>
+    <a href="{% url 'usuarios:usuario_create' %}" class="btn btn-gold">
+        <i class="bi bi-person-plus-fill me-2"></i>Novo Usuário
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card card-bellagio mb-4">
+    <div class="card-header card-header-bellagio">
+        <h6 class="mb-0"><i class="bi bi-funnel-fill me-2"></i>Filtros</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label text-navy">Buscar por nome/email</label>
+                <input type="text" name="busca" class="form-control" value="{{ busca }}" 
+                       placeholder="Digite para buscar...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-navy">Grupo</label>
+                <select name="grupo" class="form-select">
+                    <option value="">Todos os grupos</option>
+                    {% for grupo in grupos %}
+                        <option value="{{ grupo.id }}" {% if grupo.id|stringformat:"s" == grupo_selecionado %}selected{% endif %}>
+                            {{ grupo.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-navy">Status</label>
+                <select name="ativo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="true" {% if ativo_selecionado == 'true' %}selected{% endif %}>Ativos</option>
+                    <option value="false" {% if ativo_selecionado == 'false' %}selected{% endif %}>Inativos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-gold">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabela de Usuários -->
+<div class="card card-bellagio">
+    <div class="card-body p-0">
+        {% if usuarios %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-navy-gradient text-white">
+                        <tr>
+                            <th class="ps-4">
+                                <i class="bi bi-person-fill me-1"></i>
+                                Usuário
+                            </th>
+                            <th>
+                                <i class="bi bi-envelope-fill me-1"></i>
+                                E-mail
+                            </th>
+                            <th>
+                                <i class="bi bi-shield-check-fill me-1"></i>
+                                Grupo
+                            </th>
+                            <th>
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Status
+                            </th>
+                            <th>
+                                <i class="bi bi-calendar-fill me-1"></i>
+                                Cadastro
+                            </th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-navy d-flex align-items-center justify-content-center me-3" 
+                                             style="width: 40px; height: 40px;">
+                                            <span class="text-white fw-bold small">
+                                                {{ usuario.first_name|first|upper }}{{ usuario.last_name|first|upper }}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold text-navy">
+                                                {{ usuario.get_full_name|default:usuario.username }}
+                                            </div>
+                                            <small class="text-muted">{{ usuario.username }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-navy-light">{{ usuario.email }}</span>
+                                </td>
+                                <td>
+                                    {% with grupo=usuario.perfil.grupo_principal %}
+                                        {% if grupo == 'Administradores' %}
+                                            <span class="badge badge-navy">
+                                                <i class="bi bi-shield-fill-check me-1"></i>{{ grupo }}
+                                            </span>
+                                        {% elif grupo == 'Clientes / Produtor de Café' %}
+                                            <span class="badge badge-gold">
+                                                <i class="bi bi-person-fill me-1"></i>{{ grupo }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ grupo }}</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    {% if usuario.is_active %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Ativo
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle-fill me-1"></i>Inativo
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="text-muted">{{ usuario.date_joined|date:"d/m/Y" }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'usuarios:usuario_detail' usuario.pk %}" 
+                                           class="btn btn-outline-navy" title="Ver detalhes">
+                                            <i class="bi bi-eye-fill me-1"></i>Ver
+                                        </a>
+                                        <a href="{% url 'usuarios:usuario_update' usuario.pk %}" 
+                                           class="btn btn-navy" title="Editar">
+                                            <i class="bi bi-pencil-fill me-1"></i>Editar
+                                        </a>
+                                        <a href="{% url 'usuarios:usuario_delete' usuario.pk %}" 
+                                           class="btn btn-outline-gold" title="Excluir">
+                                            <i class="bi bi-trash-fill me-1"></i>Excluir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people icon-gold mb-3" style="font-size: 4rem;"></i>
+                <h5 class="text-navy">Nenhum usuário encontrado</h5>
+                <p class="text-muted mb-4">
+                    {% if busca or grupo_selecionado or ativo_selecionado %}
+                        Tente ajustar os filtros de busca.
+                    {% else %}
+                        Comece criando o primeiro usuário do sistema.
+                    {% endif %}
+                </p>
+                <a href="{% url 'usuarios:usuario_create' %}" class="btn btn-gold">
+                    <i class="bi bi-person-plus-fill me-2"></i>Criar Usuário
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Paginação -->
+{% if is_paginated %}
+    <div class="d-flex justify-content-center mt-4">
+        <nav>
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link text-navy" href="?{% if busca %}busca={{ busca }}&{% endif %}{% if grupo_selecionado %}grupo={{ grupo_selecionado }}&{% endif %}{% if ativo_selecionado %}ativo={{ ativo_selecionado }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link bg-navy border-navy">{{ num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link text-navy" href="?{% if busca %}busca={{ busca }}&{% endif %}{% if grupo_selecionado %}grupo={{ grupo_selecionado }}&{% endif %}{% if ativo_selecionado %}ativo={{ ativo_selecionado }}&{% endif %}page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link text-navy" href="?{% if busca %}busca={{ busca }}&{% endif %}{% if grupo_selecionado %}grupo={{ grupo_selecionado }}&{% endif %}{% if ativo_selecionado %}ativo={{ ativo_selecionado }}&{% endif %}page={{ page_obj.next_page_number }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+{% endif %}
+{% endblock %}

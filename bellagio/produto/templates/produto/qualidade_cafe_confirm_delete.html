@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Qualidade - {{ object.codigo }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-bellagio border-danger">
+                <div class="card-header card-header-bellagio bg-danger text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Confirmar Exclusão
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <p class="text-navy fs-5">
+                        Tem certeza de que deseja excluir a qualidade <strong>{{ object.codigo }}</strong>?
+                    </p>
+                    
+                    {% if object.descricao %}
+                    <div class="alert alert-info bg-gold-light border-gold">
+                        <strong class="text-navy">Descrição:</strong> <span class="text-navy">{{ object.descricao }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Atenção:</strong> Esta ação não pode ser desfeita. Todas as classificações que referenciam esta qualidade perderão a referência.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'produto:qualidade_cafe_list' %}" class="btn btn-outline-navy">
+                                <i class="bi bi-arrow-left me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-2"></i>Sim, Excluir
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

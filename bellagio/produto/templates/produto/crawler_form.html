@@ -1,0 +1,535 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Configurar Crawler" }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+.form-section {
+    background: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+.help-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+.test-result {
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+.advanced-section {
+    display: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-{% if crawler %}pencil{% else %}plus-circle{% endif %} text-primary"></i> 
+                {{ title|default:"Configurar Crawler" }}
+            </h2>
+            <p class="text-muted mb-0">Configure os parâmetros para coleta automática de cotações</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'produto:crawler_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+            {% if crawler %}
+                <a href="{% url 'produto:crawler_detail' crawler.pk %}" class="btn btn-outline-primary">
+                    <i class="bi bi-eye"></i> Visualizar
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Formulário Principal -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> Configuração do Crawler</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="crawlerForm">
+                        {% csrf_token %}
+                        
+                        <!-- Informações Básicas -->
+                        <div class="form-section">
+                            <h6 class="text-primary mb-3"><i class="bi bi-info-circle"></i> Informações Básicas</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label for="{{ form.nome.id_for_label }}" class="form-label">Nome do Crawler *</label>
+                                        {{ form.nome }}
+                                        {% if form.nome.errors %}
+                                            <div class="text-danger small">{{ form.nome.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.tipo.id_for_label }}" class="form-label">Tipo *</label>
+                                {{ form.tipo }}
+                                {% if form.tipo.errors %}
+                                    <div class="text-danger small">{{ form.tipo.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.metodo.id_for_label }}" class="form-label">Método de Extração *</label>
+                                {{ form.metodo }}
+                                <div class="help-text">{{ form.metodo.help_text }}</div>
+                                {% if form.metodo.errors %}
+                                    <div class="text-danger small">{{ form.metodo.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.url_origem.id_for_label }}" class="form-label">URL de Origem *</label>
+                                {{ form.url_origem }}
+                                <div class="help-text">{{ form.url_origem.help_text }}</div>
+                                {% if form.url_origem.errors %}
+                                    <div class="text-danger small">{{ form.url_origem.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.observacoes.id_for_label }}" class="form-label">Observações</label>
+                                {{ form.observacoes }}
+                                {% if form.observacoes.errors %}
+                                    <div class="text-danger small">{{ form.observacoes.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Seletores -->
+                        <div class="form-section html-scraping-fields">
+                            <h6 class="text-primary mb-3"><i class="bi bi-search"></i> Seletores de Extração (HTML)</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.css_selector.id_for_label }}" class="form-label">CSS Selector</label>
+                                        {{ form.css_selector }}
+                                        <div class="help-text">{{ form.css_selector.help_text }}</div>
+                                        {% if form.css_selector.errors %}
+                                            <div class="text-danger small">{{ form.css_selector.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.xpath_selector.id_for_label }}" class="form-label">XPath Selector</label>
+                                        {{ form.xpath_selector }}
+                                        <div class="help-text">{{ form.xpath_selector.help_text }}</div>
+                                        {% if form.xpath_selector.errors %}
+                                            <div class="text-danger small">{{ form.xpath_selector.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="bi bi-lightbulb"></i>
+                                <strong>Dica:</strong> Use as ferramentas de desenvolvedor do navegador (F12) para inspecionar a página e encontrar o seletor correto. Para o site do Investing.com, o seletor comum é: <code>[data-test="instrument-price-last"]</code>
+                            </div>
+                        </div>
+
+                        <!-- Configuração API JSON -->
+                        <div class="form-section json-api-fields" style="display: none;">
+                            <h6 class="text-primary mb-3"><i class="bi bi-code-square"></i> Configuração da API JSON</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.json_path.id_for_label }}" class="form-label">Caminho JSON *</label>
+                                        {{ form.json_path }}
+                                        <div class="help-text">{{ form.json_path.help_text }}</div>
+                                        {% if form.json_path.errors %}
+                                            <div class="text-danger small">{{ form.json_path.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.api_parametros.id_for_label }}" class="form-label">Parâmetros da API</label>
+                                        {{ form.api_parametros }}
+                                        <div class="help-text">{{ form.api_parametros.help_text }}</div>
+                                        {% if form.api_parametros.errors %}
+                                            <div class="text-danger small">{{ form.api_parametros.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="bi bi-lightbulb"></i>
+                                <strong>Exemplo para API do BCB:</strong><br>
+                                - <strong>JSON Path:</strong> <code>value[0].cotacaoVenda</code><br>
+                                - <strong>URL da API:</strong> <code>https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(...)</code><br>
+                                - <strong>Parâmetros:</strong> <code>{"data_hoje": "{{data_hoje}}"}</code>
+                            </div>
+                        </div>
+
+                        <!-- Agendamento -->
+                        <div class="form-section">
+                            <h6 class="text-primary mb-3"><i class="bi bi-clock"></i> Agendamento</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.periodicidade.id_for_label }}" class="form-label">Periodicidade</label>
+                                        {{ form.periodicidade }}
+                                        {% if form.periodicidade.errors %}
+                                            <div class="text-danger small">{{ form.periodicidade.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.horario_execucao.id_for_label }}" class="form-label">Horário (para execuções diárias)</label>
+                                        {{ form.horario_execucao }}
+                                        <div class="help-text">{{ form.horario_execucao.help_text }}</div>
+                                        {% if form.horario_execucao.errors %}
+                                            <div class="text-danger small">{{ form.horario_execucao.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                                        {{ form.status }}
+                                        {% if form.status.errors %}
+                                            <div class="text-danger small">{{ form.status.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-center">
+                                    <div class="form-check">
+                                        {{ form.ativo }}
+                                        <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                            Crawler Ativo
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Configurações Avançadas -->
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleAdvanced()">
+                                <i class="bi bi-chevron-down" id="advancedIcon"></i> Configurações Avançadas
+                            </button>
+                        </div>
+                        
+                        <div class="advanced-section" id="advancedSection">
+                            <div class="form-section">
+                                <h6 class="text-primary mb-3"><i class="bi bi-tools"></i> Configurações Técnicas</h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.timeout_segundos.id_for_label }}" class="form-label">Timeout (segundos)</label>
+                                            {{ form.timeout_segundos }}
+                                            <div class="help-text">{{ form.timeout_segundos.help_text }}</div>
+                                            {% if form.timeout_segundos.errors %}
+                                                <div class="text-danger small">{{ form.timeout_segundos.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.regex_validacao.id_for_label }}" class="form-label">Regex de Validação</label>
+                                            {{ form.regex_validacao }}
+                                            <div class="help-text">{{ form.regex_validacao.help_text }}</div>
+                                            {% if form.regex_validacao.errors %}
+                                                <div class="text-danger small">{{ form.regex_validacao.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.valor_minimo.id_for_label }}" class="form-label">Valor Mínimo</label>
+                                            {{ form.valor_minimo }}
+                                            <div class="help-text">{{ form.valor_minimo.help_text }}</div>
+                                            {% if form.valor_minimo.errors %}
+                                                <div class="text-danger small">{{ form.valor_minimo.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.valor_maximo.id_for_label }}" class="form-label">Valor Máximo</label>
+                                            {{ form.valor_maximo }}
+                                            <div class="help-text">{{ form.valor_maximo.help_text }}</div>
+                                            {% if form.valor_maximo.errors %}
+                                                <div class="text-danger small">{{ form.valor_maximo.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.user_agent.id_for_label }}" class="form-label">User Agent</label>
+                                    {{ form.user_agent }}
+                                    {% if form.user_agent.errors %}
+                                        <div class="text-danger small">{{ form.user_agent.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <button type="button" class="btn btn-outline-info" onclick="testarCrawler()">
+                                            <i class="bi bi-play-circle"></i> Testar Configuração
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'produto:crawler_list' %}" class="btn btn-secondary me-2">
+                                            <i class="bi bi-x-circle"></i> Cancelar
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-check-circle"></i> 
+                                            {% if crawler %}Atualizar{% else %}Criar{% endif %} Crawler
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Painel de Ajuda -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-question-circle"></i> Ajuda</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion accordion-flush" id="helpAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1">
+                                    Como encontrar seletores CSS?
+                                </button>
+                            </h2>
+                            <div id="help1" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <ol class="small">
+                                        <li>Acesse a página no navegador</li>
+                                        <li>Pressione F12 para abrir as ferramentas</li>
+                                        <li>Clique no botão de inspeção (🔍)</li>
+                                        <li>Clique no elemento com o preço</li>
+                                        <li>Copie o seletor do elemento</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help2">
+                                    Seletores para Investing.com
+                                </button>
+                            </h2>
+                            <div id="help2" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <strong>Preço principal:</strong><br>
+                                    <code>[data-test="instrument-price-last"]</code><br><br>
+                                    
+                                    <strong>Variação:</strong><br>
+                                    <code>[data-test="instrument-price-change"]</code><br><br>
+                                    
+                                    <strong>Percentual:</strong><br>
+                                    <code>[data-test="instrument-price-change-percent"]</code>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3">
+                                    Periodicidade recomendada
+                                </button>
+                            </h2>
+                            <div id="help3" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <strong>Dólar:</strong> 15-30 minutos<br>
+                                    <strong>Café:</strong> 30 minutos a 1 hora<br><br>
+                                    
+                                    <small class="text-muted">
+                                        Frequências muito altas podem sobrecarregar o servidor de origem.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resultado do Teste -->
+            <div id="testResult" style="display: none;" class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Resultado do Teste</h5>
+                </div>
+                <div class="card-body">
+                    <div id="testContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleAdvanced() {
+    const section = document.getElementById('advancedSection');
+    const icon = document.getElementById('advancedIcon');
+    
+    if (section.style.display === 'none' || section.style.display === '') {
+        section.style.display = 'block';
+        icon.className = 'bi bi-chevron-up';
+    } else {
+        section.style.display = 'none';
+        icon.className = 'bi bi-chevron-down';
+    }
+}
+
+function testarCrawler() {
+    const url = document.getElementById('id_url_origem').value;
+    const cssSelector = document.getElementById('id_css_selector').value;
+    const xpathSelector = document.getElementById('id_xpath_selector').value;
+    
+    if (!url || (!cssSelector && !xpathSelector)) {
+        showAlert('warning', 'Preencha a URL e pelo menos um seletor para testar');
+        return;
+    }
+    
+    const resultDiv = document.getElementById('testResult');
+    const contentDiv = document.getElementById('testContent');
+    
+    resultDiv.style.display = 'block';
+    contentDiv.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Testando configuração...</p>
+        </div>
+    `;
+    
+    // Simular teste (implementar endpoint real)
+    setTimeout(() => {
+        contentDiv.innerHTML = `
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Teste de funcionalidade:</strong><br>
+                A funcionalidade de teste será implementada em breve. 
+                Por enquanto, verifique manualmente se o seletor está correto na página de origem.
+            </div>
+            <div class="mt-3">
+                <strong>URL:</strong> ${url}<br>
+                <strong>Seletor:</strong> ${cssSelector || xpathSelector}
+            </div>
+        `;
+    }, 2000);
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Controle de visibilidade dos campos baseado no método
+function toggleFieldsByMethod() {
+    const metodoSelect = document.getElementById('id_metodo');
+    const htmlFields = document.querySelectorAll('.html-scraping-fields');
+    const jsonFields = document.querySelectorAll('.json-api-fields');
+    
+    if (metodoSelect.value === 'JSON_API') {
+        htmlFields.forEach(field => field.style.display = 'none');
+        jsonFields.forEach(field => field.style.display = 'block');
+    } else {
+        htmlFields.forEach(field => field.style.display = 'block');
+        jsonFields.forEach(field => field.style.display = 'none');
+    }
+}
+
+// Executar no carregamento da página
+document.addEventListener('DOMContentLoaded', function() {
+    const metodoSelect = document.getElementById('id_metodo');
+    if (metodoSelect) {
+        toggleFieldsByMethod();
+        metodoSelect.addEventListener('change', toggleFieldsByMethod);
+    }
+});
+
+// Auto-completar campos para API do BCB
+function preencherCamposBCB() {
+    const metodoSelect = document.getElementById('id_metodo');
+    const nomeInput = document.getElementById('id_nome');
+    const urlInput = document.getElementById('id_url_origem');
+    const jsonPathInput = document.getElementById('id_json_path');
+    const apiParametrosTextarea = document.getElementById('id_api_parametros');
+    
+    if (metodoSelect.value === 'JSON_API') {
+        nomeInput.value = 'Cotação Dólar - Banco Central do Brasil';
+        urlInput.value = 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@data)?@data=%27{{data_hoje}}%27&$top=100&$format=json';
+        jsonPathInput.value = 'value[0].cotacaoVenda';
+        apiParametrosTextarea.value = JSON.stringify({
+            "data_hoje": "{{data_hoje}}",
+            "formato": "json",
+            "top": 100
+        }, null, 2);
+    }
+}
+
+// Auto-completar seletores para Investing.com
+document.getElementById('id_url_origem').addEventListener('change', function() {
+    const url = this.value.toLowerCase();
+    const tipo = document.getElementById('id_tipo').value;
+    const cssSelector = document.getElementById('id_css_selector');
+    
+    if (url.includes('investing.com') && !cssSelector.value) {
+        cssSelector.value = '[data-test="instrument-price-last"]';
+        showAlert('info', 'Seletor padrão do Investing.com foi preenchido automaticamente');
+    }
+});
+</script>
+{% endblock %}

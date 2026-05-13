@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar Exclusão - {{ crawler.nome }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card card-bellagio border-danger">
+            <div class="card-header card-header-bellagio bg-danger text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmar Exclusão
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>Atenção!</strong> Esta ação não pode ser desfeita.
+                </div>
+                
+                <p class="lead text-navy">
+                    Tem certeza que deseja excluir o crawler <strong>{{ crawler.nome }}</strong>?
+                </p>
+                
+                <div class="bg-gold-light p-3 rounded mb-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-navy"><strong>Tipo:</strong> {{ crawler.get_tipo_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-navy"><strong>Status:</strong> {{ crawler.get_status_display }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-navy"><strong>URL:</strong> {{ crawler.url|truncatechars:50 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-0 text-navy"><strong>Ativo:</strong> 
+                            {% if crawler.ativo %}
+                                <span class="badge badge-gold">Sim</span>
+                            {% else %}
+                                <span class="badge badge-navy">Não</span>
+                            {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if crawler.execucoes.exists %}
+                <div class="mt-3">
+                    <div class="alert alert-info bg-gold-light border-gold">
+                        <strong class="text-navy">Este crawler possui {{ crawler.execucoes.count }} execução(ões) registrada(s).</strong>
+                        <br><span class="text-navy">Todas as execuções também serão excluídas.</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="card-footer bg-transparent">
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>
+                        Sim, Excluir Crawler
+                    </button>
+                </form>
+                
+                <a href="{% url 'produto:crawler_detail' crawler.pk %}" class="btn btn-outline-navy ms-2">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

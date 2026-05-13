@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1A1D35 0%, #2C3052 100%);
+        min-height: 100vh;
+    }
+    .bellagio-card {
+        background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+        border: 2px solid #BC9B5F;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(188, 155, 95, 0.2);
+    }
+    .bellagio-card-header {
+        background: linear-gradient(135deg, #1A1D35 0%, #2C3052 100%);
+        color: #BC9B5F;
+        border-radius: 13px 13px 0 0 !important;
+        border-bottom: 2px solid #BC9B5F;
+    }
+    .bellagio-btn-primary {
+        background: linear-gradient(135deg, #BC9B5F 0%, #D4B875 100%);
+        border: none;
+        color: #1A1D35;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .bellagio-btn-primary:hover {
+        background: linear-gradient(135deg, #D4B875 0%, #BC9B5F 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(188, 155, 95, 0.4);
+    }
+    .bellagio-btn-outline {
+        border: 2px solid #BC9B5F;
+        color: #BC9B5F;
+        background: transparent;
+        font-weight: 600;
+    }
+    .bellagio-btn-outline:hover {
+        background: #BC9B5F;
+        color: #1A1D35;
+    }
+    .page-title {
+        color: #BC9B5F;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    .form-control {
+        border: 2px solid #E5E5E5;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    .form-control:focus {
+        border-color: #BC9B5F;
+        box-shadow: 0 0 0 0.2rem rgba(188, 155, 95, 0.25);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 page-title">
+            <i class="fas fa-balance-scale" style="color: #BC9B5F;"></i>
+            Simulação Comparativa de Qualidades
+        </h1>
+        <div>
+            <a href="{% url 'produto:simulacao_preco_list' %}" class="btn bellagio-btn-outline">
+                <i class="fas fa-list"></i> Ver Simulações
+            </a>
+            <a href="{% url 'produto:simulacao_preco_create' %}" class="btn bellagio-btn-primary ms-2">
+                <i class="fas fa-plus"></i> Nova Simulação
+            </a>
+        </div>
+    </div>
+
+    <!-- Seção de Configuração da Simulação -->
+    <div class="card bellagio-card shadow-sm mb-4">
+        <div class="card-header bellagio-card-header">
+            <h5 class="mb-0"><i class="fas fa-cog"></i> Configuração da Simulação</h5>
+        </div>
+        <div class="card-body">
+            <form id="simulacao-comparativa-form">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: #1A1D35;">Cotação da Bolsa</label>
+                            <select class="form-control" id="cotacao_bolsa" required>
+                                <option value="">Selecione...</option>
+                                {% for cotacao in cotacoes_bolsa %}
+                                    <option value="{{ cotacao.id }}" data-valor="{{ cotacao.valor }}">
+                                        {{ cotacao.data_hora|date:"d/m/Y H:i" }} = {{ cotacao.valor }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: #1A1D35;">Cotação do Dólar</label>
+                            <select class="form-control" id="cotacao_dolar" required>
+                                <option value="">Selecione...</option>
+                                {% for cotacao in cotacoes_dolar %}
+                                    <option value="{{ cotacao.id }}" data-valor="{{ cotacao.valor }}">
+                                        {{ cotacao.data_hora|date:"d/m/Y H:i" }} = {{ cotacao.valor }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: #1A1D35;">Taxa Manual</label>
+                            <input type="number" class="form-control" id="taxa_manual" 
+                                   step="0.0001" value="1.3228" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: #1A1D35;">Qualidade Base</label>
+                            <select class="form-control" id="qualidade_base" required>
+                                <option value="">Selecione...</option>
+                                {% for qualidade in qualidades %}
+                                    <option value="{{ qualidade.id }}" data-diferencial="{% if qualidade.diferenciais.first %}{{ qualidade.diferenciais.first.diferencial }}{% else %}0{% endif %}">
+                                        {{ qualidade.codigo }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn bellagio-btn-primary w-100" onclick="calcularComparacao()">
+                                <i class="fas fa-calculator"></i> Calcular
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resultados da Comparação -->
+    <div id="resultados-comparacao" style="display: none;">
+        <!-- Seção de Resumo -->
+        <div class="card bellagio-card shadow-sm mb-4">
+            <div class="card-header bellagio-card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Resumo da Simulação</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center p-3" style="background: linear-gradient(135deg, rgba(26, 29, 53, 0.1) 0%, rgba(44, 48, 82, 0.1) 100%); border-radius: 10px; border: 1px solid #BC9B5F;">
+                            <h6 class="text-muted">Valor da Bolsa</h6>
+                            <h4 id="resumo-bolsa" style="color: #1A1D35; font-weight: bold;">-</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3" style="background: linear-gradient(135deg, rgba(26, 29, 53, 0.1) 0%, rgba(44, 48, 82, 0.1) 100%); border-radius: 10px; border: 1px solid #BC9B5F;">
+                            <h6 class="text-muted">Valor do Dólar</h6>
+                            <h4 id="resumo-dolar" style="color: #BC9B5F; font-weight: bold;">-</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3" style="background: linear-gradient(135deg, rgba(26, 29, 53, 0.1) 0%, rgba(44, 48, 82, 0.1) 100%); border-radius: 10px; border: 1px solid #BC9B5F;">
+                            <h6 class="text-muted">Taxa Manual</h6>
+                            <h4 id="resumo-taxa" style="color: #1A1D35; font-weight: bold;">-</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3" style="background: linear-gradient(135deg, rgba(26, 29, 53, 0.1) 0%, rgba(44, 48, 82, 0.1) 100%); border-radius: 10px; border: 1px solid #BC9B5F;">
+                            <h6 class="text-muted">Qualidade Base</h6>
+                            <h4 id="resumo-qualidade-base" style="color: #BC9B5F; font-weight: bold;">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela Comparativa -->
+        <div class="card bellagio-card shadow-sm mb-4">
+            <div class="card-header bellagio-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Comparação por Qualidade</h5>
+                <button type="button" class="btn bellagio-btn-outline btn-sm" onclick="toggleCamposDetalhados()" id="btn-toggle-campos">
+                    <i class="fas fa-eye"></i> Mostrar Detalhes
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead style="background: linear-gradient(135deg, #1A1D35 0%, #2C3052 100%); color: #BC9B5F;">
+                            <tr>
+                                <th style="border-color: #BC9B5F;">Qualidade</th>
+                                <th class="campo-detalhado" style="display: none; border-color: #BC9B5F;">Diferencial</th>
+                                <th class="campo-detalhado" style="display: none; border-color: #BC9B5F;">Resultado 1</th>
+                                <th class="campo-detalhado" style="display: none; border-color: #BC9B5F;">Resultado 2</th>
+                                <th style="border-color: #BC9B5F;">Preço/Saca (R$)</th>
+                                <th class="campo-detalhado" style="display: none; border-color: #BC9B5F;">Diferença vs Base</th>
+                                <th class="campo-detalhado" style="display: none; border-color: #BC9B5F;">% Ganho/Perda</th>
+                                <th style="border-color: #BC9B5F;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-comparacao">
+                            <!-- Dados serão inseridos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico Comparativo -->
+        <div class="card bellagio-card shadow-sm mb-4">
+            <div class="card-header bellagio-card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Visualização Comparativa</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="grafico-comparativo" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- Insights e Recomendações -->
+        <div class="card bellagio-card shadow-sm">
+            <div class="card-header bellagio-card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Insights e Recomendações</h5>
+            </div>
+            <div class="card-body">
+                <div id="insights-container">
+                    <!-- Insights serão gerados via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let dadosComparacao = [];
+let graficoComparativo = null;
+
+function toNumberLocale(v) {
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string') {
+    const s = v.trim();
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+    }
+    return parseFloat(s);
+  }
+  return Number(v) || 0;
+}
+
+function calcularComparacao() {
+    const cotacaoBolsa = document.getElementById('cotacao_bolsa');
+    const cotacaoDolar = document.getElementById('cotacao_dolar');
+    const taxaManual = parseFloat(document.getElementById('taxa_manual').value) || 0;
+    const qualidadeBase = document.getElementById('qualidade_base');
+
+    if (!cotacaoBolsa.value || !cotacaoDolar.value || !qualidadeBase.value) {
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return;
+    }
+
+    const valorBolsa = toNumberLocale(cotacaoBolsa.options[cotacaoBolsa.selectedIndex].dataset.valor);
+    const valorDolar = toNumberLocale(cotacaoDolar.options[cotacaoDolar.selectedIndex].dataset.valor);
+    const diferencialBase = toNumberLocale(qualidadeBase.options[qualidadeBase.selectedIndex].dataset.diferencial);
+
+    console.log('Valores extraídos:', { valorBolsa, valorDolar, diferencialBase });
+
+    // Atualizar resumo
+    document.getElementById('resumo-bolsa').textContent = valorBolsa.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('resumo-dolar').textContent = 'R$ ' + valorDolar.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    document.getElementById('resumo-taxa').textContent = taxaManual.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    document.getElementById('resumo-qualidade-base').textContent = qualidadeBase.options[qualidadeBase.selectedIndex].text;
+
+    // Calcular para todas as qualidades
+    dadosComparacao = [];
+    const qualidades = {{ qualidades_json|safe }};
+    
+    qualidades.forEach(qualidade => {
+            // Cálculo seguindo exatamente a lógica do dashboard do produtor:
+            // resultado1 = bolsa - diferencial
+            // resultado2 = resultado1 * taxa_manual (1.3228)
+            // precoSaca = resultado2 * dolar
+            const taxaManual = 1.3228; // Taxa padrão
+            const resultado1 = Math.max(valorBolsa - diferencial, 0);
+            const resultado2 = resultado1 * taxaManual;
+            const precoSaca = resultado2 * valorDolar;
+        
+        // Calcular preço base para comparação seguindo mesma lógica
+        const resultado1Base = Math.max(valorBolsa - diferencialBase, 0);
+        const resultado2Base = resultado1Base * taxaManual;
+        const precoSacaBase = resultado2Base * valorDolar;
+        
+        const diferencaAbsoluta = precoSaca - precoSacaBase;
+        const percentualDiferenca = precoSacaBase !== 0 ? (diferencaAbsoluta / precoSacaBase) * 100 : 0;
+
+        dadosComparacao.push({
+            qualidade: qualidade.codigo,
+            diferencial: diferencial,
+            resultado1: resultado1,
+            resultado2: resultado2,
+            precoSaca: precoSaca,
+            diferencaAbsoluta: diferencaAbsoluta,
+            percentualDiferenca: percentualDiferenca,
+            isBase: qualidade.id == qualidadeBase.value
+        });
+    });
+
+    // Ordenar por código da qualidade (ordem alfabética/numérica)
+    dadosComparacao.sort((a, b) => a.qualidade.localeCompare(b.qualidade, 'pt-BR', { numeric: true }));
+
+    preencherTabelaComparacao();
+    criarGraficoComparativo();
+    gerarInsights();
+    
+    document.getElementById('resultados-comparacao').style.display = 'block';
+}
+
+function preencherTabelaComparacao() {
+    const tbody = document.getElementById('tabela-comparacao');
+    tbody.innerHTML = '';
+
+    dadosComparacao.forEach(item => {
+        const row = document.createElement('tr');
+        if (item.isBase) {
+            row.classList.add('table-warning');
+        } else if (item.diferencaAbsoluta > 0) {
+            row.classList.add('table-success');
+        } else if (item.diferencaAbsoluta < 0) {
+            row.classList.add('table-danger');
+        }
+
+        const statusIcon = item.isBase ? 
+            '<i class="fas fa-star text-warning" title="Qualidade Base"></i>' : 
+            item.diferencaAbsoluta > 0 ? 
+                '<i class="fas fa-arrow-up text-success" title="Ganho"></i>' : 
+                '<i class="fas fa-arrow-down text-danger" title="Perda"></i>';
+
+        row.innerHTML = `
+            <td><strong>${item.qualidade}</strong></td>
+            <td class="campo-detalhado" style="display: none;">${item.diferencial >= 0 ? '+' : ''}${item.diferencial.toFixed(4)}</td>
+            <td class="campo-detalhado" style="display: none;">${item.resultado1.toFixed(4)}</td>
+            <td class="campo-detalhado" style="display: none;">${item.resultado2.toFixed(4)}</td>
+            <td><strong>R$ ${item.precoSaca.toFixed(2)}</strong></td>
+            <td class="campo-detalhado" style="display: none;">${item.diferencaAbsoluta >= 0 ? '+' : ''}R$ ${item.diferencaAbsoluta.toFixed(2)}</td>
+            <td class="campo-detalhado" style="display: none;">${item.percentualDiferenca >= 0 ? '+' : ''}${item.percentualDiferenca.toFixed(2)}%</td>
+            <td class="text-center">${statusIcon}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function criarGraficoComparativo() {
+    const ctx = document.getElementById('grafico-comparativo').getContext('2d');
+    
+    if (graficoComparativo) {
+        graficoComparativo.destroy();
+    }
+
+    const labels = dadosComparacao.map(item => item.qualidade);
+    const precos = dadosComparacao.map(item => item.precoSaca);
+    const cores = dadosComparacao.map(item => {
+        if (item.isBase) return '#BC9B5F';
+        return item.diferencaAbsoluta > 0 ? '#28a745' : '#dc3545';
+    });
+
+    graficoComparativo = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Preço por Saca (R$)',
+                data: precos,
+                backgroundColor: cores,
+                borderColor: cores.map(cor => cor + '80'),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const item = dadosComparacao[context.dataIndex];
+                            return [
+                                `Preço: R$ ${item.precoSaca.toFixed(2)}`,
+                                `Diferencial: ${item.diferencial >= 0 ? '+' : ''}${item.diferencial.toFixed(4)}`,
+                                `vs Base: ${item.diferencaAbsoluta >= 0 ? '+' : ''}R$ ${item.diferencaAbsoluta.toFixed(2)}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: {
+                        display: true,
+                        text: 'Preço por Saca (R$)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Qualidade do Café'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function gerarInsights() {
+    const container = document.getElementById('insights-container');
+    const melhorQualidade = dadosComparacao[0];
+    const piorQualidade = dadosComparacao[dadosComparacao.length - 1];
+    const qualidadeBase = dadosComparacao.find(item => item.isBase);
+    
+    const diferencaMaxima = melhorQualidade.precoSaca - piorQualidade.precoSaca;
+    const qualidadesComGanho = dadosComparacao.filter(item => !item.isBase && item.diferencaAbsoluta > 0);
+    const qualidadesComPerda = dadosComparacao.filter(item => !item.isBase && item.diferencaAbsoluta < 0);
+
+    container.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <div class="alert" style="background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.05) 100%); border: 2px solid #28a745; border-radius: 10px;">
+                    <h6 style="color: #28a745;"><i class="fas fa-trophy"></i> Melhor Oportunidade</h6>
+                    <p class="mb-1" style="color: #1A1D35;"><strong>${melhorQualidade.qualidade}</strong> oferece o melhor preço: <strong style="color: #BC9B5F;">R$ ${melhorQualidade.precoSaca.toFixed(2)}/saca</strong></p>
+                    <small style="color: #6c757d;">Ganho de R$ ${melhorQualidade.diferencaAbsoluta.toFixed(2)} vs qualidade base (${melhorQualidade.percentualDiferenca.toFixed(2)}%)</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert" style="background: linear-gradient(135deg, rgba(188, 155, 95, 0.1) 0%, rgba(188, 155, 95, 0.05) 100%); border: 2px solid #BC9B5F; border-radius: 10px;">
+                    <h6 style="color: #BC9B5F;"><i class="fas fa-chart-line"></i> Amplitude de Preços</h6>
+                    <p class="mb-1" style="color: #1A1D35;">Diferença entre melhor e pior qualidade: <strong style="color: #BC9B5F;">R$ ${diferencaMaxima.toFixed(2)}</strong></p>
+                    <small style="color: #6c757d;">Variação de ${((diferencaMaxima / piorQualidade.precoSaca) * 100).toFixed(2)}% no preço final</small>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="alert" style="background: linear-gradient(135deg, rgba(26, 29, 53, 0.1) 0%, rgba(44, 48, 82, 0.05) 100%); border: 2px solid #1A1D35; border-radius: 10px;">
+                    <h6 style="color: #1A1D35;"><i class="fas fa-balance-scale"></i> Qualidade Base</h6>
+                    <p class="mb-0" style="color: #1A1D35;"><strong>${qualidadeBase.qualidade}</strong>: <span style="color: #BC9B5F; font-weight: bold;">R$ ${qualidadeBase.precoSaca.toFixed(2)}/saca</span></p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-arrow-up"></i> Qualidades com Ganho</h6>
+                    <p class="mb-0">${qualidadesComGanho.length} qualidade(s) oferecem ganho</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-arrow-down"></i> Qualidades com Perda</h6>
+                    <p class="mb-0">${qualidadesComPerda.length} qualidade(s) resultam em perda</p>
+                </div>
+            </div>
+        </div>
+        ${qualidadesComGanho.length > 0 ? `
+        <div class="alert alert-primary">
+            <h6><i class="fas fa-lightbulb"></i> Recomendação</h6>
+            <p class="mb-0">Para maximizar lucros, priorize as qualidades: <strong>${qualidadesComGanho.slice(0, 3).map(q => q.qualidade).join(', ')}</strong></p>
+        </div>
+        ` : ''}
+    `;
+}
+
+// Função para mostrar/ocultar campos detalhados
+let camposDetalhados = false;
+
+function toggleCamposDetalhados() {
+    camposDetalhados = !camposDetalhados;
+    const campos = document.querySelectorAll('.campo-detalhado');
+    const button = document.getElementById('btn-toggle-campos');
+    
+    campos.forEach(campo => {
+        campo.style.display = camposDetalhados ? 'table-cell' : 'none';
+    });
+    
+    if (camposDetalhados) {
+        button.innerHTML = '<i class="fas fa-eye-slash"></i> Ocultar Detalhes';
+        button.className = 'btn btn-sm btn-outline-secondary';
+    } else {
+        button.innerHTML = '<i class="fas fa-eye"></i> Mostrar Detalhes';
+        button.className = 'btn btn-sm btn-outline-primary';
+    }
+}
+
+// Preparar dados das qualidades para JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-selecionar a primeira opção de cada campo se disponível
+    const selects = ['cotacao_bolsa', 'cotacao_dolar', 'qualidade_base'];
+    selects.forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (select.options.length > 1) {
+            select.selectedIndex = 1; // Primeira opção não vazia
+        }
+    });
+});
+</script>
+{% endblock %}

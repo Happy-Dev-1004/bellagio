@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-navy fw-bold">
+            <i class="bi bi-building me-2 icon-gold"></i>
+            Armazéns
+        </h1>
+        <a href="{% url 'produto:armazem_create' %}" class="btn btn-gold">
+            <i class="bi bi-plus-lg me-1"></i> Novo Armazém
+        </a>
+    </div>
+    
+    <div class="card card-bellagio">
+        <div class="card-body">
+            <!-- Formulário de busca -->
+            <form method="get" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" name="search" class="form-control" 
+                               placeholder="Buscar por nome, cidade ou CNPJ..." 
+                               value="{{ search }}">
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-gold">
+                                <i class="bi bi-search me-1"></i> Buscar
+                            </button>
+                            {% if search %}
+                                <a href="{% url 'produto:armazem_list' %}" class="btn btn-outline-navy">
+                                    <i class="bi bi-x-lg me-1"></i> Limpar
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Lista de armazéns -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="bg-navy-gradient text-white">
+                        <tr>
+                            <th class="ps-4">Nome</th>
+                            <th>Endereço</th>
+                            <th>Capacidade</th>
+                            <th>Status</th>
+                            <th width="150" class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for armazem in page_obj %}
+                        <tr>
+                            <td class="ps-4">
+                                <strong class="text-navy">{{ armazem.nome }}</strong>
+                                {% if armazem.cnpj %}
+                                    <br><small class="text-muted">CNPJ: {{ armazem.cnpj }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ armazem.endereco_completo }}</small>
+                            </td>
+                            <td>
+                                {% if armazem.capacidade_sacas %}
+                                    <span class="badge badge-gold">{{ armazem.capacidade_sacas }} sacas</span>
+                                {% else %}
+                                    <span class="text-muted">Não informado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if armazem.ativo %}
+                                    <span class="badge bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'produto:armazem_edit' armazem.pk %}" 
+                                       class="btn btn-navy" title="Editar">
+                                        <i class="bi bi-pencil me-1"></i>Editar
+                                    </a>
+                                    <a href="{% url 'produto:armazem_delete' armazem.pk %}" 
+                                       class="btn btn-outline-gold" title="Excluir">
+                                        <i class="bi bi-trash me-1"></i>Excluir
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-building icon-gold mb-3" style="font-size: 3rem; display: block;"></i>
+                                {% if search %}
+                                    <h5 class="text-navy">Nenhum armazém encontrado para "{{ search }}"</h5>
+                                {% else %}
+                                    <h5 class="text-navy">Nenhum armazém cadastrado</h5>
+                                {% endif %}
+                                <a href="{% url 'produto:armazem_create' %}" class="btn btn-gold mt-3">
+                                    <i class="bi bi-plus-lg me-1"></i> Cadastrar Primeiro Armazém
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Paginação -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Navegação de páginas">
+                    <ul class="pagination justify-content-center mt-4">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page=1{% if search %}&search={{ search }}{% endif %}">
+                                    <i class="bi bi-chevron-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">
+                                    <i class="bi bi-chevron-left"></i> Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link bg-navy border-navy">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}">
+                                    Próxima <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}">
+                                    <i class="bi bi-chevron-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

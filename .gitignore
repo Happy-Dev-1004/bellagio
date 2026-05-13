@@ -1,0 +1,9 @@
+# Root-level environments & deps
+venv/
+.venv/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}{% if object %}Editar Vínculo{% else %}Novo Vínculo{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="d-flex align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1 text-coffee-dark">
+                    <i class="bi bi-{% if object %}pencil-square{% else %}person-plus{% endif %} me-2"></i>
+                    {% if object %}Editar Vínculo{% else %}Novo Vínculo{% endif %}
+                </h1>
+                <p class="text-muted mb-0">
+                    {% if object %}
+                        Atualize as informações do vínculo do usuário
+                    {% else %}
+                        Crie um novo vínculo entre usuário e empresa
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-light border-0">
+                <h5 class="card-title mb-0 text-coffee-dark">
+                    <i class="bi bi-link-45deg me-2"></i>
+                    Informações do Vínculo
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-4">
+                        {% for field in form %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-coffee-dark">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="text-danger">*</span>
+                                {% endif %}
+                            </label>
+                            {{ field|add_class:'form-control form-control-lg' }}
+                            {% if field.help_text %}
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row mt-4 pt-3 border-top">
+                        <div class="col-12">
+                            <div class="d-flex gap-3 justify-content-end">
+                                <a class="btn btn-outline-secondary btn-lg" href="{% url 'empresas:empresausuario_list' %}">
+                                    <i class="bi bi-x-circle me-2"></i>
+                                    Cancelar
+                                </a>
+                                <button class="btn btn-coffee btn-lg" type="submit">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    {% if object %}Atualizar{% else %}Criar Vínculo{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

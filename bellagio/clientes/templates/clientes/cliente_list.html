@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="fas fa-users"></i> Clientes</h1>
+            <p class="text-muted">Gerencie o cadastro de clientes pessoa física e jurídica</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'clientes:create' %}" class="btn btn-bellagio">
+                <i class="fas fa-plus"></i> Novo Cliente
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Buscar</label>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ request.GET.search }}" 
+                           placeholder="Nome, documento, e-mail...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Tipo</label>
+                    <select class="form-select" name="tipo_pessoa">
+                        <option value="">Todos</option>
+                        <option value="F" {% if request.GET.tipo_pessoa == 'F' %}selected{% endif %}>Pessoa Física</option>
+                        <option value="J" {% if request.GET.tipo_pessoa == 'J' %}selected{% endif %}>Pessoa Jurídica</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="ativo">
+                        <option value="">Todos</option>
+                        <option value="true" {% if request.GET.ativo == 'true' %}selected{% endif %}>Ativo</option>
+                        <option value="false" {% if request.GET.ativo == 'false' %}selected{% endif %}>Inativo</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-gold">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a href="{% url 'clientes:list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Limpar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Clientes -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-list"></i> Lista de Clientes
+                <span class="badge bg-primary ms-2">{{ page_obj.paginator.count }} registros</span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if clientes %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nome/Razão Social</th>
+                                <th>Tipo</th>
+                                <th>E-mail</th>
+                                <th>Usuário</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cliente in clientes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ cliente.nome_display }}</strong>
+                                    {% if cliente.tipo_pessoa == 'J' and cliente.nome_fantasia %}
+                                        <br><small class="text-muted">{{ cliente.nome_fantasia }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if cliente.tipo_pessoa == 'F' %}info{% else %}warning{% endif %}">
+                                        {{ cliente.get_tipo_pessoa_display }}
+                                    </span>
+                                </td>
+                                <td>{{ cliente.email|default:"-" }}</td>
+                                <td>
+                                    {% if cliente.usuario %}
+                                        <i class="fas fa-user text-success"></i>
+                                        {{ cliente.usuario.get_full_name|default:cliente.usuario.username }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if cliente.ativo %}
+                                        <span class="badge bg-success">Ativo</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inativo</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'clientes:detail' cliente.pk %}" 
+                                           class="btn btn-outline-navy btn-sm" title="Ver detalhes">
+                                            <i class="fas fa-eye me-1"></i>Ver
+                                        </a>
+                                        <a href="{% url 'clientes:update' cliente.pk %}" 
+                                           class="btn btn-navy btn-sm" title="Editar">
+                                            <i class="fas fa-edit me-1"></i>Editar
+                                        </a>
+                                        {% if not cliente.usuario %}
+                                        <a href="{% url 'clientes:create_user' cliente.pk %}" 
+                                           class="btn btn-warning btn-sm" title="Criar usuário">
+                                            <i class="fas fa-user-plus me-1"></i>Usuário
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'clientes:delete' cliente.pk %}" 
+                                           class="btn btn-forest btn-sm" title="Excluir">
+                                            <i class="fas fa-trash me-1"></i>Excluir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                {% if is_paginated %}
+                <div class="card-footer">
+                    <nav aria-label="Navegação de clientes">
+                        <ul class="pagination mb-0 justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.tipo_pessoa %}&tipo_pessoa={{ request.GET.tipo_pessoa }}{% endif %}{% if request.GET.ativo %}&ativo={{ request.GET.ativo }}{% endif %}">
+                                        <i class="fas fa-chevron-left"></i> Anterior
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.tipo_pessoa %}&tipo_pessoa={{ request.GET.tipo_pessoa }}{% endif %}{% if request.GET.ativo %}&ativo={{ request.GET.ativo }}{% endif %}">
+                                        Próximo <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum cliente encontrado</h5>
+                    <p class="text-muted">Comece criando seu primeiro cliente.</p>
+                    <a href="{% url 'clientes:create' %}" class="btn btn-bellagio">
+                        <i class="fas fa-plus"></i> Criar Primeiro Cliente
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

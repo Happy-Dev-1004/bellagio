@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="fas fa-user-plus"></i> {{ title }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'clientes:list' %}">Clientes</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'clientes:detail' cliente.pk %}">{{ cliente.nome_display }}</a></li>
+                    <li class="breadcrumb-item active">Criar Usuário</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'clientes:detail' cliente.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Informações do Cliente -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-info-circle"></i> Cliente Selecionado
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <dl class="row">
+                        <dt class="col-sm-3">Nome:</dt>
+                        <dd class="col-sm-9"><strong>{{ cliente.nome_display }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Tipo:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-{% if cliente.tipo_pessoa == 'F' %}info{% else %}warning{% endif %}">
+                                {{ cliente.get_tipo_pessoa_display }}
+                            </span>
+                        </dd>
+                        
+                        <dt class="col-sm-3">Documento:</dt>
+                        <dd class="col-sm-9"><code>{{ cliente.documento_principal|default:"-" }}</code></dd>
+                        
+                        <dt class="col-sm-3">E-mail:</dt>
+                        <dd class="col-sm-9">{{ cliente.email|default:"-" }}</dd>
+                    </dl>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="bg-light rounded p-3">
+                        <i class="fas fa-user-circle fa-3x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">
+                            Um usuário será criado para permitir acesso ao sistema
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário de Criação de Usuário -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-user-cog"></i> Dados do Usuário
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="alert alert-info" role="alert">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-lightbulb"></i> Informações Importantes
+                    </h6>
+                    <ul class="mb-0">
+                        <li>Os dados abaixo foram pré-preenchidos baseados nas informações do cliente</li>
+                        <li>O usuário criado será automaticamente vinculado a este cliente</li>
+                        <li>Uma senha temporária será gerada automaticamente</li>
+                        <li>O usuário receberá as credenciais de acesso por e-mail (se configurado)</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <!-- Dados de Acesso -->
+                    <div class="col-md-6">
+                        <div class="card border-primary mb-3">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">Dados de Acesso</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                                        {{ form.username.label }} *
+                                    </label>
+                                    {{ form.username }}
+                                    <small class="form-text text-muted">{{ form.username.help_text }}</small>
+                                    {% if form.username.errors %}
+                                        <div class="text-danger small">{{ form.username.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                                        {{ form.email.label }} *
+                                    </label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.password1.id_for_label }}" class="form-label">
+                                            {{ form.password1.label }} *
+                                        </label>
+                                        {{ form.password1 }}
+                                        {% if form.password1.errors %}
+                                            <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.password2.id_for_label }}" class="form-label">
+                                            {{ form.password2.label }} *
+                                        </label>
+                                        {{ form.password2 }}
+                                        {% if form.password2.errors %}
+                                            <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dados Pessoais -->
+                    <div class="col-md-6">
+                        <div class="card border-success mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">Dados Pessoais</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                            {{ form.first_name.label }}
+                                        </label>
+                                        {{ form.first_name }}
+                                        {% if form.first_name.errors %}
+                                            <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                            {{ form.last_name.label }}
+                                        </label>
+                                        {{ form.last_name }}
+                                        {% if form.last_name.errors %}
+                                            <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Campos do Perfil -->
+                                <div class="mb-3">
+                                    <label for="{{ form.telefone.id_for_label }}" class="form-label">
+                                        {{ form.telefone.label }}
+                                    </label>
+                                    {{ form.telefone }}
+                                    {% if form.telefone.errors %}
+                                        <div class="text-danger small">{{ form.telefone.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.cargo.id_for_label }}" class="form-label">
+                                        {{ form.cargo.label }}
+                                    </label>
+                                    {{ form.cargo }}
+                                    {% if form.cargo.errors %}
+                                        <div class="text-danger small">{{ form.cargo.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="form-check">
+                                    {{ form.recebe_notificacoes }}
+                                    <label class="form-check-label" for="{{ form.recebe_notificacoes.id_for_label }}">
+                                        {{ form.recebe_notificacoes.label }}
+                                    </label>
+                                    {% if form.recebe_notificacoes.errors %}
+                                        <div class="text-danger small">{{ form.recebe_notificacoes.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Permissões -->
+                <div class="card border-warning mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">Permissões do Usuário</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="{{ form.grupo.id_for_label }}" class="form-label">
+                                {{ form.grupo.label }} *
+                            </label>
+                            {{ form.grupo }}
+                            <small class="form-text text-muted">Selecione o grupo de permissões para este usuário</small>
+                            {% if form.grupo.errors %}
+                                <div class="text-danger small">{{ form.grupo.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botões de Ação -->
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'clientes:detail' cliente.pk %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Criar Usuário
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Gerar senha forte automaticamente
+function gerarSenhaForte() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%';
+    let senha = '';
+    for (let i = 0; i < 12; i++) {
+        senha += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return senha;
+}
+
+// Preencher senhas automaticamente se estiverem vazias
+document.addEventListener('DOMContentLoaded', function() {
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+    
+    if (password1 && password2 && !password1.value && !password2.value) {
+        const senhaGerada = gerarSenhaForte();
+        password1.value = senhaGerada;
+        password2.value = senhaGerada;
+    }
+    
+    // Sincronizar senhas
+    password1.addEventListener('input', function() {
+        password2.value = password1.value;
+    });
+});
+
+// Máscara para telefone
+document.addEventListener('DOMContentLoaded', function() {
+    const telefoneField = document.getElementById('id_telefone');
+    if (telefoneField) {
+        telefoneField.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 10) {
+                value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+            } else {
+                value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            }
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %}

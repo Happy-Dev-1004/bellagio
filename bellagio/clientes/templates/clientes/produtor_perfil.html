@@ -1,0 +1,225 @@
+{% extends 'clientes/base_produtor.html' %}
+{% load static %}
+
+{% block title %}Meu Perfil - Portal do Produtor{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <!-- Cabeçalho -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="mb-0" style="color:#1A1D35;">
+        <i class="bi bi-person-circle me-2" style="color:#BC9B5F;"></i>Meu Perfil
+      </h4>
+      <small class="text-muted">Gerencie suas informações pessoais</small>
+    </div>
+    <a href="{% url 'clientes:editar_perfil_produtor' %}" class="btn btn-sm btn-outline-plantation">
+      <i class="bi bi-pencil me-1"></i>Editar
+    </a>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Coluna principal -->
+    <div class="col-lg-8">
+
+      <!-- Informações Pessoais -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-person-fill me-2"></i>Informações Pessoais</h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Nome Completo</small>
+              <span class="fw-semibold">{{ perfil.user.get_full_name|default:perfil.user.username }}</span>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Nome de Usuário</small>
+              <code class="bg-light px-2 py-1 rounded small">{{ perfil.user.username }}</code>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">E-mail</small>
+              <span class="small">{{ perfil.user.email|default:"Não informado" }}</span>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Telefone</small>
+              <span class="small">{{ perfil.telefone|default:"Não informado" }}</span>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Cargo</small>
+              <span class="small fw-semibold">{{ perfil.cargo|default:"—" }}</span>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Notificações por E-mail</small>
+              {% if perfil.recebe_notificacoes %}
+                <span class="badge" style="background:#198754;">
+                  <i class="bi bi-bell-fill me-1"></i>Habilitadas
+                </span>
+              {% else %}
+                <span class="badge bg-secondary">
+                  <i class="bi bi-bell-slash-fill me-1"></i>Desabilitadas
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informações Corporativas -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-building me-2"></i>Informações Corporativas</h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Empresa</small>
+              <div class="d-flex align-items-center gap-2 mt-1">
+                <div class="rounded p-1" style="background:rgba(188,155,95,0.12);">
+                  <i class="bi bi-building" style="color:#BC9B5F;"></i>
+                </div>
+                <span class="fw-semibold small">{{ perfil.empresa.nome|default:"Não informado" }}</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Razão Social</small>
+              <span class="small">{{ perfil.empresa.razao_social|default:"—" }}</span>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Grupo / Função</small>
+              <div class="mt-1">
+                {% for grupo in perfil.user.groups.all %}
+                  <span class="badge me-1" style="background:#1A1D35;">{{ grupo.name }}</span>
+                {% empty %}
+                  <span class="badge" style="background:#BC9B5F;">Produtor de Café</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segurança -->
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Segurança da Conta</h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Último Login</small>
+              <span class="small">
+                {% if perfil.user.last_login %}
+                  {{ perfil.user.last_login|date:"d/m/Y H:i" }}
+                {% else %}
+                  <span class="text-muted">Nunca fez login</span>
+                {% endif %}
+              </span>
+            </div>
+            <div class="col-sm-6">
+              <small class="text-muted d-block">Senha</small>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted">••••••••</span>
+                <a href="{% url 'usuarios:password_change' %}" class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-key me-1"></i>Alterar
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+
+      <!-- Avatar com efeito glow -->
+      <div class="card shadow-sm mb-4 text-center">
+        <div class="card-body py-4">
+          {% if perfil.foto %}
+            <div class="mx-auto mb-3"
+                 style="width:138px; height:184px; border-radius:16px; overflow:hidden; position:relative;
+                        box-shadow: 0 12px 40px rgba(26,29,53,0.22), 0 4px 12px rgba(26,29,53,0.12);">
+              <img src="{{ perfil.foto.url }}" alt="Foto de perfil"
+                   style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;">
+              <!-- degrade inferior dissolve na cor do card -->
+              <div style="position:absolute; bottom:0; left:0; right:0; height:56px;
+                          background:linear-gradient(to bottom, transparent, #ffffff);"></div>
+            </div>
+          {% else %}
+            <div class="d-flex align-items-center justify-content-center mx-auto mb-3"
+                 style="width:138px; height:184px; background:linear-gradient(135deg,#1A1D35,#2A2F47);
+                        border-radius:16px; overflow:hidden;
+                        box-shadow: 0 12px 40px rgba(26,29,53,0.22), 0 4px 12px rgba(26,29,53,0.12);">
+              <span class="text-white fw-bold" style="font-size:2.5rem;">
+                {{ perfil.user.first_name.0|default:perfil.user.username.0|upper }}
+              </span>
+            </div>
+          {% endif %}
+          <h5 class="mb-0" style="color:#1A1D35;">{{ perfil.user.get_full_name|default:perfil.user.username }}</h5>
+          <small class="text-muted">
+            {% for grupo in perfil.user.groups.all %}
+              {{ grupo.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+              Produtor de Café
+            {% endfor %}
+          </small>
+          <div class="mt-2">
+            <small class="text-muted">Membro desde {{ perfil.user.date_joined|date:"m/Y" }}</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-lightning me-2"></i>Ações Rápidas</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a href="{% url 'clientes:editar_perfil_produtor' %}" class="btn btn-plantation btn-sm">
+              <i class="bi bi-pencil-fill me-1"></i>Editar Perfil
+            </a>
+            <a href="{% url 'usuarios:password_change' %}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-key-fill me-1"></i>Alterar Senha
+            </a>
+            <a href="{% url 'clientes:produtor_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-house me-1"></i>Voltar ao Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informações da Conta -->
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações da Conta</h6>
+        </div>
+        <div class="card-body py-3">
+          <div class="d-flex flex-column gap-2">
+            <div>
+              <small class="text-muted d-block" style="font-size:0.7rem;">MEMBRO DESDE</small>
+              <small class="fw-semibold">{{ perfil.user.date_joined|date:"d/m/Y" }}</small>
+            </div>
+            <div>
+              <small class="text-muted d-block" style="font-size:0.7rem;">ÚLTIMO LOGIN</small>
+              <small class="fw-semibold">
+                {% if perfil.user.last_login %}
+                  {{ perfil.user.last_login|date:"d/m/Y H:i" }}
+                {% else %}
+                  —
+                {% endif %}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

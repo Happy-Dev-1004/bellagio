@@ -1,0 +1,9 @@
+                          conname                           |                                  pg_get_constraintdef                                  
+------------------------------------------------------------+----------------------------------------------------------------------------------------
+ produto_armazem_atualizado_por_id_5d20ea4f_fk_auth_user_id | FOREIGN KEY (atualizado_por_id) REFERENCES auth_user(id) DEFERRABLE INITIALLY DEFERRED
+ produto_armazem_criado_por_id_f6daefe4_fk_auth_user_id     | FOREIGN KEY (criado_por_id) REFERENCES auth_user(id) DEFERRABLE INITIALLY DEFERRED
+ produto_armazem_empresa_id_385bf89c_fk_empresas_empresa_id | FOREIGN KEY (empresa_id) REFERENCES empresas_empresa(id) DEFERRABLE INITIALLY DEFERRED
+ produto_armazem_empresa_id_nome_unique                     | UNIQUE (empresa_id, nome)
+ produto_armazem_pkey                                       | PRIMARY KEY (id)
+(5 rows)
+

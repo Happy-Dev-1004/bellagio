@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  scheduler:
+    build: .
+    command: python manage.py scheduler_daemon --interval=30 --verbose
+    volumes:
+      - .:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=corretora.settings
+      - DEBUG=False
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Serviço de backup para executar comandos pontuais
+  scheduler-tools:
+    build: .
+    profiles: ["tools"]
+    volumes:
+      - .:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=corretora.settings
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    external: true
+
+# Para usar:
+# docker-compose -f docker-compose.scheduler.yml up -d scheduler
+# 
+# Para executar comandos pontuais:
+# docker-compose -f docker-compose.scheduler.yml --profile tools run scheduler-tools python manage.py scheduler_status
+# docker-compose -f docker-compose.scheduler.yml --profile tools run scheduler-tools python manage.py executar_agendamentos --dry-run

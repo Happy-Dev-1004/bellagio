@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Notícias do Café{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="h3 mb-3">📰 Notícias do Café</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <button id="btnExecutarCrawler" class="btn btn-primary">
+                <i class="bi bi-arrow-clockwise"></i> Atualizar Notícias
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="busca" class="form-label">Buscar</label>
+                    <input type="text" class="form-control" name="busca" id="busca" 
+                           value="{{ busca_atual }}" placeholder="Título ou descrição...">
+                </div>
+                <div class="col-md-4">
+                    <label for="fonte" class="form-label">Fonte</label>
+                    <select name="fonte" id="fonte" class="form-select">
+                        <option value="">Todas as fontes</option>
+                        {% for fonte in fontes %}
+                            <option value="{{ fonte }}" {% if fonte == fonte_atual %}selected{% endif %}>
+                                {{ fonte }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                    <a href="{% url 'produto:noticia_cafe_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Limpar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Notícias -->
+    <div class="row">
+        {% for noticia in noticias %}
+            <div class="col-12 mb-4">
+                <div class="card h-100">
+                    <div class="row g-0">
+                        {% if noticia.imagem %}
+                            <div class="col-md-3">
+                                <img src="{{ noticia.imagem.url }}" class="img-fluid rounded-start h-100 object-fit-cover" 
+                                     alt="{{ noticia.titulo }}">
+                            </div>
+                            <div class="col-md-9">
+                        {% else %}
+                            <div class="col-12">
+                        {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <small class="text-muted">
+                                        <span class="badge bg-secondary me-2">{{ noticia.fonte }}</span>
+                                        {{ noticia.data_publicacao|date:"d/m/Y H:i" }}
+                                    </small>
+                                </div>
+                                
+                                <h5 class="card-title">
+                                    <a href="{% url 'produto:noticia_cafe_detail' noticia.pk %}" 
+                                       class="text-decoration-none">
+                                        {{ noticia.titulo }}
+                                    </a>
+                                </h5>
+                                
+                                {% if noticia.descricao %}
+                                    <p class="card-text">{{ noticia.descricao|truncatewords:25 }}</p>
+                                {% endif %}
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <a href="{{ noticia.url_noticia }}" target="_blank" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-box-arrow-up-right"></i> Ver Original
+                                        </a>
+                                        <a href="{% url 'produto:noticia_cafe_detail' noticia.pk %}" 
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Detalhes
+                                        </a>
+                                    </div>
+                                    <small class="text-muted">
+                                        Criado em {{ noticia.criado_em|date:"d/m/Y H:i" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i>
+                    Nenhuma notícia encontrada. Clique em "Atualizar Notícias" para buscar as mais recentes.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Paginação -->
+    {% if noticias.has_other_pages %}
+        <nav aria-label="Paginação das notícias">
+            <ul class="pagination justify-content-center">
+                {% if noticias.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if busca_atual %}&busca={{ busca_atual }}{% endif %}{% if fonte_atual %}&fonte={{ fonte_atual }}{% endif %}">Primeira</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ noticias.previous_page_number }}{% if busca_atual %}&busca={{ busca_atual }}{% endif %}{% if fonte_atual %}&fonte={{ fonte_atual }}{% endif %}">Anterior</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Página {{ noticias.number }} de {{ noticias.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if noticias.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ noticias.next_page_number }}{% if busca_atual %}&busca={{ busca_atual }}{% endif %}{% if fonte_atual %}&fonte={{ fonte_atual }}{% endif %}">Próxima</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ noticias.paginator.num_pages }}{% if busca_atual %}&busca={{ busca_atual }}{% endif %}{% if fonte_atual %}&fonte={{ fonte_atual }}{% endif %}">Última</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+
+<!-- Modal de Loading -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+                <p class="mt-3 mb-0">Buscando notícias mais recentes...</p>
+                <small class="text-muted">Isso pode levar alguns segundos</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btnExecutarCrawler = document.getElementById('btnExecutarCrawler');
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+
+    btnExecutarCrawler.addEventListener('click', function() {
+        // Mostrar modal de loading
+        loadingModal.show();
+        
+        // Desabilitar botão
+        btnExecutarCrawler.disabled = true;
+        
+        // Fazer requisição AJAX
+        fetch('{% url "produto:executar_crawler_noticias" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                              document.querySelector('meta[name=csrf-token]')?.content || '',
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingModal.hide();
+            btnExecutarCrawler.disabled = false;
+            
+            if (data.sucesso) {
+                // Mostrar sucesso
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show';
+                alertDiv.innerHTML = `
+                    <i class="bi bi-check-circle"></i>
+                    <strong>Sucesso!</strong> ${data.noticias_criadas} notícias foram adicionadas.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.container-fluid').firstChild);
+                
+                // Recarregar página após 2 segundos
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            } else {
+                // Mostrar erro
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+                alertDiv.innerHTML = `
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Erro!</strong> ${data.erro}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.container-fluid').firstChild);
+            }
+        })
+        .catch(error => {
+            loadingModal.hide();
+            btnExecutarCrawler.disabled = false;
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Erro!</strong> Falha na comunicação: ${error.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.container-fluid').firstChild);
+        });
+    });
+});
+</script>
+{% endblock %}

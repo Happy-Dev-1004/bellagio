@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cotações da Bolsa - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy fw-bold">
+        <i class="bi bi-graph-up-arrow me-2 icon-gold"></i>
+        Cotações da Bolsa
+    </h1>
+    <a href="{% url 'produto:cotacao_bolsa_create' %}" class="btn btn-gold">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nova Cotação
+    </a>
+</div>
+
+<div class="card card-bellagio">
+    <div class="card-body p-0">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-navy-gradient text-white">
+                        <tr>
+                            <th class="ps-4">Data/Hora</th>
+                            <th>Valor (Pts)</th>
+                            <th>Observações</th>
+                            <th width="150" class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cotacao in page_obj %}
+                        <tr>
+                            <td class="ps-4">
+                                <i class="bi bi-calendar3 me-2 icon-gold"></i>
+                                <span class="text-navy">{{ cotacao.data_hora|date:"d/m/Y H:i" }}</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-navy fs-6">
+                                    {{ cotacao.valor|floatformat:2 }} pts
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ cotacao.observacoes|truncatechars:50|default:"—" }}
+                                </small>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'produto:cotacao_bolsa_edit' cotacao.pk %}" 
+                                       class="btn btn-navy" title="Editar">
+                                        <i class="bi bi-pencil me-1"></i>Editar
+                                    </a>
+                                    <a href="{% url 'produto:cotacao_bolsa_delete' cotacao.pk %}" 
+                                       class="btn btn-outline-gold" title="Excluir">
+                                        <i class="bi bi-trash me-1"></i>Excluir
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if page_obj.has_other_pages %}
+            <div class="card-footer bg-transparent border-0">
+                <nav aria-label="Navegação de páginas">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="bi bi-chevron-left"></i> Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link bg-navy border-navy">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link text-navy" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}">
+                                    Próxima <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-graph-up-arrow icon-gold mb-3" style="font-size: 4rem;"></i>
+                <h5 class="text-navy">Nenhuma cotação cadastrada</h5>
+                <p class="text-muted mb-4">Faça o primeiro cadastro de cotação da bolsa.</p>
+                <a href="{% url 'produto:cotacao_bolsa_create' %}" class="btn btn-gold">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Primeira Cotação
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

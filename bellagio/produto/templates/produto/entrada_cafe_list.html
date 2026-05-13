@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-navy">Entradas de Café</h1>
+        <a href="{% url 'produto:entrada_cafe_create' %}" class="btn btn-gold">
+            <i class="bi bi-plus-lg me-1"></i> Nova Entrada
+        </a>
+    </div>
+    
+    <div class="card card-bellagio">
+        <div class="card-header card-header-bellagio">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-inbox me-2"></i>
+                Lista de Entradas
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="text-navy">
+                                <th width="15%">Data Entrada</th>
+                                <th width="25%">Produtor</th>
+                                <th width="15%">Documento</th>
+                                <th width="25%">Observações</th>
+                                <th width="20%" class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entrada in page_obj %}
+                            <tr>
+                                <td>
+                                    <span class="badge badge-navy">{{ entrada.data_entrada|date:"d/m/Y" }}</span>
+                                </td>
+                                <td>
+                                    <strong class="text-navy">{{ entrada.produtor.nome }}</strong>
+                                </td>
+                                <td>
+                                    {% if entrada.numero_documento %}
+                                        <span class="badge badge-gold">{{ entrada.numero_documento }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if entrada.observacoes %}
+                                        <small class="text-muted">{{ entrada.observacoes|truncatechars:50 }}</small>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group" aria-label="Ações">
+                                        <a href="{% url 'produto:entrada_cafe_detail' entrada.pk %}" 
+                                           class="btn btn-outline-navy btn-sm" 
+                                           title="Visualizar">
+                                            <i class="bi bi-eye me-1"></i>Ver
+                                        </a>
+                                        <a href="{% url 'produto:entrada_cafe_edit' entrada.pk %}" 
+                                           class="btn btn-navy btn-sm" 
+                                           title="Editar">
+                                            <i class="bi bi-pencil me-1"></i>Editar
+                                        </a>
+                                        <a href="{% url 'produto:entrada_cafe_delete' entrada.pk %}" 
+                                           class="btn btn-outline-gold btn-sm" 
+                                           title="Excluir">
+                                            <i class="bi bi-trash me-1"></i>Excluir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Navegação de páginas">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link bg-navy border-navy">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link text-navy" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox icon-gold mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="text-navy">Nenhuma entrada cadastrada</h5>
+                    <p class="text-muted">Cadastre a primeira entrada de café.</p>
+                    <a href="{% url 'produto:entrada_cafe_create' %}" class="btn btn-gold">
+                        <i class="bi bi-plus-lg me-1"></i> Cadastrar Primeira Entrada
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

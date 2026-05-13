@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bellagio Café - Sistema de Gestão</title>
+    <meta name="description" content="Sistema de gestão da corretora de café Bellagio - Qualidade e confiança a favor do produtor">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-navy: #1A1D35;
+            --gold-brass: #BC9B5F;
+            --navy-light: #2a3155;
+            --gold-light: #d4c4a8;
+            --cream: #f8f9fa;
+            --white: #ffffff;
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--primary-navy);
+            overflow-x: hidden;
+            background-color: var(--white);
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+            color: var(--white);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(26, 29, 53, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .logo-icon {
+            height: 40px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            opacity: 0.9;
+        }
+
+        .nav-link:hover {
+            opacity: 1;
+            color: var(--gold-brass);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--gold-brass) 0%, var(--gold-light) 100%);
+            color: var(--primary-navy);
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(188, 155, 95, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(188, 155, 95, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(26, 29, 53, 0.7), rgba(26, 29, 53, 0.8)), url('/static/images/hero-bg.png');
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: calc(100vh - 80px);
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content {
+            color: var(--white);
+            max-width: 900px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--gold-light);
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--white) 0%, var(--gold-brass) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.4rem;
+            margin-bottom: 3rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-brass) 0%, var(--gold-light) 100%);
+            color: var(--primary-navy);
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(188, 155, 95, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(188, 155, 95, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            color: var(--white);
+            padding: 1.2rem 2.5rem;
+            border: 2px solid var(--gold-brass);
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gold-brass);
+            color: var(--primary-navy);
+        }
+
+        /* Section Generic */
+        section {
+            padding: 8rem 0;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            color: var(--primary-navy);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: var(--gold-brass);
+            text-align: center;
+            margin-bottom: 4rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Problem Section */
+        .problem {
+            background: var(--cream);
+            position: relative;
+        }
+
+        .problem-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .problem-text h2 {
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            line-height: 1.1;
+        }
+
+        .problem-text p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--navy-light);
+        }
+
+        .problem-quote {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--gold-brass);
+            font-style: italic;
+            position: relative;
+        }
+
+        .problem-quote::before {
+            content: '“';
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 5rem;
+            color: var(--gold-light);
+            opacity: 0.3;
+            font-family: serif;
+        }
+
+        .quote-author {
+            margin-top: 1.5rem;
+            font-style: normal;
+            font-weight: 700;
+            color: var(--gold-brass);
+        }
+
+        /* Stats Section */
+        .stats {
+            background: var(--primary-navy);
+            color: var(--white);
+            padding: 5rem 0;
+        }
+
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--gold-brass);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* Steps Section */
+        .steps-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--gold-brass);
+            color: var(--primary-navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            margin: 0 auto 2rem;
+        }
+
+        .step-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Features Section */
+        .features {
+            background: var(--cream);
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        /* Comparison Section */
+        .comparison {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .comparison-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .comp-column {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .comp-header {
+            padding: 2rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .comp-bad { border-top: 5px solid var(--danger); }
+        .comp-good { border-top: 5px solid var(--success); background: #f0fdf4; }
+
+        .comp-list {
+            list-style: none;
+            padding: 2rem;
+        }
+
+        .comp-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .comp-item:last-child { border-bottom: none; }
+
+        .icon-bad { color: var(--danger); font-weight: bold; }
+        .icon-good { color: var(--success); font-weight: bold; }
+
+        /* CTA Section */
+        .final-cta {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .final-cta h2 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0a0c1a;
+            color: rgba(255,255,255,0.6);
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        @media (max-width: 968px) {
+            .problem-container, .comparison-table {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid, .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-title {
+                font-size: 3rem;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-content > * {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+        .hero-content > *:nth-child(3) { animation-delay: 0.4s; }
+        .hero-content > *:nth-child(4) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="/" class="logo">
+                <img src="/static/images/logo-dourado.png" alt="Bellagio Logo" class="logo-icon" onerror="this.style.display='none'">
+                <span>Bellagio Café</span>
+            </a>
+            <div class="nav-links">
+                <a href="#problema" class="nav-link">O Problema</a>
+                <a href="#como-funciona" class="nav-link">Como Funciona</a>
+                <a href="#servicos" class="nav-link">Serviços</a>
+                <a href="/usuarios/login/" class="login-btn">Acessar Sistema</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <p class="hero-subtitle">Para o produtor brasileiro</p>
+                <h1 class="hero-title">Você trabalhou o ano todo no seu café. <br>Saiba a hora certa de vender.</h1>
+                <p class="hero-description">
+                    Veja o preço do café agora mesmo, sem ligar pra ninguém. 
+                    A Bellagio acompanha o mercado por você em tempo real.
+                </p>
+                <div class="hero-buttons">
+                    <a href="/usuarios/login/" class="btn-primary">
+                        🚀 Ver o preço agora
+                    </a>
+                    <a href="/usuarios/login/" class="btn-secondary">Já tenho conta</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="problem" id="problema">
+        <div class="problem-container">
+            <div class="problem-text">
+                <h2>Você sabe quanto o seu café vale <span class="serif" style="color: var(--gold-brass)">agora?</span></h2>
+                <p>A maioria dos produtores descobre o preço tarde demais. Liga pra corretora, ninguém atende. Quando consegue informação, o mercado já virou.</p>
+                <p><strong>Resultado:</strong> você vende na baixa quando poderia ter esperado mais alguns dias. Perde dinheiro que era seu por direito.</p>
+            </div>
+            <div class="problem-quote">
+                <p>"Eu nunca sabia se era boa hora ou não. Ficava vendendo no chute mesmo, torcia pra dar certo."</p>
+                <div class="quote-author">Produtor de Espírito Santo do Pinhal, SP</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">20%</span>
+                <span class="stat-label">de diferença média entre o pico e a baixa de uma safra</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">8 em 10</span>
+                <span class="stat-label">produtores não sabem o preço real antes de negociar</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">Segundos</span>
+                <span class="stat-label">é o tempo que leva pra você decidir com segurança no Bellagio</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="steps" id="como-funciona">
+        <div class="steps-container">
+            <h2 class="section-title">Três passos para vender na hora certa</h2>
+            <p class="section-subtitle">Simples assim. Sem precisar entender de jargões complexos de bolsa.</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Cadastre seu lote</h3>
+                    <p>Informe seu café: tipo e quantidade. Leva menos de 5 minutos. A Bellagio cuida do resto.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Acompanhe o preço</h3>
+                    <p>Veja em R$/saca quanto vale o seu café hoje. Receba análise diária em linguagem simples.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Venda com lucro</h3>
+                    <p>Quando o preço estiver bom, a Bellagio cuida da negociação para você receber o melhor valor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="servicos">
+        <div class="features-container">
+            <h2 class="section-title">Tudo que você precisa para decidir bem</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">📈</span>
+                    <h3>Preço do café agora</h3>
+                    <p>Cotação atualizada em tempo real em Reais por saca. Acompanhe a tendência do dia.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">☕</span>
+                    <h3>Sua safra em detalhes</h3>
+                    <p>Acompanhe seus lotes, a classificação do seu café e o histórico de análises em um só lugar.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📑</span>
+                    <h3>Gestão de Contratos</h3>
+                    <p>Acesse o histórico de negociações e valores recebidos com transparência total.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="comparison">
+        <h2 class="section-title">Com informação, você decide.</h2>
+        <p class="section-subtitle">Sem ela, alguém decide por você.</p>
+        <div class="comparison-table">
+            <div class="comp-column comp-bad">
+                <div class="comp-header">Sem o Bellagio</div>
+                <ul class="comp-list">
+                    <li class="comp-item"><span class="icon-bad">✕</span> Liga pra corretora, ninguém atende</li>
+                    <li class="comp-item"><span class="icon-bad">✕</span> Vende quando o comprador aparece</li>
+                    <li class="comp-item"><span class="icon-bad">✕</span> Não sabe se poderia ter esperado mais</li>
+                    <li class="comp-item"><span class="icon-bad">✕</span> Dinheiro saindo cedo da sua conta</li>
+                </ul>
+            </div>
+            <div class="comp-column comp-good">
+                <div class="comp-header">Com o Bellagio</div>
+                <ul class="comp-list">
+                    <li class="comp-item"><span class="icon-good">✓</span> Preço em tempo real no seu celular</li>
+                    <li class="comp-item"><span class="icon-good">✓</span> Análise: "boa hora para vender"</li>
+                    <li class="comp-item"><span class="icon-good">✓</span> Decide com segurança e no seu tempo</li>
+                    <li class="comp-item"><span class="icon-good">✓</span> Vende mais caro. Dorme tranquilo.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta">
+        <div class="steps-container">
+            <h2>Seu café, seu controle.</h2>
+            <p class="hero-description">Cadastre-se hoje e veja o preço do seu café ainda hoje. Grátis para o produtor.</p>
+            <a href="/usuarios/login/" class="btn-primary" style="font-size: 1.5rem; padding: 1.5rem 4rem;">
+                Começar Agora
+            </a>
+            <p style="margin-top: 2rem; opacity: 0.7;">Mais de 2.400 produtores já usam o sistema</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p><strong>Corretora de Café Bellagio &copy; 2026</strong> · Espírito Santo do Pinhal, SP</p>
+            <p style="margin-top: 1rem; font-size: 0.9rem;">Termos de uso · Privacidade · Contato</p>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 100) {
+                header.style.background = 'linear-gradient(135deg, rgba(26, 29, 53, 0.95) 0%, rgba(42, 49, 85, 0.95) 100%)';
+            } else {
+                header.style.background = 'linear-gradient(135deg, var(--primary-navy) 0%, var(--navy-light) 100%)';
+            }
+        });
+    </script>
+</body>
+</html>

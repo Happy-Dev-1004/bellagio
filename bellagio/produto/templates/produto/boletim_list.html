@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Boletins da Bellagio{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-navy fw-bold">
+                <i class="bi bi-megaphone me-2 icon-gold"></i>
+                Boletins da Bellagio
+            </h1>
+            <p class="text-muted mb-0">Informativos exibidos no dashboard dos produtores. Apenas o boletim mais recente publicado é destacado.</p>
+        </div>
+        <a href="{% url 'produto:boletim_create' %}" class="btn btn-gold">
+            <i class="bi bi-plus-lg me-1"></i> Novo Boletim
+        </a>
+    </div>
+
+    <div class="card card-bellagio">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-navy-gradient text-white">
+                        <tr>
+                            <th class="ps-4">Título</th>
+                            <th>Publicado em</th>
+                            <th>Status</th>
+                            <th>Autor</th>
+                            <th width="180" class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for boletim in page_obj %}
+                        <tr>
+                            <td class="ps-4">
+                                <strong class="text-navy">{{ boletim.titulo }}</strong>
+                                <br><small class="text-muted">{{ boletim.conteudo|truncatechars:90 }}</small>
+                            </td>
+                            <td><small>{{ boletim.data_publicacao|date:"d/m/Y H:i" }}</small></td>
+                            <td>
+                                {% if boletim.ativo %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Publicado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary"><i class="bi bi-eye-slash me-1"></i>Rascunho</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {% if boletim.criado_por %}{{ boletim.criado_por.get_full_name|default:boletim.criado_por.username }}{% else %}—{% endif %}
+                                </small>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'produto:boletim_update' boletim.pk %}" class="btn btn-navy" title="Editar">
+                                        <i class="bi bi-pencil me-1"></i>Editar
+                                    </a>
+                                    <a href="{% url 'produto:boletim_delete' boletim.pk %}" class="btn btn-outline-gold" title="Excluir">
+                                        <i class="bi bi-trash me-1"></i>Excluir
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-megaphone icon-gold mb-3" style="font-size: 3rem; display: block;"></i>
+                                <h5 class="text-navy">Nenhum boletim cadastrado</h5>
+                                <p class="text-muted">Crie o primeiro boletim para informar seus produtores.</p>
+                                <a href="{% url 'produto:boletim_create' %}" class="btn btn-gold mt-2">
+                                    <i class="bi bi-plus-lg me-1"></i> Cadastrar Primeiro Boletim
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Paginação">
+                    <ul class="pagination justify-content-center mt-4">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="bi bi-chevron-left"></i> Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item active">
+                            <span class="page-link bg-navy border-navy">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}">
+                                    Próxima <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

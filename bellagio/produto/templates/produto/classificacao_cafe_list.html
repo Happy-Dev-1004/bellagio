@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Classificações de Café - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy fw-bold">
+        <i class="bi bi-clipboard-data me-2 icon-gold"></i>
+        Classificações de Café
+    </h1>
+    <a href="{% url 'produto:classificacao_cafe_create' %}" class="btn btn-gold">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nova Classificação
+    </a>
+</div>
+
+<div class="card card-bellagio">
+    <div class="card-body p-0">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-navy-gradient text-white">
+                        <tr>
+                            <th class="ps-4">Lote</th>
+                            <th>Qualidade</th>
+                            <th>Sacas</th>
+                            <th>Peso (kg)</th>
+                            <th>Peneira 17%</th>
+                            <th>Catação%</th>
+                            <th>Bebida</th>
+                            <th width="200" class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for classificacao in page_obj %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="badge badge-gold">
+                                    {{ classificacao.item.codigo_lote }}
+                                </span>
+                                <br>
+                                <small class="text-navy">{{ classificacao.item.entrada.produtor.nome|truncatechars:25 }}</small>
+                            </td>
+                            <td>
+                                {% if classificacao.qualidade %}
+                                    <span class="badge badge-navy">{{ classificacao.qualidade.codigo }}</span>
+                                {% else %}
+                                    <span class="text-muted">Não definida</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong class="text-navy">{{ classificacao.item.quantidade_sacas|floatformat:2 }}</strong>
+                            </td>
+                            <td>
+                                <strong class="text-navy">{{ classificacao.item.peso_total_kg|floatformat:3 }}</strong>
+                            </td>
+                            <td>
+                                <strong class="text-gold">{{ classificacao.peneira_17|floatformat:1 }}%</strong>
+                            </td>
+                            <td>
+                                <strong class="text-gold">{{ classificacao.catacao_total|floatformat:1 }}%</strong>
+                            </td>
+                            <td>
+                                {% if classificacao.bebidas_tipos.all %}
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for bebida in classificacao.bebidas_tipos.all %}
+                                            <span class="badge badge-navy" style="font-size: 0.75rem;">{{ bebida.codigo }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Não definida</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'produto:classificacao_cafe_edit' classificacao.pk %}" 
+                                       class="btn btn-sm btn-outline-navy"
+                                       title="Visualizar classificação">
+                                        Ver
+                                    </a>
+                                    <a href="{% url 'produto:classificacao_cafe_edit' classificacao.pk %}" 
+                                       class="btn btn-sm btn-navy"
+                                       title="Editar classificação">
+                                        Editar
+                                    </a>
+                                    <a href="{% url 'produto:classificacao_cafe_delete' classificacao.pk %}" 
+                                       class="btn btn-sm btn-outline-gold"
+                                       title="Excluir classificação">
+                                        Excluir
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if page_obj.has_other_pages %}
+            <div class="card-footer bg-transparent border-0">
+                <nav aria-label="Navegação de páginas">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="bi bi-chevron-left"></i> Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link bg-navy border-navy">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link text-navy" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}">
+                                    Próxima <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-clipboard-data icon-gold mb-3" style="font-size: 4rem;"></i>
+                <h5 class="text-navy">Nenhuma classificação cadastrada</h5>
+                <p class="text-muted mb-4">Faça a primeira classificação de café.</p>
+                <a href="{% url 'produto:classificacao_cafe_create' %}" class="btn btn-gold">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Primeira Classificação
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

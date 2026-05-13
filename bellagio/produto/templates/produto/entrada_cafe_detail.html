@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <!-- Cabeçalho -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item">
+            <a href="{% url 'produto:entrada_cafe_list' %}" style="color:#BC9B5F;">Entradas</a>
+          </li>
+          <li class="breadcrumb-item active">Detalhe</li>
+        </ol>
+      </nav>
+      <h4 class="mb-0" style="color:#1A1D35;">
+        <i class="bi bi-box-seam me-2" style="color:#BC9B5F;"></i>
+        Entrada de Café
+        <span class="badge ms-2" style="background:#BC9B5F; font-size:0.7rem;">
+          {{ object.data_entrada|date:"d/m/Y" }}
+        </span>
+      </h4>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'produto:entrada_cafe_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Voltar
+      </a>
+      <a href="{% url 'produto:entrada_cafe_edit' object.pk %}" class="btn btn-primary">
+        <i class="bi bi-pencil me-1"></i>Editar
+      </a>
+      <a href="{% url 'produto:entrada_cafe_delete' object.pk %}" class="btn btn-outline-danger">
+        <i class="bi bi-trash me-1"></i>Excluir
+      </a>
+    </div>
+  </div>
+
+  <!-- Linha superior: info + resumo/auditoria -->
+  <div class="row g-4 mb-4">
+
+    <!-- Informações da Entrada -->
+    <div class="col-lg-6">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header"
+             style="background: linear-gradient(135deg, #1A1D35 0%, #2A2F47 100%);">
+          <h6 class="mb-0 text-white">
+            <i class="bi bi-info-circle me-2"></i>Informações da Entrada
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <small class="text-muted d-block">Data da Entrada</small>
+              <span class="fw-semibold">{{ object.data_entrada|date:"d/m/Y" }}</span>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Nº Documento</small>
+              <span class="fw-semibold">{{ object.numero_documento|default:"—" }}</span>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Produtor</small>
+              <span class="fw-semibold">{{ object.produtor.nome }}</span>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Armazém</small>
+              <span class="fw-semibold">{{ object.armazem.nome }}</span>
+            </div>
+            {% if object.observacoes %}
+            <div class="col-12">
+              <small class="text-muted d-block">Observações</small>
+              <div class="p-2 rounded"
+                   style="background:#f8f9fa; border-left:3px solid #BC9B5F;">
+                <small>{{ object.observacoes|linebreaks }}</small>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumo + Auditoria -->
+    <div class="col-lg-6 d-flex flex-column gap-3">
+
+      <!-- Métricas -->
+      <div class="card shadow-sm">
+        <div class="card-header"
+             style="background: linear-gradient(135deg, #1A1D35 0%, #2A2F47 100%);">
+          <h6 class="mb-0 text-white">
+            <i class="bi bi-bar-chart me-2"></i>Resumo
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 text-center">
+            <div class="col-4">
+              <div class="p-3 rounded" style="background:rgba(26,29,53,0.05);">
+                <div class="h3 mb-0 fw-bold" style="color:#1A1D35;">
+                  {{ object.total_sacas }}
+                </div>
+                <small class="text-muted">Sacas</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-3 rounded" style="background:rgba(188,155,95,0.1);">
+                <div class="h3 mb-0 fw-bold" style="color:#BC9B5F;">
+                  {{ object.total_peso_kg|floatformat:0 }}
+                </div>
+                <small class="text-muted">Kg Total</small>
+              </div>
+            </div>
+            <div class="col-4">
+              {% if object.total_sacas > 0 %}
+              <div class="p-3 rounded" style="background:rgba(26,29,53,0.05);">
+                <div class="h3 mb-0 fw-bold" style="color:#1A1D35;">
+                  {{ object.peso_medio_por_saca|floatformat:1 }}
+                </div>
+                <small class="text-muted">Kg/Saca</small>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auditoria compacta -->
+      <div class="card shadow-sm">
+        <div class="card-body py-3 px-3">
+          <div class="d-flex flex-wrap gap-4">
+            <div>
+              <small class="text-muted d-block" style="font-size:0.7rem;">CRIADO EM</small>
+              <small class="fw-semibold">{{ object.criado_em|date:"d/m/Y H:i" }}</small>
+            </div>
+            <div>
+              <small class="text-muted d-block" style="font-size:0.7rem;">CRIADO POR</small>
+              <small class="fw-semibold">{{ object.criado_por|default:"Sistema" }}</small>
+            </div>
+            {% if object.atualizado_por %}
+            <div>
+              <small class="text-muted d-block" style="font-size:0.7rem;">ATUALIZADO EM</small>
+              <small class="fw-semibold">{{ object.atualizado_em|date:"d/m/Y H:i" }}</small>
+            </div>
+            <div>
+              <small class="text-muted d-block" style="font-size:0.7rem;">ATUALIZADO POR</small>
+              <small class="fw-semibold">{{ object.atualizado_por }}</small>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lotes de Café (mesmo layout do criar/editar, em modo readonly) -->
+  <div class="card card-bellagio mb-4">
+    <div class="card-header card-header-gold">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <h5 class="mb-0 fw-bold text-navy">
+          <i class="bi bi-cup-hot-fill me-2"></i> Lotes de Café
+        </h5>
+        <div class="badge badge-navy">
+          {{ object.itens.count }} lote{{ object.itens.count|pluralize }}
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-3">
+      {% if object.itens.exists %}
+        {% for item in object.itens.all %}
+          <div class="item-row card card-bellagio mb-3" data-index="{{ forloop.counter0 }}">
+            <div class="card-header bg-gold-light border-0">
+              <div class="d-flex align-items-center">
+                <div class="badge badge-navy me-2">Lote {{ forloop.counter }}</div>
+                <small class="text-gold fw-bold">{{ item.codigo_lote }}</small>
+              </div>
+            </div>
+            <div class="card-body">
+              {% include "produto/_entrada_lote_card.html" with index=forloop.counter0 lote=item readonly=True %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-center py-5">
+          <i class="bi bi-box-seam" style="font-size:3rem; color:#BC9B5F; opacity:0.5;"></i>
+          <h6 class="mt-3" style="color:#1A1D35;">Nenhum lote cadastrado</h6>
+          <p class="text-muted small mb-3">Adicione lotes de café editando esta entrada.</p>
+          <a href="{% url 'produto:entrada_cafe_edit' object.pk %}"
+             class="btn btn-sm"
+             style="background:#1A1D35; color:white;">
+            <i class="bi bi-pencil me-1"></i>Editar Entrada
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

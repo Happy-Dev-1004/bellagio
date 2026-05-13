@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Agendamentos de Crawlers{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-calendar-alt me-2"></i>Agendamentos de Crawlers</h2>
+            <p class="text-muted mb-0">Gerencie os agendamentos automáticos dos crawlers</p>
+        </div>
+        <a href="{% url 'produto:agendamento_create_direct' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Novo Agendamento
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="ATIVO" {% if request.GET.status == 'ATIVO' %}selected{% endif %}>Ativo</option>
+                        <option value="PAUSADO" {% if request.GET.status == 'PAUSADO' %}selected{% endif %}>Pausado</option>
+                        <option value="CANCELADO" {% if request.GET.status == 'CANCELADO' %}selected{% endif %}>Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Tipo de Crawler</label>
+                    <select name="tipo" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="DOLAR" {% if request.GET.tipo == 'DOLAR' %}selected{% endif %}>Dólar</option>
+                        <option value="BOLSA" {% if request.GET.tipo == 'BOLSA' %}selected{% endif %}>Bolsa</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Buscar</label>
+                    <input type="text" name="search" class="form-control" placeholder="Nome do agendamento..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search me-1"></i> Filtrar
+                    </button>
+                    <a href="{% url 'produto:agendamento_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i> Limpar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Agendamentos -->
+    <div class="card">
+        <div class="card-body p-0">
+                            {% if agendamentos %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Nome</th>
+                                                <th>Crawler</th>
+                                                <th>Periodicidade</th>
+                                                <th>Última Execução</th>
+                                                <th>Próxima Execução</th>
+                                                <th>Status</th>
+                                                <th>Estatísticas</th>
+                                                <th width="200">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for agendamento in agendamentos %}
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-clock me-2 text-primary"></i>
+                                                        <div>
+                                                            <div class="fw-bold">{{ agendamento.nome }}</div>
+                                                            {% if agendamento.descricao %}
+                                                                <small class="text-muted">{{ agendamento.descricao|truncatechars:50 }}</small>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge {% if agendamento.crawler.tipo == 'DOLAR' %}bg-success{% else %}bg-info{% endif %} me-1">
+                                                        {{ agendamento.crawler.get_tipo_display }}
+                                                    </span>
+                                                    <br>
+                                                    <small>{{ agendamento.crawler.nome }}</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary">{{ agendamento.get_periodicidade_display }}</span>
+                                                </td>
+                                                <td>
+                                                    {% if agendamento.ultima_execucao %}
+                                                        <div>{{ agendamento.ultima_execucao|date:"d/m/Y H:i" }}</div>
+                                                        {% with ultima_exec=agendamento.crawler.execucoes.first %}
+                                                        {% if ultima_exec %}
+                                                            <small class="badge 
+                                                                {% if ultima_exec.status == 'SUCESSO' %}bg-success
+                                                                {% elif ultima_exec.status == 'ERRO' %}bg-danger
+                                                                {% else %}bg-warning text-dark{% endif %}">
+                                                                {{ ultima_exec.get_status_display }}
+                                                            </small>
+                                                        {% endif %}
+                                                        {% endwith %}
+                                                    {% else %}
+                                                        <div class="text-muted">
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            <small>Nunca executado</small>
+                                                        </div>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if agendamento.proxima_execucao %}
+                                                        <div class="fw-bold text-primary">{{ agendamento.proxima_execucao|date:"d/m/Y H:i" }}</div>
+                                                        {% now "Y-m-d H:i:s" as now %}
+                                                        {% if agendamento.proxima_execucao|date:"Y-m-d H:i:s" < now %}
+                                                            <small class="text-danger">Atrasado</small>
+                                                        {% else %}
+                                                            <small class="text-success">Agendado</small>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <span class="text-muted">Não definido</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <span class="badge 
+                                                        {% if agendamento.status == 'ATIVO' %}bg-success
+                                                        {% elif agendamento.status == 'PAUSADO' %}bg-warning
+                                                        {% else %}bg-danger{% endif %}">
+                                                        {{ agendamento.get_status_display }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <div class="small">
+                                                        <div><strong>{{ agendamento.total_execucoes }}</strong> execuções</div>
+                                                        <div class="text-success">{{ agendamento.total_sucessos }} sucessos</div>
+                                                        <div class="text-danger">{{ agendamento.total_erros }} erros</div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group btn-group-sm">
+                                                        {% if agendamento.status == 'ATIVO' %}
+                                                            <a href="{% url 'produto:scheduler_pause' agendamento.pk %}" class="btn btn-warning" title="Pausar">
+                                                                <i class="fas fa-pause me-1"></i>Pausar
+                                                            </a>
+                                                        {% elif agendamento.status == 'PAUSADO' %}
+                                                            <a href="{% url 'produto:scheduler_resume' agendamento.pk %}" class="btn btn-success" title="Reativar">
+                                                                <i class="fas fa-play me-1"></i>Reativar
+                                                            </a>
+                                                        {% endif %}
+                                                        <a href="{% url 'produto:crawler_detail' agendamento.crawler.pk %}" class="btn btn-info" title="Ver Crawler">
+                                                            <i class="fas fa-eye me-1"></i>Ver
+                                                        </a>
+                                                        {% if agendamento.status != 'CANCELADO' %}
+                                                        <button class="btn btn-danger" title="Cancelar" onclick="confirmarCancelamento('{{ agendamento.pk }}')">
+                                                            <i class="fas fa-times me-1"></i>Cancelar
+                                                        </button>
+                                                        {% endif %}
+                                                        <button class="btn btn-outline-danger" title="Excluir definitivamente" onclick="confirmarExclusao('{{ agendamento.pk }}', '{{ agendamento.nome|escapejs }}')">
+                                                            <i class="fas fa-trash me-1"></i>Excluir
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Paginação -->
+                {% if is_paginated %}
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}">&laquo; Primeira</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}">Anterior</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}">Próxima</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}">Última &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum agendamento encontrado</h5>
+                    <p class="text-muted">Crie um agendamento para automatizar a execução dos crawlers.</p>
+                    <a href="{% url 'produto:crawler_list' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> Criar Primeiro Agendamento
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- Incluir CSRF token -->
+{% csrf_token %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+  return null;
+}
+
+function confirmarCancelamento(agendamentoId) {
+  if (!confirm('Tem certeza que deseja cancelar este agendamento?')) return;
+  const url = `/produto/agendamentos/${agendamentoId}/cancelar/`;
+  const csrftoken = getCookie('csrftoken') || (document.querySelector('[name=csrfmiddlewaretoken]')?.value || '');
+
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    redirect: 'follow'
+  })
+  .then((res) => {
+    if (res.ok || res.status === 302) {
+      window.location.reload();
+    } else {
+      return res.text().then((t) => { throw new Error(`Falha (${res.status})`); });
+    }
+  })
+  .catch((err) => {
+    alert(`Erro ao cancelar: ${err.message}. Verifique se está autenticado.`);
+  });
+}
+
+function confirmarExclusao(agendamentoId, nome) {
+  if (!confirm(`Excluir DEFINITIVAMENTE o agendamento "${nome}"?\n\nO histórico será apagado e a tarefa agendada (Celery Beat) será removida. Essa ação não pode ser desfeita.`)) return;
+  const url = `/produto/agendamentos/${agendamentoId}/deletar/`;
+  const csrftoken = getCookie('csrftoken') || (document.querySelector('[name=csrfmiddlewaretoken]')?.value || '');
+
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'X-Requested-With': 'XMLHttpRequest',
+      'Accept': 'application/json'
+    }
+  })
+  .then(async (res) => {
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `Falha (${res.status})`);
+    }
+  })
+  .catch((err) => {
+    alert(`Erro ao excluir: ${err.message}`);
+  });
+}
+</script>
+{% endblock %}

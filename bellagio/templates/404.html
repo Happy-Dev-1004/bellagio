@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Página Não Encontrada | Bellagio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-navy: #1A1D35;
+            --gold-brass: #BC9B5F;
+            --dark-forest: #132F28;
+            --cream-beige: #EDE0C7;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1A1D35 0%, #2A3155 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-card {
+            max-width: 560px;
+            width: 100%;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.35);
+            padding: 3rem 2.5rem;
+            text-align: center;
+            border-top: 5px solid var(--gold-brass);
+        }
+
+        .brand-logo {
+            height: 40px;
+            margin-bottom: 2rem;
+        }
+
+        .error-code {
+            font-size: 6rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .gold-divider {
+            width: 60px;
+            height: 3px;
+            background: var(--gold-brass);
+            margin: 1.25rem auto;
+            border-radius: 2px;
+        }
+
+        .error-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.75rem;
+        }
+
+        .error-text {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .btn-navy {
+            background: var(--primary-navy);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.65rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            margin: 0.25rem;
+        }
+
+        .btn-navy:hover {
+            background: #2A3155;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26,29,53,0.3);
+        }
+
+        .btn-gold-outline {
+            background: transparent;
+            color: var(--gold-brass);
+            border: 2px solid var(--gold-brass);
+            border-radius: 8px;
+            padding: 0.65rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            margin: 0.25rem;
+            cursor: pointer;
+        }
+
+        .btn-gold-outline:hover {
+            background: var(--gold-brass);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .error-icon {
+            font-size: 3.5rem;
+            color: var(--gold-brass);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-card">
+        <img src="{% static 'images/logo-horizontal.png' %}" alt="Bellagio Café" class="brand-logo">
+
+        <div class="error-icon">
+            <i class="bi bi-map"></i>
+        </div>
+
+        <div class="error-code">404</div>
+        <div class="gold-divider"></div>
+
+        <h1 class="error-title">Página não encontrada</h1>
+        <p class="error-text">
+            O endereço que você acessou não existe ou foi movido.<br>
+            Verifique o link ou volte ao início.
+        </p>
+
+        <div>
+            <a href="/" class="btn-navy">
+                <i class="bi bi-house-fill"></i> Voltar ao Início
+            </a>
+            <a href="javascript:history.back()" class="btn-gold-outline">
+                <i class="bi bi-arrow-left"></i> Página Anterior
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

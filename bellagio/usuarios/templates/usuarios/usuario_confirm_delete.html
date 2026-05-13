@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Exclusão - {{ object.get_full_name }} - Bellagio{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Confirmar Desativação de Usuário
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-danger bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="bi bi-person-x-fill text-danger fs-1"></i>
+                    </div>
+                    <h5 class="text-coffee-dark">{{ object.get_full_name|default:object.username }}</h5>
+                    <p class="text-muted">{{ object.email }}</p>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Atenção!
+                    </h6>
+                    <p class="mb-2">
+                        Você está prestes a <strong>desativar</strong> este usuário. Esta ação irá:
+                    </p>
+                    <ul class="mb-0">
+                        <li>Impedir que o usuário faça login no sistema</li>
+                        <li>Manter todos os dados históricos preservados</li>
+                        <li>Permitir reativação futura se necessário</li>
+                    </ul>
+                </div>
+
+                <!-- Informações do Usuário -->
+                <div class="bg-light rounded p-3 mb-4">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Grupo Principal</small>
+                            {% with grupo=object.perfil.grupo_principal %}
+                                {% if grupo == 'Administradores' %}
+                                    <span class="badge bg-coffee-dark">{{ grupo }}</span>
+                                {% elif grupo == 'Clientes / Produtor de Café' %}
+                                    <span class="badge bg-plantation-green">{{ grupo }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ grupo }}</span>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Empresa</small>
+                            <span class="fw-semibold">{{ object.perfil.empresa.nome_fantasia }}</span>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Cadastrado em</small>
+                            <span>{{ object.date_joined|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Último Login</small>
+                            <span>
+                                {% if object.last_login %}
+                                    {{ object.last_login|date:"d/m/Y" }}
+                                {% else %}
+                                    <span class="text-muted">Nunca</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'usuarios:usuario_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-person-x me-2"></i>Confirmar Desativação
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Card Informativo -->
+        <div class="card mt-3 border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-lightbulb-fill me-2"></i>
+                    Informações Importantes
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li class="mb-2">
+                        <strong>Desativação vs Exclusão:</strong> Estamos desativando o usuário, não excluindo. 
+                        Todos os dados serão preservados.
+                    </li>
+                    <li class="mb-2">
+                        <strong>Reativação:</strong> O usuário pode ser reativado a qualquer momento 
+                        através da tela de edição.
+                    </li>
+                    <li class="mb-2">
+                        <strong>Dados Relacionados:</strong> Todos os registros criados por este usuário 
+                        permanecerão intactos no sistema.
+                    </li>
+                    <li class="mb-0">
+                        <strong>Acesso:</strong> O usuário não conseguirá mais fazer login até ser reativado.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

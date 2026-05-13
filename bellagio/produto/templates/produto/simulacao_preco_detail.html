@@ -1,0 +1,264 @@
+{% extends "base_admin.html" %}
+
+{% block extra_css %}
+<style>
+.sim-detail-page { padding: 1.75rem 1.5rem 3rem; max-width: 960px; margin: 0 auto; }
+
+/* Header */
+.sim-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.sim-header-left { flex: 1; min-width: 0; }
+.sim-back-link {
+    display: inline-flex; align-items: center; gap: .4rem;
+    font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+    color: #6b7280; text-decoration: none; margin-bottom: .6rem;
+}
+.sim-back-link:hover { color: #BC9B5F; }
+.sim-title { font-size: 1.45rem; font-weight: 700; color: #1A1D35; margin: 0; line-height: 1.2; }
+.sim-subtitle { font-size: .82rem; color: #9ca3af; margin-top: .35rem; }
+.sim-header-actions { display: flex; gap: .5rem; align-items: flex-start; flex-shrink: 0; }
+
+/* Proposta hero */
+.proposta-hero {
+    background: linear-gradient(135deg, #1A1D35 0%, #2d3168 100%);
+    border-radius: 14px;
+    padding: 2rem 2.25rem;
+    margin-bottom: 1.75rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1.5rem; flex-wrap: wrap;
+    border: 1px solid rgba(188,155,95,.25);
+    box-shadow: 0 8px 32px rgba(26,29,53,.18);
+}
+.proposta-label {
+    font-size: .78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: rgba(255,255,255,.55); margin-bottom: .25rem;
+}
+.proposta-value { font-size: 2.6rem; font-weight: 800; color: #4ade80; line-height: 1; font-family: 'Roboto Mono', monospace; letter-spacing: -.02em; }
+.proposta-sub { font-size: .8rem; color: rgba(255,255,255,.45); margin-top: .35rem; }
+.proposta-meta { text-align: right; font-size: .82rem; color: rgba(255,255,255,.7); }
+.proposta-meta div + div { margin-top: .35rem; }
+.proposta-meta .meta-label { color: rgba(255,255,255,.45); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+.proposta-meta .meta-val { font-weight: 600; color: #fff; }
+
+/* Comparativo */
+.d-card {
+    background: #fff; border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+.d-card-header {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .85rem 1.25rem;
+    border-bottom: 1px solid #f1f3f5;
+    background: #1A1D35; color: #fff;
+}
+.d-card-header h6 { font-size: .92rem; font-weight: 700; color: #fff; margin: 0; letter-spacing: .02em; }
+.d-card-body { padding: 0; }
+
+.compare-table { width: 100%; border-collapse: collapse; }
+.compare-table thead th {
+    font-size: .73rem; text-transform: uppercase; letter-spacing: .06em;
+    color: #374151; padding: .75rem 1rem; background: #f0f2f5;
+    border-bottom: 1px solid #d1d5db; font-weight: 700;
+}
+.compare-table thead th.col-prod { color: #1A1D35; }
+.compare-table thead th.col-pad { color: #92670a; }
+.compare-table tbody td { padding: .7rem 1rem; border-bottom: 1px solid #f0f2f5; font-size: .88rem; vertical-align: middle; }
+.compare-table tbody tr:last-child td { border-bottom: none; }
+.compare-table tbody tr:hover td { background: #fafbfc; }
+.compare-table .field-label { font-weight: 600; color: #1A1D35; width: 30%; }
+.compare-table .col-prod { text-align: center; color: #1A1D35; font-weight: 700; width: 35%; font-family: 'Roboto Mono', monospace; }
+.compare-table .col-pad  { text-align: center; color: #92670a; font-weight: 700; width: 35%; font-family: 'Roboto Mono', monospace; }
+.compare-table tr.bebida-row td { padding: .85rem 1rem; background: #fafbfc; }
+.badge-bebida {
+    display: inline-flex; align-items: center; gap: .25rem;
+    background: #f3f4f6; border: 1px solid #e5e7eb;
+    color: #374151; border-radius: 20px; padding: 2px 9px; font-size: .78rem;
+    margin: 2px;
+}
+.no-bebida { color: #9ca3af; font-size: .8rem; font-style: italic; }
+
+/* Observações */
+.obs-box {
+    background: #fffbeb; border: 1px solid #fde68a;
+    border-radius: 8px; padding: 1rem 1.1rem;
+    font-size: .9rem; color: #78350f; line-height: 1.55;
+}
+.obs-empty { color: #d1d5db; text-align: center; padding: 1.5rem 0; font-size: .88rem; }
+
+/* Action buttons */
+.btn-sim-edit {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: #1A1D35; color: #fff; border: none;
+    border-radius: 8px; padding: .5rem 1rem; font-size: .82rem; font-weight: 600;
+    text-decoration: none;
+}
+.btn-sim-edit:hover { background: #2d3168; color: #fff; }
+.btn-sim-delete {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: transparent; color: #ef4444; border: 1px solid #fca5a5;
+    border-radius: 8px; padding: .5rem 1rem; font-size: .82rem; font-weight: 600;
+    text-decoration: none;
+}
+.btn-sim-delete:hover { background: #fee2e2; color: #dc2626; }
+.btn-print {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: #fff; color: #1A1D35; border: 1px solid #d1d5db;
+    border-radius: 8px; padding: .5rem 1rem; font-size: .82rem; font-weight: 600;
+    cursor: pointer;
+}
+.btn-print:hover { background: #f3f4f6; }
+
+/* Responsivo */
+@media (max-width: 780px) {
+    .proposta-hero { flex-direction: column; align-items: flex-start; }
+    .proposta-meta { text-align: left; }
+    .proposta-value { font-size: 2rem; }
+}
+
+/* Print: esconder ações e navegação */
+@media print {
+    .sim-back-link, .sim-header-actions { display: none !important; }
+    body { background: #fff; }
+    .sim-detail-page { padding: 0; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sim-detail-page">
+
+    <!-- Header -->
+    <div class="sim-header">
+        <div class="sim-header-left">
+            <a href="{% url 'produto:simulacao_preco_list' %}" class="sim-back-link">
+                <i class="bi bi-arrow-left"></i> Simulações
+            </a>
+            <h1 class="sim-title">Simulação de Preço</h1>
+            <div class="sim-subtitle">
+                {% if object.classificacao_cafe %}
+                    Lote <strong>{{ object.classificacao_cafe.item.codigo_lote|default:object.classificacao_cafe }}</strong> ·
+                {% endif %}
+                Criada em {{ object.criado_em|date:"d/m/Y" }} às {{ object.criado_em|date:"H:i" }}
+            </div>
+        </div>
+        <div class="sim-header-actions">
+            <button type="button" class="btn-print" onclick="window.print()">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+            <a href="{% url 'produto:simulacao_preco_edit' object.pk %}" class="btn-sim-edit">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a href="{% url 'produto:simulacao_preco_delete' object.pk %}" class="btn-sim-delete">
+                <i class="bi bi-trash3"></i> Excluir
+            </a>
+        </div>
+    </div>
+
+    <!-- Proposta Final -->
+    <div class="proposta-hero">
+        <div>
+            <div class="proposta-label">Proposta ao Produtor</div>
+            <div class="proposta-value">R$ {{ object.proposta_produtor|floatformat:2 }}</div>
+            <div class="proposta-sub">/saca</div>
+        </div>
+        <div class="proposta-meta">
+            {% if object.classificacao_cafe %}
+            <div>
+                <div class="meta-label">Lote</div>
+                <div class="meta-val">{{ object.classificacao_cafe.item.codigo_lote|default:object.classificacao_cafe }}</div>
+            </div>
+            {% endif %}
+            <div>
+                <div class="meta-label">Data</div>
+                <div class="meta-val">{{ object.criado_em|date:"d/m/Y" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparativo Produtor × Padrão Bellagio -->
+    <div class="d-card">
+        <div class="d-card-header">
+            <i class="bi bi-table" style="color:#BC9B5F;"></i>
+            <h6>Comparativo de Qualidade</h6>
+        </div>
+        <div class="d-card-body">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>Atributo</th>
+                        <th class="col-prod"><i class="bi bi-person-check me-1"></i>Produtor</th>
+                        <th class="col-pad"><i class="bi bi-award me-1"></i>Padrão Bellagio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="field-label">Peneira 17 (%)</td>
+                        <td class="col-prod">{{ object.peneira_17_produtor|floatformat:2 }}%</td>
+                        <td class="col-pad">{{ object.peneira_17|floatformat:2 }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Catação (%)</td>
+                        <td class="col-prod">{{ object.catacao_produtor|floatformat:2 }}%</td>
+                        <td class="col-pad">{{ object.catacao|floatformat:2 }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Fundo (%)</td>
+                        <td class="col-prod">{{ object.fundo_produtor|floatformat:2 }}%</td>
+                        <td class="col-pad">{{ object.fundo|floatformat:2 }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Broca (%)</td>
+                        <td class="col-prod">{{ object.broca_produtor|floatformat:2 }}%</td>
+                        <td class="col-pad">{{ object.broca|floatformat:2 }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Impureza (%)</td>
+                        <td class="col-prod">{{ object.impureza_produtor|floatformat:2 }}%</td>
+                        <td class="col-pad">{{ object.impureza|floatformat:2 }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Catação Total (%)</td>
+                        <td class="col-prod">{{ object.catacao_total_produtor|floatformat:2 }}%</td>
+                        <td class="col-pad">{{ object.catacao_total|floatformat:2 }}%</td>
+                    </tr>
+                    <tr class="bebida-row">
+                        <td class="field-label">Tipos de Café / Bebida</td>
+                        <td class="col-prod" style="text-align:center;">
+                            {% for bebida in object.bebidas_tipos_produtor.all %}
+                                <span class="badge-bebida"><i class="bi bi-cup-hot"></i> {{ bebida }}</span>
+                            {% empty %}
+                                <span class="no-bebida">—</span>
+                            {% endfor %}
+                        </td>
+                        <td class="col-pad" style="text-align:center;">
+                            {% for bebida in object.bebidas_tipos.all %}
+                                <span class="badge-bebida"><i class="bi bi-cup-hot"></i> {{ bebida }}</span>
+                            {% empty %}
+                                <span class="no-bebida">—</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Observações -->
+    <div class="d-card">
+        <div class="d-card-header" style="background:#fafbfc; color:#374151; border-bottom:1px solid #e9ecef;">
+            <i class="bi bi-chat-left-text" style="color:#BC9B5F;"></i>
+            <h6 style="color:#374151;">Observações</h6>
+        </div>
+        <div class="d-card-body" style="padding:1.25rem;">
+            {% if object.observacoes %}
+                <div class="obs-box">{{ object.observacoes|linebreaksbr }}</div>
+            {% else %}
+                <div class="obs-empty">
+                    <i class="bi bi-chat-left" style="font-size:1.4rem; display:block; margin-bottom:.5rem;"></i>
+                    Sem observações
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

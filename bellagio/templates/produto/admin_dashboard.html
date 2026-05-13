@@ -1,0 +1,660 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Dashboard Administrativo - Sistema Bellagio Café{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Dashboard cards — same language as login / client .app-card */
+    .metric-card {
+        background: linear-gradient(145deg, #1a2b48, #101e33);
+        border: 1px solid rgba(200, 165, 90, 0.18);
+        border-radius: 16px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+        border-color: rgba(200, 165, 90, 0.35);
+    }
+
+    .metric-number {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #f0ead8;
+        line-height: 1.1;
+    }
+
+    .metric-label {
+        color: rgba(238, 232, 216, 0.6);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+    }
+
+    .metric-card .text-muted,
+    .metric-card small.text-muted {
+        color: rgba(238, 232, 216, 0.45) !important;
+    }
+
+    .trend-positive {
+        color: #5cc87c !important;
+    }
+
+    .trend-negative {
+        color: #e25c5c !important;
+    }
+
+    .chart-container {
+        background: linear-gradient(145deg, #1a2b48, #101e33);
+        border: 1px solid rgba(200, 165, 90, 0.18);
+        border-radius: 16px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+        padding: 1.5rem;
+    }
+
+    .chart-container .card-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+
+    .chart-container .h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 700;
+    }
+
+    .news-card {
+        border-left: 3px solid #c8a55a;
+        background: rgba(8, 14, 28, 0.55);
+        padding: 1rem 1rem 1rem 1.1rem;
+        margin-bottom: 1rem;
+        border-radius: 0 10px 10px 0;
+        border: 1px solid rgba(200, 165, 90, 0.12);
+        border-left-width: 3px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .news-card:hover {
+        transform: translateX(4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .news-card h6 a {
+        color: #eee8d8 !important;
+    }
+
+    .news-card h6 a:hover {
+        color: #ddb96e !important;
+    }
+
+    .classification-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin: 0.2rem;
+    }
+
+    .badge-duro { background-color: rgba(92, 200, 124, 0.15); color: #8ef0b0; }
+    .badge-riado { background-color: rgba(232, 168, 60, 0.18); color: #f0c878; }
+    .badge-rio { background-color: rgba(226, 92, 92, 0.15); color: #ff9a9a; }
+
+    .storytelling-section {
+        background: linear-gradient(160deg, #c8a55a 0%, #7a5028 55%, #1a2845 100%);
+        color: #f0ead8;
+        padding: 2rem 2.25rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(200, 165, 90, 0.25);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .storytelling-section h1,
+    .storytelling-section .lead {
+        color: #f0ead8 !important;
+    }
+
+    .storytelling-section .h4,
+    .storytelling-section small {
+        color: rgba(240, 234, 216, 0.85) !important;
+    }
+
+    .fade-in {
+        animation: dashFadeIn 0.55s ease-out;
+    }
+
+    @keyframes dashFadeIn {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Circuit Break — Status de Compra -->
+{% if empresa_atual %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% if empresa_atual.aceita_propostas %}
+        <div class="card fade-in border-0 shadow-sm" style="background: linear-gradient(135deg, #198754 0%, #157347 100%); color: #fff;">
+            <div class="card-body d-flex align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center flex-grow-1">
+                    <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
+                    <div class="ms-3">
+                        <div class="fw-bold" style="font-size: 1.05rem;">Bellagio está aceitando propostas</div>
+                        <small class="opacity-75">Os produtores podem enviar propostas normalmente.</small>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-light fw-semibold" data-bs-toggle="modal" data-bs-target="#circuitBreakModal" data-action="pause">
+                    <i class="bi bi-pause-circle me-2"></i>Pausar compras
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="card fade-in border-0 shadow-sm" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); color: #fff;">
+            <div class="card-body d-flex align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center flex-grow-1">
+                    <i class="bi bi-x-octagon-fill" style="font-size: 2rem;"></i>
+                    <div class="ms-3">
+                        <div class="fw-bold" style="font-size: 1.05rem;">Bellagio não está comprando café</div>
+                        {% if empresa_atual.circuit_break_motivo %}
+                        <small class="d-block opacity-90">Motivo: {{ empresa_atual.circuit_break_motivo }}</small>
+                        {% endif %}
+                        {% if empresa_atual.circuit_break_atualizado_em %}
+                        <small class="opacity-75">Pausado em {{ empresa_atual.circuit_break_atualizado_em|date:"d/m/Y H:i" }}{% if empresa_atual.circuit_break_atualizado_por %} por {{ empresa_atual.circuit_break_atualizado_por.get_full_name|default:empresa_atual.circuit_break_atualizado_por.username }}{% endif %}.</small>
+                        {% endif %}
+                    </div>
+                </div>
+                <form method="post" action="{% url 'empresas:circuit_break_toggle' %}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="aceita_propostas" value="true">
+                    <input type="hidden" name="next" value="{% url 'produto:admin_dashboard' %}">
+                    <button type="submit" class="btn btn-light fw-semibold">
+                        <i class="bi bi-play-circle me-2"></i>Retomar compras
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal: pausar compras -->
+<div class="modal fade" id="circuitBreakModal" tabindex="-1" aria-labelledby="circuitBreakModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{% url 'empresas:circuit_break_toggle' %}" class="modal-content">
+            {% csrf_token %}
+            <input type="hidden" name="aceita_propostas" value="false">
+            <input type="hidden" name="next" value="{% url 'produto:admin_dashboard' %}">
+            <div class="modal-header">
+                <h5 class="modal-title" id="circuitBreakModalLabel">
+                    <i class="bi bi-pause-circle text-danger me-2"></i>Pausar compras
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Ao confirmar, o botão <strong>"Enviar Proposta"</strong> ficará vermelho e desabilitado para todos os produtores até que as compras sejam retomadas.</p>
+                <div class="mb-3">
+                    <label for="circuitBreakMotivo" class="form-label">Motivo (opcional)</label>
+                    <input type="text" class="form-control" id="circuitBreakMotivo" name="motivo" maxlength="255" placeholder="Ex: Volume máximo atingido, aguardando exportação...">
+                    <div class="form-text">Se preenchido, será exibido aos produtores no banner do dashboard.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-pause-circle me-2"></i>Confirmar pausa
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Header com Storytelling -->
+<div class="storytelling-section fade-in">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-3">
+                <i class="fas fa-chart-line me-3"></i>
+                Dashboard Administrativo
+            </h1>
+            <p class="lead mb-0">
+                Gerencie sua operação de café com dados em tempo real. 
+                {% if total_entradas > 0 %}
+                    Você já processou <strong>{{ total_entradas }}</strong> entradas, 
+                    totalizando <strong>{{ total_sacas }}</strong> sacas e <strong>{{ total_peso }}</strong> toneladas de café.
+                {% else %}
+                    Comece registrando suas primeiras entradas de café para ver insights poderosos aqui.
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="d-flex justify-content-end">
+                <div class="text-center me-4">
+                    <div class="h4 mb-0">{{ entradas_semana }}</div>
+                    <small>Esta Semana</small>
+                </div>
+                <div class="text-center">
+                    <div class="h4 mb-0">{{ entradas_mes }}</div>
+                    <small>Este Mês</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Métricas Principais -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card text-center py-4 fade-in">
+            <div class="card-body">
+                <div class="metric-number">{{ total_entradas }}</div>
+                <div class="metric-label">Total de Entradas</div>
+                <small class="text-muted">
+                    <i class="fas fa-truck"></i> Recebimentos registrados
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card text-center py-4 fade-in">
+            <div class="card-body">
+                <div class="metric-number">{{ total_sacas }}</div>
+                <div class="metric-label">Sacas Processadas</div>
+                <small class="text-muted">
+                    <i class="fas fa-boxes"></i> Volume total
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card text-center py-4 fade-in">
+            <div class="card-body">
+                <div class="metric-number">{{ total_peso }}</div>
+                <div class="metric-label">Peso Total (t)</div>
+                <small class="text-muted">
+                    <i class="fas fa-weight"></i> Quilos processados
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card text-center py-4 fade-in">
+            <div class="card-body">
+                <div class="metric-number">{{ total_classificacoes }}</div>
+                <div class="metric-label">Classificações</div>
+                <small class="text-muted">
+                    <i class="fas fa-clipboard-check"></i> Análises realizadas
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cotações Atuais -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card chart-container fade-in">
+            <h5 class="card-title">
+                <i class="fas fa-dollar-sign text-success me-2"></i>
+                Cotação do Dólar
+            </h5>
+            {% if cotacao_dolar %}
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="h3 mb-0 text-success">R$ {{ cotacao_dolar.valor }}</div>
+                        <small class="text-muted">{{ cotacao_dolar.data_hora|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <div class="flex-grow-1">
+                        <canvas id="dolarChart" height="80"></canvas>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted">Nenhuma cotação registrada</p>
+                <a href="{% url 'produto:cotacao_dolar_create' %}" class="btn btn-sm btn-gold">
+                    <i class="fas fa-plus me-1"></i>Adicionar Cotação
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card chart-container fade-in">
+            <h5 class="card-title">
+                <i class="fas fa-chart-line text-primary me-2"></i>
+                Cotação da Bolsa
+            </h5>
+            {% if cotacao_bolsa %}
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="h3 mb-0 text-primary">R$ {{ cotacao_bolsa.valor }}</div>
+                        <small class="text-muted">{{ cotacao_bolsa.data_hora|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <div class="flex-grow-1">
+                        <canvas id="bolsaChart" height="80"></canvas>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted">Nenhuma cotação registrada</p>
+                <a href="{% url 'produto:cotacao_bolsa_create' %}" class="btn btn-sm btn-navy">
+                    <i class="fas fa-plus me-1"></i>Adicionar Cotação
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Gráfico de Entradas -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card chart-container fade-in">
+            <h5 class="card-title">
+                <i class="fas fa-bar-chart me-2"></i>
+                Evolução das Entradas por Mês
+            </h5>
+            <div style="height: 400px; position: relative;">
+                <canvas id="entradasChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Classificações e Notícias -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card chart-container fade-in">
+            <h5 class="card-title">
+                <i class="fas fa-coffee me-2"></i>
+                Classificações por Bebida
+            </h5>
+            {% if classificacoes_bebida %}
+                {% for item in classificacoes_bebida %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="classification-badge badge-{{ item.bebida|lower }}">
+                            {{ item.bebida|default:"N/A" }}
+                        </span>
+                        <span class="fw-bold">{{ item.count }}</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">Nenhuma classificação registrada</p>
+                <a href="{% url 'produto:classificacao_cafe_create' %}" class="btn btn-sm btn-gold">
+                    <i class="fas fa-plus me-1"></i>Nova Classificação
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card chart-container fade-in">
+            <h5 class="card-title">
+                <i class="fas fa-newspaper me-2"></i>
+                Últimas Notícias do Café
+            </h5>
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% if ultimas_noticias %}
+                    {% for noticia in ultimas_noticias %}
+                        <div class="news-card">
+                            <h6 class="mb-1">
+                                <a href="{{ noticia.url_noticia }}" target="_blank" class="text-decoration-none">
+                                    {{ noticia.titulo|truncatechars:80 }}
+                                </a>
+                            </h6>
+                            <small class="text-muted d-block">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ noticia.data_publicacao|date:"d/m/Y H:i" }} - {{ noticia.fonte }}
+                            </small>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Nenhuma notícia disponível</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ações Rápidas -->
+<div class="row">
+    <div class="col-12">
+        <div class="card chart-container fade-in">
+            <h5 class="card-title">
+                <i class="fas fa-bolt me-2"></i>
+                Ações Rápidas
+            </h5>
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <a href="{% url 'produto:entrada_cafe_create' %}" class="btn w-100 btn-navy">
+                        <i class="fas fa-plus me-2"></i>Nova Entrada
+                    </a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a href="{% url 'produto:simulacao_preco_create' %}" class="btn w-100 btn-gold">
+                        <i class="fas fa-calculator me-2"></i>Simular Preço
+                    </a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a href="{% url 'produto:cotacao_dolar_create' %}" class="btn w-100 btn-forest">
+                        <i class="fas fa-dollar-sign me-2"></i>Cotação Dólar
+                    </a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a href="{% url 'produto:tipo_cafe_list' %}" class="btn w-100 btn-outline-gold">
+                        <i class="fas fa-coffee me-2"></i>Tipos de Café
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Configuração global dos gráficos — cores alinhadas ao shell premium
+Chart.defaults.font.family = 'Nunito, system-ui, sans-serif';
+Chart.defaults.color = 'rgba(238,232,216,0.55)';
+
+// Evitar múltiplas instâncias de gráficos
+window.dashboardCharts = window.dashboardCharts || {};
+function createOrUpdateChart(canvasId, config) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    
+    // Limpar gráfico anterior se existir
+    if (window.dashboardCharts[canvasId]) {
+        try { 
+            window.dashboardCharts[canvasId].destroy(); 
+        } catch (e) {
+            console.warn('Erro ao destruir gráfico:', e);
+        }
+        window.dashboardCharts[canvasId] = null;
+    }
+    
+    // Limpar canvas
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Reset canvas size attributes
+    canvas.style.width = '';
+    canvas.style.height = '';
+    
+    // Criar novo gráfico
+    try {
+        window.dashboardCharts[canvasId] = new Chart(ctx, config);
+        return window.dashboardCharts[canvasId];
+    } catch (e) {
+        console.error('Erro ao criar gráfico:', e);
+        return null;
+    }
+}
+
+// Gráfico do Dólar
+{% if cotacao_dolar %}
+const dolarData = {{ cotacoes_dolar_json|safe }};
+if (dolarData.length > 0) {
+    createOrUpdateChart('dolarChart', {
+        type: 'line',
+        data: {
+            labels: dolarData.map(d => new Date(d.date).toLocaleDateString('pt-BR')),
+            datasets: [{
+                data: dolarData.map(d => d.value),
+                borderColor: '#C8A55A',
+                backgroundColor: 'rgba(200, 165, 90, 0.12)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { display: false },
+                y: { display: false }
+            },
+            interaction: { intersect: false }
+        }
+    });
+}
+{% endif %}
+
+// Gráfico da Bolsa
+{% if cotacao_bolsa %}
+const bolsaData = {{ cotacoes_bolsa_json|safe }};
+if (bolsaData.length > 0) {
+    createOrUpdateChart('bolsaChart', {
+        type: 'line',
+        data: {
+            labels: bolsaData.map(d => new Date(d.date).toLocaleDateString('pt-BR')),
+            datasets: [{
+                data: bolsaData.map(d => d.value),
+                borderColor: '#DDB96E',
+                backgroundColor: 'rgba(8, 14, 28, 0.35)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { display: false },
+                y: { display: false }
+            },
+            interaction: { intersect: false }
+        }
+    });
+}
+{% endif %}
+
+// Gráfico de Entradas por Mês — combo: barras=Sacas, linha=Entradas
+const entradasData = {{ entradas_mes_json|safe }};
+const entradas = entradasData.slice(-12);
+if (entradasData.length > 0) {
+    createOrUpdateChart('entradasChart', {
+        type: 'bar',
+        data: {
+            labels: entradas.map(d => d.month),
+            datasets: [{
+                type: 'bar',
+                label: 'Sacas',
+                data: entradas.map(d => d.sacas),
+                backgroundColor: 'rgba(200, 165, 90, 0.65)',
+                borderColor: '#C8A55A',
+                borderWidth: 1,
+                borderRadius: 4,
+                yAxisID: 'ySacas',
+                order: 2
+            }, {
+                type: 'line',
+                label: 'Entradas',
+                data: entradas.map(d => d.entradas),
+                borderColor: '#EEE8D8',
+                backgroundColor: 'rgba(238, 232, 216, 0.08)',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#F0EAD8',
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                fill: false,
+                tension: 0.35,
+                yAxisID: 'yEntradas',
+                order: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2.5,
+            layout: { padding: { top: 10, right: 16, bottom: 10, left: 10 } },
+            scales: {
+                x: {
+                    grid: { display: false, color: 'rgba(200,165,90,0.08)' },
+                    ticks: { maxRotation: 45, color: 'rgba(238,232,216,0.55)' }
+                },
+                ySacas: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'Sacas', color: '#C8A55A', font: { weight: '600' } },
+                    ticks: { color: '#C8A55A' },
+                    grid: { color: 'rgba(200,165,90,0.1)' },
+                    beginAtZero: true
+                },
+                yEntradas: {
+                    type: 'linear',
+                    position: 'right',
+                    title: { display: true, text: 'Entradas', color: '#EEE8D8', font: { weight: '600' } },
+                    ticks: { color: 'rgba(238,232,216,0.75)', precision: 0 },
+                    grid: { drawOnChartArea: false },
+                    beginAtZero: true
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'center',
+                    labels: { usePointStyle: true, pointStyleWidth: 16, color: '#EEE8D8' }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.dataset.label || '';
+                            const val = new Intl.NumberFormat('pt-BR').format(context.parsed.y);
+                            const suffix = context.dataset.label === 'Sacas' ? ' sc' : ' entrada(s)';
+                            return `${label}: ${val}${suffix}`;
+                        }
+                    }
+                }
+            },
+            animation: { duration: 600 },
+            interaction: { mode: 'index', intersect: false }
+        }
+    });
+}
+
+// Animação de entrada das cards
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.fade-in');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

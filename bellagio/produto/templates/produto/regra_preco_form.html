@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Editar Regra de Preço{% else %}Nova Regra de Preço{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-navy fw-bold">
+            <i class="bi bi-currency-dollar icon-gold me-2"></i>
+            {% if object %}Editar Regra de Preço{% else %}Nova Regra de Preço{% endif %}
+        </h1>
+        <a href="{% url 'produto:regra_preco_list' %}" class="btn btn-outline-navy">
+            <i class="bi bi-arrow-left me-1"></i> Voltar
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card card-bellagio">
+                <div class="card-header card-header-bellagio">
+                    <h4 class="mb-0">
+                        <i class="bi bi-form-text me-2"></i>
+                        Dados da Regra
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.qualidade.id_for_label }}" class="form-label text-navy fw-bold">
+                                        <i class="bi bi-star icon-gold me-1"></i>
+                                        {{ form.qualidade.label }}
+                                    </label>
+                                    {{ form.qualidade }}
+                                    {% if form.qualidade.errors %}
+                                        <div class="text-danger">{{ form.qualidade.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.modo.id_for_label }}" class="form-label text-navy fw-bold">
+                                        <i class="bi bi-layers icon-gold me-1"></i>
+                                        {{ form.modo.label }}
+                                    </label>
+                                    {{ form.modo }}
+                                    {% if form.modo.errors %}
+                                        <div class="text-danger">{{ form.modo.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.campo_classificacao.id_for_label }}" class="form-label text-navy fw-bold">
+                                        <i class="bi bi-tag icon-gold me-1"></i>
+                                        {{ form.campo_classificacao.label }}
+                                    </label>
+                                    {{ form.campo_classificacao }}
+                                    <div class="form-text">Para FAIXA ou PROGRESSIVA</div>
+                                    {% if form.campo_classificacao.errors %}
+                                        <div class="text-danger">{{ form.campo_classificacao.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.descricao.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-chat-text icon-gold me-1"></i>
+                                {{ form.descricao.label }}
+                            </label>
+                            {{ form.descricao }}
+                            {% if form.descricao.errors %}
+                                <div class="text-danger">{{ form.descricao.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Campos Progressivos -->
+                        <div id="campos-progressivos" class="row bg-gold-light rounded p-3 mb-3" style="display: none;">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.intervalo_progressivo.id_for_label }}" class="form-label text-navy fw-bold">{{ form.intervalo_progressivo.label }}</label>
+                                    {{ form.intervalo_progressivo }}
+                                    <div class="form-text text-navy">{{ form.intervalo_progressivo.help_text }}</div>
+                                    {% if form.intervalo_progressivo.errors %}
+                                        <div class="text-danger">{{ form.intervalo_progressivo.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.direcao_progressiva.id_for_label }}" class="form-label text-navy fw-bold">{{ form.direcao_progressiva.label }}</label>
+                                    {{ form.direcao_progressiva }}
+                                    <div class="form-text text-navy">{{ form.direcao_progressiva.help_text }}</div>
+                                    {% if form.direcao_progressiva.errors %}
+                                        <div class="text-danger">{{ form.direcao_progressiva.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.valor_referencia.id_for_label }}" class="form-label text-navy fw-bold">{{ form.valor_referencia.label }}</label>
+                                    {{ form.valor_referencia }}
+                                    <div class="form-text text-navy">{{ form.valor_referencia.help_text }}</div>
+                                    {% if form.valor_referencia.errors %}
+                                        <div class="text-danger">{{ form.valor_referencia.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campos Numéricos (faixas tradicionais) -->
+                        <div id="campos-numericos" class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.valor_minimo.id_for_label }}" class="form-label text-navy fw-bold">{{ form.valor_minimo.label }}</label>
+                                    {{ form.valor_minimo }}
+                                    {% if form.valor_minimo.errors %}
+                                        <div class="text-danger">{{ form.valor_minimo.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.valor_maximo.id_for_label }}" class="form-label text-navy fw-bold">{{ form.valor_maximo.label }}</label>
+                                    {{ form.valor_maximo }}
+                                    {% if form.valor_maximo.errors %}
+                                        <div class="text-danger">{{ form.valor_maximo.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="campo-bebida" class="mb-3" style="display: none;">
+                            <label class="form-label text-navy fw-bold">Bebidas Aplicáveis</label>
+                            <div class="border border-gold rounded p-3 bg-gold-light">
+                                <div class="row">
+                                    {% for choice in form.bebidas_aplicaveis %}
+                                        <div class="col-md-4 mb-1">
+                                            <div class="form-check form-check-sm">
+                                                {{ choice.tag }}
+                                                <label class="form-check-label small text-navy" for="{{ choice.id_for_label }}">
+                                                    {{ choice.choice_label }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% if form.bebidas_aplicaveis.errors %}
+                                <div class="text-danger small mt-1">{{ form.bebidas_aplicaveis.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.ajuste_preco.id_for_label }}" class="form-label text-navy fw-bold">
+                                        <i class="bi bi-currency-dollar icon-gold me-1"></i>
+                                        {{ form.ajuste_preco.label }}
+                                    </label>
+                                    {{ form.ajuste_preco }}
+                                    {% if form.ajuste_preco.errors %}
+                                        <div class="text-danger">{{ form.ajuste_preco.errors }}</div>
+                                    {% endif %}
+                                    <div class="form-text">Valor positivo = bonificação, negativo = desconto</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check mt-4">
+                                        {{ form.ativo }}
+                                        <label for="{{ form.ativo.id_for_label }}" class="form-check-label text-navy fw-bold">{{ form.ativo.label }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.observacoes.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-chat-text icon-gold me-1"></i>
+                                {{ form.observacoes.label }}
+                            </label>
+                            {{ form.observacoes }}
+                            {% if form.observacoes.errors %}
+                                <div class="text-danger">{{ form.observacoes.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-gold">
+                                <i class="bi bi-check-lg me-1"></i> Salvar Regra
+                            </button>
+                            <a href="{% url 'produto:regra_preco_list' %}" class="btn btn-outline-navy">
+                                <i class="bi bi-x-lg me-1"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card card-bellagio">
+                <div class="card-header card-header-gold">
+                    <h5 class="mb-0 text-navy fw-bold"><i class="bi bi-info-circle me-2"></i> Ajuda</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="border-bottom border-gold pb-2 text-navy">Tipos de Regras:</h6>
+                            <ul class="list-unstyled small text-navy">
+                                <li><strong>Regra de Faixa:</strong> Ex: "Fundo entre 7% e 9% = desconto R$ 25,00"</li>
+                                <li><strong>Regra Progressiva:</strong> Ex: "A cada 5% a menos de peneira 70% = desconto R$ 10,00"</li>
+                                <li><strong>Regra de Bebida:</strong> Ex: "Para bebida Rio = desconto R$ 50,00"</li>
+                            </ul>
+                            <p class="small text-navy">
+                                <strong class="text-gold">Exemplo Progressivo:</strong> Se configurar "A cada 5% a menos de 70%" com ajuste "-10,00":
+                                <br>• Para peneira 60% → 2 intervalos de 5% → desconto R$ 20,00
+                                <br>• Para peneira 55% → 3 intervalos de 5% → desconto R$ 30,00
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleRegraFields(modo) {
+    const camposNumericos = document.getElementById('campos-numericos');
+    const campoBebida = document.getElementById('campo-bebida');
+    const camposProgressivos = document.getElementById('campos-progressivos');
+
+    camposNumericos.style.display = 'none';
+    campoBebida.style.display = 'none';
+    camposProgressivos.style.display = 'none';
+
+    if (modo === 'PROGRESSIVA') {
+        camposProgressivos.style.display = 'block';
+    } else if (modo === 'BEBIDA') {
+        campoBebida.style.display = 'block';
+    } else if (modo === 'FAIXA') {
+        camposNumericos.style.display = 'block';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const modoSelect = document.getElementById('id_modo');
+    if (modoSelect) {
+        toggleRegraFields(modoSelect.value);
+        modoSelect.addEventListener('change', function() {
+            toggleRegraFields(this.value);
+        });
+    }
+});
+</script>
+{% endblock %}

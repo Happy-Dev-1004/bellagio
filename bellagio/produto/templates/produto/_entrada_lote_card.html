@@ -1,0 +1,149 @@
+{% comment %}
+Partial: card body do lote (ItemEntradaCafe) de Entrada de Café.
+
+Argumentos esperados (via {% include ... with %}):
+- index: identificador do item (número p/ itens existentes ou "__INDEX__" no <template>)
+- lote: instância de ItemEntradaCafe (opcional — None na criação dinâmica)
+- readonly: bool — se True, todos os campos viram readonly/disabled
+
+Contexto opcional vindo da view:
+- tipos_cafe: queryset de TipoCafe (usado na edição/criação)
+
+Nota: os value="..." dos inputs type="number" usam floatformat:"Nu" (sufixo u =
+unlocalized). LANGUAGE_CODE='pt-br' faz floatformat normal retornar "1,00" e o
+browser rejeita vírgula em inputs numéricos, deixando o campo vazio.
+{% endcomment %}
+<div class="row g-3">
+    {# Linha 1: código + preparo + tipo de café #}
+    <div class="col-md-4">
+        <div class="form-floating">
+            <input type="text"
+                   name="itens[{{ index }}][codigo_lote]"
+                   class="form-control"
+                   id="codigo{{ index }}"
+                   value="{% if lote %}{{ lote.codigo_lote }}{% endif %}"
+                   {% if readonly %}readonly{% endif %}
+                   required>
+            <label for="codigo{{ index }}">
+                <i class="bi bi-tag me-1"></i> Código do Lote *
+            </label>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-floating">
+            <select name="itens[{{ index }}][tipo_preparo]"
+                    class="form-select"
+                    id="preparo{{ index }}"
+                    {% if readonly %}disabled{% endif %}>
+                <option value="BENEF" {% if lote and lote.tipo_preparo == 'BENEF' %}selected{% endif %}>Beneficiado</option>
+                <option value="COCO" {% if lote and lote.tipo_preparo == 'COCO' %}selected{% endif %}>Coco</option>
+            </select>
+            <label for="preparo{{ index }}">
+                <i class="bi bi-gear me-1"></i> Preparo
+            </label>
+        </div>
+    </div>
+    {% if readonly %}
+        <div class="col-md-4">
+            <div class="form-floating">
+                <input type="text"
+                       class="form-control"
+                       value="{% if lote.tipo_cafe %}{{ lote.tipo_cafe.codigo }} — {{ lote.tipo_cafe.nome }}{% else %}—{% endif %}"
+                       readonly>
+                <label><i class="bi bi-cup me-1"></i> Tipo de Café</label>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-md-4">
+            <div class="form-floating">
+                <select name="itens[{{ index }}][tipo_cafe]"
+                        class="form-select"
+                        id="tipoCafe{{ index }}">
+                    <option value="">— Selecione —</option>
+                    {% for tc in tipos_cafe %}
+                        <option value="{{ tc.id }}" {% if lote and lote.tipo_cafe_id == tc.id %}selected{% endif %}>
+                            {{ tc.codigo }} — {{ tc.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <label for="tipoCafe{{ index }}">
+                    <i class="bi bi-cup me-1"></i> Tipo de Café
+                </label>
+            </div>
+        </div>
+    {% endif %}
+
+    {# Linha 2: qtd. sacas + peso saca + peso total + peso médio #}
+    <div class="col-md-3">
+        <div class="form-floating">
+            <input type="number"
+                   name="itens[{{ index }}][quantidade_sacas]"
+                   class="form-control quantidade-sacas"
+                   id="sacas{{ index }}"
+                   step="0.01" min="0"
+                   value="{% if lote %}{{ lote.quantidade_sacas|floatformat:'2u' }}{% endif %}"
+                   {% if readonly %}readonly{% endif %}
+                   required>
+            <label for="sacas{{ index }}">
+                <i class="bi bi-box me-1"></i> Qtd. Sacas *
+            </label>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="form-floating">
+            <input type="number"
+                   name="itens[{{ index }}][peso_saca]"
+                   class="form-control peso-saca"
+                   id="pesoSaca{{ index }}"
+                   step="0.001" min="0"
+                   value="{% if lote and lote.peso_saca %}{{ lote.peso_saca|floatformat:'3u' }}{% endif %}"
+                   {% if readonly %}readonly{% endif %}>
+            <label for="pesoSaca{{ index }}">
+                <i class="bi bi-speedometer2 me-1"></i> Peso da Saca (kg)
+            </label>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="form-floating">
+            <input type="number"
+                   name="itens[{{ index }}][peso_total_kg]"
+                   class="form-control peso-total"
+                   id="peso{{ index }}"
+                   step="0.001" min="0"
+                   value="{% if lote %}{{ lote.peso_total_kg|floatformat:'3u' }}{% endif %}"
+                   {% if readonly %}readonly{% endif %}
+                   required>
+            <label for="peso{{ index }}">
+                <i class="bi bi-speedometer me-1"></i> Peso Total (kg) *
+            </label>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="input-group">
+            <span class="input-group-text bg-light">
+                <i class="bi bi-calculator"></i>
+            </span>
+            <input type="text"
+                   class="form-control peso-medio bg-light"
+                   readonly
+                   placeholder="Automático"
+                   value="{% if readonly and lote.peso_medio_saca %}{{ lote.peso_medio_saca|floatformat:'3u' }}{% endif %}">
+            <span class="input-group-text bg-light text-muted">kg/saca</span>
+        </div>
+        <div class="form-text">Peso médio calculado</div>
+    </div>
+
+    {# Linha 3: observações #}
+    <div class="col-md-12">
+        <div class="form-floating">
+            <textarea name="itens[{{ index }}][observacoes]"
+                      class="form-control"
+                      id="obs{{ index }}"
+                      style="height: 60px;"
+                      {% if readonly %}readonly{% endif %}>{% if lote %}{{ lote.observacoes }}{% endif %}</textarea>
+            <label for="obs{{ index }}">
+                <i class="bi bi-chat-left-text me-1"></i> Observações
+            </label>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Lote de Café - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy">
+        <i class="bi bi-exclamation-triangle icon-gold me-2"></i>
+        Excluir Lote de Café
+    </h1>
+    <a href="{% url 'produto:item_entrada_list' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-bellagio border-danger shadow-sm">
+            <div class="card-header card-header-bellagio bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmar Exclusão
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="bi bi-boxes text-danger mb-3" style="font-size: 3rem;"></i>
+                
+                <p class="mb-3 text-navy">Tem certeza que deseja excluir este lote de café?</p>
+                
+                <div class="bg-gold-light p-3 rounded mb-4">
+                    <h6 class="text-navy mb-3">Detalhes do Lote:</h6>
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <p class="mb-1 text-navy"><strong>Código do Lote:</strong> {{ object.codigo_lote }}</p>
+                            <p class="mb-1 text-navy"><strong>Entrada:</strong> {{ object.entrada.data_entrada|date:"d/m/Y" }}</p>
+                            <p class="mb-1 text-navy"><strong>Produtor:</strong> {{ object.entrada.produtor.nome }}</p>
+                        </div>
+                        <div class="col-md-6 text-start">
+                            <p class="mb-1 text-navy"><strong>Tipo:</strong> {{ object.tipo_cafe|default:"—" }}</p>
+                            <p class="mb-1 text-navy"><strong>Quantidade:</strong> {{ object.quantidade_sacas|floatformat:2 }} sacas</p>
+                            <p class="mb-1 text-navy"><strong>Peso Total:</strong> {{ object.peso_total_kg|floatformat:3 }} kg</p>
+                        </div>
+                    </div>
+                    {% if object.peso_medio_saca %}
+                    <p class="mb-0 text-center mt-2 text-navy"><strong>Peso Médio:</strong> {{ object.peso_medio_saca|floatformat:1 }} kg/saca</p>
+                    {% endif %}
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Atenção:</strong> Esta ação não pode ser desfeita e pode afetar classificações relacionadas.
+                </div>
+                
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-2">
+                        <i class="bi bi-trash me-1"></i>
+                        Sim, Excluir
+                    </button>
+                    <a href="{% url 'produto:item_entrada_list' %}" class="btn btn-outline-navy">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

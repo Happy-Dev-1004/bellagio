@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Tipo de Café - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy">
+        <i class="bi bi-exclamation-triangle icon-gold me-2"></i>
+        Excluir Tipo de Café
+    </h1>
+    <a href="{% url 'produto:tipo_cafe_list' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-bellagio border-danger shadow-sm">
+            <div class="card-header card-header-bellagio bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmar Exclusão
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="bi bi-cup-hot text-danger mb-3" style="font-size: 3rem;"></i>
+                
+                <p class="mb-3 text-navy">Tem certeza que deseja excluir este tipo de café?</p>
+                
+                <div class="bg-gold-light p-3 rounded mb-4">
+                    <h6 class="text-navy mb-2">Detalhes do Tipo:</h6>
+                    <p class="mb-1 text-navy"><strong>Código:</strong> {{ object.codigo }}</p>
+                    <p class="mb-1 text-navy"><strong>Nome:</strong> {{ object.nome }}</p>
+                    {% if object.descricao %}
+                    <p class="mb-0 text-navy"><strong>Descrição:</strong> {{ object.descricao|truncatechars:100 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Atenção:</strong> Esta ação não pode ser desfeita e pode afetar registros relacionados.
+                </div>
+                
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-2">
+                        <i class="bi bi-trash me-1"></i>
+                        Sim, Excluir
+                    </button>
+                    <a href="{% url 'produto:tipo_cafe_list' %}" class="btn btn-outline-navy">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

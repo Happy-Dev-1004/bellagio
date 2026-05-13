@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Novo Agendamento" }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+.form-section {
+    background: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+.help-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+.crawler-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produto:crawler_list' %}">Crawlers</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'produto:crawler_detail' crawler.pk %}">{{ crawler.nome }}</a></li>
+                    <li class="breadcrumb-item active">Novo Agendamento</li>
+                </ol>
+            </nav>
+            <h2 class="mb-1">
+                <i class="bi bi-clock text-primary"></i> 
+                {{ title|default:"Novo Agendamento" }}
+            </h2>
+            <p class="text-muted mb-0">Configure quando o crawler deve ser executado automaticamente</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'produto:crawler_detail' crawler.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Informações do Crawler -->
+            <div class="crawler-info">
+                <div class="d-flex align-items-center">
+                    {% if crawler.tipo == 'DOLAR' %}
+                        <i class="bi bi-currency-dollar me-3" style="font-size: 2rem;"></i>
+                    {% else %}
+                        <i class="bi bi-cup-hot me-3" style="font-size: 2rem;"></i>
+                    {% endif %}
+                    <div>
+                        <h5 class="mb-1">{{ crawler.nome }}</h5>
+                        <p class="mb-0 opacity-75">{{ crawler.get_tipo_display }} - {{ crawler.observacoes|default:"Sem observações" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações da Última e Próxima Execução -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <h6 class="card-title text-info">
+                                <i class="bi bi-clock-history me-1"></i> Última Execução
+                            </h6>
+                            {% if crawler.execucoes.first %}
+                                <p class="mb-1">
+                                    <strong>{{ crawler.execucoes.first.data_inicio|date:"d/m/Y H:i" }}</strong>
+                                </p>
+                                <small class="text-muted">
+                                    Status: 
+                                    <span class="badge 
+                                        {% if crawler.execucoes.first.status == 'SUCESSO' %}bg-success
+                                        {% elif crawler.execucoes.first.status == 'ERRO' %}bg-danger
+                                        {% else %}bg-warning{% endif %}">
+                                        {{ crawler.execucoes.first.get_status_display }}
+                                    </span>
+                                </small>
+                            {% else %}
+                                <p class="text-muted">Nunca executado</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <h6 class="card-title text-success">
+                                <i class="bi bi-clock me-1"></i> Próxima Execução
+                            </h6>
+                            {% with proximo_agendamento=crawler.agendamentos.first %}
+                            {% if proximo_agendamento.proxima_execucao %}
+                                <p class="mb-1">
+                                    <strong>{{ proximo_agendamento.proxima_execucao|date:"d/m/Y H:i" }}</strong>
+                                </p>
+                                <small class="text-muted">{{ proximo_agendamento.get_periodicidade_display }}</small>
+                            {% else %}
+                                <p class="text-muted">Não agendado</p>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de Agendamento -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Configuração do Agendamento</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Informações Básicas -->
+                        <div class="form-section">
+                            <h6 class="text-primary mb-3"><i class="bi bi-info-circle"></i> Informações Básicas</h6>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.nome.id_for_label }}" class="form-label">Nome do Agendamento *</label>
+                                {{ form.nome }}
+                                <div class="help-text">Um nome descritivo para identificar este agendamento</div>
+                                {% if form.nome.errors %}
+                                    <div class="text-danger small">{{ form.nome.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.descricao.id_for_label }}" class="form-label">Descrição</label>
+                                {{ form.descricao }}
+                                <div class="help-text">Descrição opcional com detalhes sobre quando e por que este agendamento será executado</div>
+                                {% if form.descricao.errors %}
+                                    <div class="text-danger small">{{ form.descricao.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Configurações de Tempo -->
+                        <div class="form-section">
+                            <h6 class="text-primary mb-3"><i class="bi bi-clock"></i> Configurações de Execução</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.periodicidade.id_for_label }}" class="form-label">Periodicidade *</label>
+                                        {{ form.periodicidade }}
+                                        <div class="help-text">Com que frequência o crawler será executado</div>
+                                        {% if form.periodicidade.errors %}
+                                            <div class="text-danger small">{{ form.periodicidade.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.status.id_for_label }}" class="form-label">Status *</label>
+                                        {{ form.status }}
+                                        <div class="help-text">Status inicial do agendamento</div>
+                                        {% if form.status.errors %}
+                                            <div class="text-danger small">{{ form.status.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.data_inicio.id_for_label }}" class="form-label">Data de Início</label>
+                                        {{ form.data_inicio }}
+                                        <div class="help-text">Quando o agendamento deve começar a ser executado (opcional)</div>
+                                        {% if form.data_inicio.errors %}
+                                            <div class="text-danger small">{{ form.data_inicio.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.data_fim.id_for_label }}" class="form-label">Data de Fim</label>
+                                        {{ form.data_fim }}
+                                        <div class="help-text">Quando o agendamento deve parar de ser executado (opcional)</div>
+                                        {% if form.data_fim.errors %}
+                                            <div class="text-danger small">{{ form.data_fim.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-end">
+                                    <a href="{% url 'produto:crawler_detail' crawler.pk %}" class="btn btn-secondary me-2">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Criar Agendamento
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Painel de Ajuda -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-question-circle"></i> Ajuda</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion accordion-flush" id="helpAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1">
+                                    Periodicidade
+                                </button>
+                            </h2>
+                            <div id="help1" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p class="small">
+                                        <strong>A cada 5 minutos:</strong> Ideal para monitoramento em tempo real durante o horário de mercado.<br><br>
+                                        <strong>A cada 15 minutos:</strong> Boa frequência para atualizações regulares sem sobrecarregar o servidor.<br><br>
+                                        <strong>Horário:</strong> Uma vez por hora no minuto especificado.<br><br>
+                                        <strong>Diário:</strong> Uma vez por dia no horário configurado no crawler.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help2">
+                                    Datas de Início e Fim
+                                </button>
+                            </h2>
+                            <div id="help2" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p class="small">
+                                        <strong>Data de Início:</strong> Se não especificada, o agendamento começará imediatamente após a criação.<br><br>
+                                        <strong>Data de Fim:</strong> Se não especificada, o agendamento continuará indefinidamente até ser desativado manualmente.<br><br>
+                                        <strong>Formato:</strong> Use o formato DD/MM/AAAA HH:MM para especificar data e hora exatas.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3">
+                                    Status do Agendamento
+                                </button>
+                            </h2>
+                            <div id="help3" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p class="small">
+                                        <strong>Ativo:</strong> O agendamento será executado normalmente.<br><br>
+                                        <strong>Inativo:</strong> O agendamento está pausado e não será executado.<br><br>
+                                        <strong>Manutenção:</strong> O agendamento está temporariamente suspenso para manutenção.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações do Crawler -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-robot"></i> Informações do Crawler</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row small">
+                        <dt class="col-sm-4">Nome:</dt>
+                        <dd class="col-sm-8">{{ crawler.nome }}</dd>
+                        
+                        <dt class="col-sm-4">Tipo:</dt>
+                        <dd class="col-sm-8">{{ crawler.get_tipo_display }}</dd>
+                        
+                        <dt class="col-sm-4">URL:</dt>
+                        <dd class="col-sm-8">
+                            <a href="{{ crawler.url_origem }}" target="_blank" class="text-decoration-none">
+                                {{ crawler.url_origem|truncatechars:30 }}
+                                <i class="bi bi-box-arrow-up-right small"></i>
+                            </a>
+                        </dd>
+                        
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            {% if crawler.ativo and crawler.status == 'ATIVO' %}
+                                <span class="badge bg-success small">Ativo</span>
+                            {% elif crawler.status == 'MANUTENCAO' %}
+                                <span class="badge bg-warning small">Manutenção</span>
+                            {% else %}
+                                <span class="badge bg-secondary small">Inativo</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Adicionar máscara para campos de data se necessário
+document.addEventListener('DOMContentLoaded', function() {
+    // Configurar campos de data/hora se eles existirem
+    const dateFields = document.querySelectorAll('input[type="datetime-local"], input[type="date"]');
+    dateFields.forEach(field => {
+        field.classList.add('form-control');
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ usuario.get_full_name }} - Detalhes - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-coffee-dark mb-1">
+            <i class="bi bi-person-fill me-2"></i>Detalhes do Usuário
+        </h2>
+        <p class="text-muted mb-0">Informações completas do usuário</p>
+    </div>
+    <div>
+        <a href="{% url 'usuarios:usuario_update' usuario.pk %}" class="btn btn-coffee me-2">
+            <i class="bi bi-pencil-fill me-2"></i>Editar
+        </a>
+        <a href="{% url 'usuarios:usuario_list' %}" class="btn btn-outline-plantation">
+            <i class="bi bi-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Informações Básicas -->
+        <div class="card mb-4">
+            <div class="card-header bg-coffee-light text-white">
+                <h6 class="mb-0"><i class="bi bi-person-fill me-2"></i>Informações Básicas</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-coffee-dark">Nome Completo</label>
+                        <p class="mb-0">{{ usuario.get_full_name|default:"—" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-coffee-dark">Nome de Usuário</label>
+                        <p class="mb-0">{{ usuario.username }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-coffee-dark">E-mail</label>
+                        <p class="mb-0">
+                            <a href="mailto:{{ usuario.email }}" class="text-coffee-medium text-decoration-none">
+                                {{ usuario.email }}
+                            </a>
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-coffee-dark">Status</label>
+                        <p class="mb-0">
+                            {% if usuario.is_active %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Ativo
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle-fill me-1"></i>Inativo
+                                </span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-coffee-dark">Data de Cadastro</label>
+                        <p class="mb-0">{{ usuario.date_joined|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-coffee-dark">Último Login</label>
+                        <p class="mb-0">
+                            {% if usuario.last_login %}
+                                {{ usuario.last_login|date:"d/m/Y H:i" }}
+                            {% else %}
+                                <span class="text-muted">Nunca fez login</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Perfil -->
+        <div class="card mb-4">
+            <div class="card-header bg-plantation-green text-white">
+                <h6 class="mb-0"><i class="bi bi-card-text me-2"></i>Perfil</h6>
+            </div>
+            <div class="card-body">
+                {% if usuario.perfil %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold text-coffee-dark">Empresa</label>
+                            <p class="mb-0">{{ usuario.perfil.empresa.nome_fantasia }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold text-coffee-dark">Cargo</label>
+                            <p class="mb-0">{{ usuario.perfil.cargo|default:"—" }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold text-coffee-dark">Telefone</label>
+                            <p class="mb-0">
+                                {% if usuario.perfil.telefone %}
+                                    <a href="tel:{{ usuario.perfil.telefone }}" class="text-coffee-medium text-decoration-none">
+                                        {{ usuario.perfil.telefone }}
+                                    </a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold text-coffee-dark">Notificações</label>
+                            <p class="mb-0">
+                                {% if usuario.perfil.recebe_notificacoes %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-bell-fill me-1"></i>Habilitadas
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-bell-slash-fill me-1"></i>Desabilitadas
+                                    </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-exclamation-triangle-fill text-warning fs-1"></i>
+                        <p class="text-muted mt-2">Perfil não encontrado para este usuário.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Grupos e Permissões -->
+        <div class="card">
+            <div class="card-header bg-coffee-medium text-white">
+                <h6 class="mb-0"><i class="bi bi-shield-check me-2"></i>Grupos e Permissões</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-coffee-dark">Grupos</label>
+                    <div>
+                        {% for grupo in usuario.groups.all %}
+                            {% if grupo.name == 'Administradores' %}
+                                <span class="badge bg-coffee-dark me-2">
+                                    <i class="bi bi-shield-fill-check me-1"></i>{{ grupo.name }}
+                                </span>
+                            {% elif grupo.name == 'Clientes / Produtor de Café' %}
+                                <span class="badge bg-plantation-green me-2">
+                                    <i class="bi bi-person-fill me-1"></i>{{ grupo.name }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary me-2">{{ grupo.name }}</span>
+                            {% endif %}
+                        {% empty %}
+                            <span class="text-muted">Nenhum grupo atribuído</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-coffee-dark">Permissões Especiais</label>
+                    <div>
+                        {% if usuario.is_superuser %}
+                            <span class="badge bg-danger me-2">
+                                <i class="bi bi-star-fill me-1"></i>Superusuário
+                            </span>
+                        {% endif %}
+                        {% if usuario.is_staff %}
+                            <span class="badge bg-warning me-2">
+                                <i class="bi bi-gear-fill me-1"></i>Staff
+                            </span>
+                        {% endif %}
+                        {% if not usuario.is_superuser and not usuario.is_staff %}
+                            <span class="text-muted">Nenhuma permissão especial</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Avatar e Resumo -->
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-plantation-green d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <span class="text-white fw-bold fs-2">
+                        {{ usuario.first_name|first|upper }}{{ usuario.last_name|first|upper }}
+                    </span>
+                </div>
+                <h5 class="text-coffee-dark mb-1">{{ usuario.get_full_name|default:usuario.username }}</h5>
+                <p class="text-muted mb-2">{{ usuario.perfil.grupo_principal }}</p>
+                <p class="text-muted small mb-0">
+                    Membro desde {{ usuario.date_joined|date:"F Y" }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Ações Rápidas -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-lightning me-2"></i>Ações Rápidas</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'usuarios:usuario_update' usuario.pk %}" class="btn btn-outline-coffee btn-sm">
+                        <i class="bi bi-pencil-fill me-2"></i>Editar Usuário
+                    </a>
+                    <a href="{% url 'usuarios:usuario_set_password' usuario.pk %}" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-key-fill me-2"></i>Redefinir Senha
+                    </a>
+                    {% if usuario.is_active %}
+                        <button class="btn btn-outline-danger btn-sm" onclick="toggleStatus('desativar')">
+                            <i class="bi bi-x-circle-fill me-2"></i>Desativar Usuário
+                        </button>
+                    {% else %}
+                        <button class="btn btn-outline-success btn-sm" onclick="toggleStatus('ativar')">
+                            <i class="bi bi-check-circle-fill me-2"></i>Ativar Usuário
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Auditoria -->
+        {% if usuario.perfil %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Auditoria</h6>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted">
+                        <strong>Criado em:</strong><br>
+                        {{ usuario.perfil.created_at|date:"d/m/Y H:i" }}
+                        {% if usuario.perfil.created_by %}
+                            <br>por {{ usuario.perfil.created_by.get_full_name }}
+                        {% endif %}
+                    </small>
+                    
+                    <hr class="my-2">
+                    
+                    <small class="text-muted">
+                        <strong>Atualizado em:</strong><br>
+                        {{ usuario.perfil.updated_at|date:"d/m/Y H:i" }}
+                        {% if usuario.perfil.updated_by %}
+                            <br>por {{ usuario.perfil.updated_by.get_full_name }}
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleStatus(acao) {
+    const message = acao === 'ativar' ? 'ativar' : 'desativar';
+    if (confirm(`Tem certeza que deseja ${message} este usuário?`)) {
+        // Implementar lógica de ativação/desativação
+        alert('Funcionalidade em desenvolvimento.');
+    }
+}
+</script>
+{% endblock %}

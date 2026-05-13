@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if object %}Editar{% else %}Novo{% endif %} Lote de Café - Bellagio
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy fw-bold">
+        <i class="bi bi-boxes icon-gold me-2"></i>
+        {% if object %}Editar{% else %}Novo{% endif %} Lote de Café
+    </h1>
+    <a href="{% url 'produto:item_entrada_list' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-9">
+        <div class="card card-bellagio">
+            <div class="card-header card-header-bellagio">
+                <h5 class="mb-0">
+                    <i class="bi bi-form-text me-2"></i>
+                    Dados do Lote
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.entrada.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-box-arrow-in-down icon-gold me-1"></i>
+                                Entrada de Café *
+                            </label>
+                            {{ form.entrada }}
+                            {% if form.entrada.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.entrada.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.codigo_lote.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-upc icon-gold me-1"></i>
+                                Código do Lote *
+                            </label>
+                            {{ form.codigo_lote }}
+                            {% if form.codigo_lote.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.codigo_lote.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tipo_cafe.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-cup-hot icon-gold me-1"></i>
+                                Tipo de Café
+                            </label>
+                            {{ form.tipo_cafe }}
+                            {% if form.tipo_cafe.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.tipo_cafe.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tipo_preparo.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-gear icon-gold me-1"></i>
+                                Tipo de Preparo
+                            </label>
+                            {{ form.tipo_preparo }}
+                            {% if form.tipo_preparo.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.tipo_preparo.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.quantidade_sacas.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-box icon-gold me-1"></i>
+                                Quantidade de Sacas *
+                            </label>
+                            {{ form.quantidade_sacas }}
+                            {% if form.quantidade_sacas.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.quantidade_sacas.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Número de sacas</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.peso_total_kg.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-speedometer2 icon-gold me-1"></i>
+                                Peso Total (kg) *
+                            </label>
+                            {{ form.peso_total_kg }}
+                            {% if form.peso_total_kg.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.peso_total_kg.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Peso total em quilogramas</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tu.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-tag icon-gold me-1"></i>
+                                TU (Tipo Único)
+                            </label>
+                            {{ form.tu }}
+                            {% if form.tu.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.tu.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.padrao.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-award icon-gold me-1"></i>
+                                Padrão
+                            </label>
+                            {{ form.padrao }}
+                            {% if form.padrao.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.padrao.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.observacoes.id_for_label }}" class="form-label text-navy fw-bold">
+                            <i class="bi bi-chat-text icon-gold me-1"></i>
+                            Observações
+                        </label>
+                        {{ form.observacoes }}
+                        {% if form.observacoes.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.observacoes.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gold">
+                            <i class="bi bi-check-lg me-1"></i>
+                            Salvar Lote
+                        </button>
+                        <a href="{% url 'produto:item_entrada_list' %}" class="btn btn-outline-navy">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3">
+        <div class="card card-bellagio mb-3">
+            <div class="card-header card-header-gold">
+                <h6 class="mb-0 text-navy fw-bold">
+                    <i class="bi bi-calculator me-2"></i>
+                    Peso Médio
+                </h6>
+            </div>
+            <div class="card-body text-center">
+                <div id="peso-medio" class="h3 text-gold fw-bold">—</div>
+                <small class="text-muted">kg/saca</small>
+            </div>
+        </div>
+        
+        <div class="card card-bellagio">
+            <div class="card-header card-header-bellagio">
+                <h6 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Dicas
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle icon-gold me-2"></i>
+                        <span class="text-navy">Código único do lote</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle icon-gold me-2"></i>
+                        <span class="text-navy">Conferir pesos exatos</span>
+                    </li>
+                    <li class="mb-0">
+                        <i class="bi bi-check-circle icon-gold me-2"></i>
+                        <span class="text-navy">Tipo de preparo correto</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const quantidadeInput = document.getElementById('id_quantidade_sacas');
+    const pesoInput = document.getElementById('id_peso_total_kg');
+    const pesoMedioDiv = document.getElementById('peso-medio');
+    
+    function calcularPesoMedio() {
+        const quantidade = parseFloat(quantidadeInput.value) || 0;
+        const peso = parseFloat(pesoInput.value) || 0;
+        
+        if (quantidade > 0 && peso > 0) {
+            const pesoMedio = peso / quantidade;
+            pesoMedioDiv.textContent = pesoMedio.toFixed(1);
+        } else {
+            pesoMedioDiv.textContent = '—';
+        }
+    }
+    
+    quantidadeInput.addEventListener('input', calcularPesoMedio);
+    pesoInput.addEventListener('input', calcularPesoMedio);
+    
+    // Calcular na inicialização se houver valores
+    calcularPesoMedio();
+});
+</script>
+{% endblock %}

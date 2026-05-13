@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ noticia.titulo }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'produto:dashboard' %}">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'produto:noticia_cafe_list' %}">Notícias do Café</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                {{ noticia.titulo|truncatewords:5 }}
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <!-- Header da Notícia -->
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h1 class="card-title h4 mb-2">{{ noticia.titulo }}</h1>
+                            <div class="text-light">
+                                <span class="badge bg-light text-primary me-2">{{ noticia.fonte }}</span>
+                                <i class="bi bi-calendar"></i> {{ noticia.data_publicacao|date:"d/m/Y H:i" }}
+                                <span class="ms-3">
+                                    <i class="bi bi-clock"></i> Criado em {{ noticia.criado_em|date:"d/m/Y H:i" }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <a href="{{ noticia.url_noticia }}" target="_blank" 
+                               class="btn btn-light btn-sm">
+                                <i class="bi bi-box-arrow-up-right"></i> Ver Original
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imagem e Conteúdo -->
+                <div class="card-body">
+                    {% if noticia.imagem %}
+                        <div class="text-center mb-4">
+                            <img src="{{ noticia.imagem.url }}" 
+                                 class="img-fluid rounded shadow" 
+                                 alt="{{ noticia.titulo }}"
+                                 style="max-height: 400px; object-fit: cover;">
+                        </div>
+                    {% endif %}
+
+                    {% if noticia.descricao %}
+                        <div class="mb-4">
+                            <h5 class="text-muted mb-3">Descrição</h5>
+                            <p class="lead">{{ noticia.descricao }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Informações Técnicas -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="bi bi-info-circle text-primary"></i> 
+                                        Informações da Notícia
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li><strong>Fonte:</strong> {{ noticia.fonte }}</li>
+                                        <li><strong>Data Publicação:</strong> {{ noticia.data_publicacao|date:"d/m/Y H:i" }}</li>
+                                        <li><strong>URL Original:</strong> 
+                                            <a href="{{ noticia.url_noticia }}" target="_blank" class="text-decoration-none">
+                                                {{ noticia.url_noticia|truncatechars:50 }}
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+                                        </li>
+                                        {% if noticia.url_imagem_original %}
+                                            <li><strong>Imagem Original:</strong> 
+                                                <a href="{{ noticia.url_imagem_original }}" target="_blank" class="text-decoration-none">
+                                                    Ver imagem original <i class="bi bi-box-arrow-up-right"></i>
+                                                </a>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="bi bi-gear text-secondary"></i> 
+                                        Informações do Sistema
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li><strong>Criado em:</strong> {{ noticia.criado_em|date:"d/m/Y H:i:s" }}</li>
+                                        <li><strong>Atualizado em:</strong> {{ noticia.atualizado_em|date:"d/m/Y H:i:s" }}</li>
+                                        {% if noticia.criado_por %}
+                                            <li><strong>Criado por:</strong> {{ noticia.criado_por.get_full_name|default:noticia.criado_por.username }}</li>
+                                        {% endif %}
+                                        <li><strong>ID:</strong> <code>{{ noticia.id }}</code></li>
+                                        <li><strong>Hash:</strong> <code>{{ noticia.hash_conteudo|truncatechars:16 }}...</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer com Ações -->
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{% url 'produto:noticia_cafe_list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Voltar à Lista
+                            </a>
+                        </div>
+                        <div>
+                            <a href="{{ noticia.url_noticia }}" target="_blank" 
+                               class="btn btn-primary">
+                                <i class="bi bi-box-arrow-up-right"></i> Ler Notícia Completa
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notícias Relacionadas -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h5 class="mb-3">
+                <i class="bi bi-newspaper"></i> Outras notícias de {{ noticia.fonte }}
+            </h5>
+            <div class="row">
+                {% for relacionada in noticias_relacionadas %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            {% if relacionada.imagem %}
+                                <img src="{{ relacionada.imagem.url }}" class="card-img-top" 
+                                     style="height: 120px; object-fit: cover;" alt="{{ relacionada.titulo }}">
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <a href="{% url 'produto:noticia_cafe_detail' relacionada.pk %}" 
+                                       class="text-decoration-none">
+                                        {{ relacionada.titulo|truncatewords:8 }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    {{ relacionada.data_publicacao|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Implementar funcionalidades extras se necessário
+document.addEventListener('DOMContentLoaded', function() {
+    // Smooth scroll para âncoras
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

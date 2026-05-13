@@ -1,0 +1,116 @@
+{% extends 'base_admin.html' %}
+{% block title %}Circuit Break — Configurações{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 mb-1">
+            <i class="bi bi-shield-exclamation me-2"></i>
+            Circuit Break
+        </h1>
+        <p class="text-muted mb-0">Controle se a Bellagio está aceitando propostas dos produtores.</p>
+    </div>
+</div>
+
+{% if empresa %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        {% if empresa.aceita_propostas %}
+        <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-check-circle-fill text-success me-3" style="font-size: 2rem;"></i>
+            <div>
+                <h5 class="mb-1">Aceitando propostas</h5>
+                <p class="text-muted mb-0">Os produtores podem enviar propostas pelo dashboard.</p>
+            </div>
+        </div>
+        <form method="post" action="{% url 'empresas:circuit_break_toggle' %}" class="border-top pt-3">
+            {% csrf_token %}
+            <input type="hidden" name="aceita_propostas" value="false">
+            <input type="hidden" name="next" value="{% url 'empresas:circuit_break_config' %}">
+            <div class="mb-3">
+                <label for="motivo" class="form-label">Motivo (opcional)</label>
+                <input type="text" class="form-control" id="motivo" name="motivo" maxlength="255" placeholder="Ex: Volume máximo atingido, aguardando exportação...">
+                <div class="form-text">Se preenchido, será exibido aos produtores no banner do dashboard.</div>
+            </div>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-pause-circle me-2"></i>Pausar compras
+            </button>
+        </form>
+        {% else %}
+        <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-x-octagon-fill text-danger me-3" style="font-size: 2rem;"></i>
+            <div>
+                <h5 class="mb-1">Não aceitando propostas</h5>
+                {% if empresa.circuit_break_motivo %}
+                <p class="mb-1"><strong>Motivo:</strong> {{ empresa.circuit_break_motivo }}</p>
+                {% endif %}
+                {% if empresa.circuit_break_atualizado_em %}
+                <p class="text-muted small mb-0">Pausado em {{ empresa.circuit_break_atualizado_em|date:"d/m/Y H:i" }}{% if empresa.circuit_break_atualizado_por %} por {{ empresa.circuit_break_atualizado_por.get_full_name|default:empresa.circuit_break_atualizado_por.username }}{% endif %}.</p>
+                {% endif %}
+            </div>
+        </div>
+        <form method="post" action="{% url 'empresas:circuit_break_toggle' %}" class="border-top pt-3">
+            {% csrf_token %}
+            <input type="hidden" name="aceita_propostas" value="true">
+            <input type="hidden" name="next" value="{% url 'empresas:circuit_break_config' %}">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-play-circle me-2"></i>Retomar compras
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Histórico de alterações</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Usuário</th>
+                    <th>Ação</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><small>{{ log.alterado_em|date:"d/m/Y H:i" }}</small></td>
+                    <td>{% if log.alterado_por %}{{ log.alterado_por.get_full_name|default:log.alterado_por.username }}{% else %}<em class="text-muted">—</em>{% endif %}</td>
+                    <td>
+                        {% if log.aceita_propostas %}
+                        <span class="badge bg-success"><i class="bi bi-play-circle me-1"></i>Retomou compras</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-pause-circle me-1"></i>Pausou compras</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.motivo|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">Nenhuma alteração registrada ainda.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if is_paginated %}
+    <div class="card-footer bg-white">
+        <nav aria-label="Paginação">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="alert alert-warning">Nenhuma empresa ativa encontrada.</div>
+{% endif %}
+{% endblock %}

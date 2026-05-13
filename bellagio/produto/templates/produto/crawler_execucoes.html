@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Execuções - {{ crawler.nome }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+.execution-item {
+    border-left: 4px solid #e9ecef;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 0 8px 8px 0;
+    transition: all 0.3s ease;
+}
+.execution-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateX(2px);
+}
+.execution-item.success {
+    border-left-color: #28a745;
+    background: linear-gradient(90deg, rgba(40,167,69,0.1) 0%, rgba(248,249,250,1) 100%);
+}
+.execution-item.error {
+    border-left-color: #dc3545;
+    background: linear-gradient(90deg, rgba(220,53,69,0.1) 0%, rgba(248,249,250,1) 100%);
+}
+.execution-item.running {
+    border-left-color: #ffc107;
+    background: linear-gradient(90deg, rgba(255,193,7,0.1) 0%, rgba(248,249,250,1) 100%);
+}
+.execution-item.timeout {
+    border-left-color: #6c757d;
+    background: linear-gradient(90deg, rgba(108,117,125,0.1) 0%, rgba(248,249,250,1) 100%);
+}
+.status-icon {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+.crawler-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+.filter-card {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produto:crawler_list' %}">Crawlers</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'produto:crawler_detail' crawler.pk %}">{{ crawler.nome }}</a></li>
+                    <li class="breadcrumb-item active">Execuções</li>
+                </ol>
+            </nav>
+            <h2 class="mb-1">
+                {% if crawler.tipo == 'DOLAR' %}
+                    <i class="bi bi-currency-dollar text-success"></i>
+                {% else %}
+                    <i class="bi bi-cup-hot text-warning"></i>
+                {% endif %}
+                Execuções - {{ crawler.nome }}
+            </h2>
+            <p class="text-muted mb-0">Histórico completo de execuções deste crawler</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'produto:crawler_detail' crawler.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-eye"></i> Detalhes do Crawler
+            </a>
+            <a href="{% url 'produto:crawler_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Informações do Crawler -->
+    <div class="crawler-info">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center">
+                    {% if crawler.tipo == 'DOLAR' %}
+                        <i class="bi bi-currency-dollar me-3" style="font-size: 2rem;"></i>
+                    {% else %}
+                        <i class="bi bi-cup-hot me-3" style="font-size: 2rem;"></i>
+                    {% endif %}
+                    <div>
+                        <h5 class="mb-1">{{ crawler.nome }}</h5>
+                        <p class="mb-0 opacity-75">
+                            {{ crawler.get_tipo_display }} - {{ crawler.get_metodo_display|default:"HTML Scraping" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="fw-bold">{{ page_obj.paginator.count }}</div>
+                        <small class="opacity-75">Total</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold text-success">{{ sucessos }}</div>
+                        <small class="opacity-75">Sucessos</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold text-danger">{{ erros }}</div>
+                        <small class="opacity-75">Erros</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filter-card">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="status" class="form-label small fw-bold">Status</label>
+                <select name="status" id="status" class="form-select form-select-sm">
+                    <option value="">Todos os status</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="data_inicio" class="form-label small fw-bold">Data Início</label>
+                <input type="date" name="data_inicio" id="data_inicio" class="form-control form-control-sm" 
+                       value="{{ data_inicio_filter|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-3">
+                <label for="data_fim" class="form-label small fw-bold">Data Fim</label>
+                <input type="date" name="data_fim" id="data_fim" class="form-control form-control-sm" 
+                       value="{{ data_fim_filter|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary btn-sm me-2">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+                <a href="{% url 'produto:crawler_execucoes' crawler.pk %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i> Limpar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lista de Execuções -->
+    <div class="row">
+        <div class="col-12">
+            {% if page_obj.object_list %}
+                <!-- Cabeçalho com estatísticas -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history"></i> 
+                        Histórico de Execuções
+                        <span class="badge bg-primary ms-2">{{ page_obj.paginator.count }}</span>
+                    </h5>
+                    <small class="text-muted">
+                        Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} execuções
+                    </small>
+                </div>
+
+                <!-- Lista de execuções -->
+                {% for execucao in page_obj %}
+                    <div class="execution-item {% if execucao.status == 'SUCESSO' %}success{% elif execucao.status == 'ERRO' %}error{% elif execucao.status == 'TIMEOUT' %}timeout{% else %}running{% endif %}">
+                        <div class="row align-items-start">
+                            <div class="col-md-2">
+                                <div class="d-flex align-items-center mb-2">
+                                    {% if execucao.status == 'SUCESSO' %}
+                                        <i class="bi bi-check-circle text-success status-icon"></i>
+                                        <span class="badge bg-success">{{ execucao.get_status_display }}</span>
+                                    {% elif execucao.status == 'ERRO' %}
+                                        <i class="bi bi-x-circle text-danger status-icon"></i>
+                                        <span class="badge bg-danger">{{ execucao.get_status_display }}</span>
+                                    {% elif execucao.status == 'TIMEOUT' %}
+                                        <i class="bi bi-clock text-secondary status-icon"></i>
+                                        <span class="badge bg-secondary">{{ execucao.get_status_display }}</span>
+                                    {% else %}
+                                        <i class="bi bi-hourglass-split text-warning status-icon"></i>
+                                        <span class="badge bg-warning">{{ execucao.get_status_display }}</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">
+                                    {{ execucao.data_inicio|date:"d/m/Y H:i:s" }}
+                                </small>
+                            </div>
+                            
+                            <div class="col-md-7">
+                                {% if execucao.status == 'SUCESSO' %}
+                                    <div class="mb-2">
+                                        <strong class="text-success">Dados coletados com sucesso</strong>
+                                        {% if execucao.valor_extraido and execucao.valor_processado %}
+                                            <div class="mt-1">
+                                                <small class="text-muted">
+                                                    Valor extraído: <code>{{ execucao.valor_extraido }}</code> → 
+                                                    Processado: <strong>{{ execucao.valor_processado }}</strong>
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% elif execucao.status == 'ERRO' %}
+                                    <div class="mb-2">
+                                        <strong class="text-danger">Erro na execução</strong>
+                                        {% if execucao.erro_detalhado %}
+                                            <div class="mt-1">
+                                                <small class="text-danger">{{ execucao.erro_detalhado|truncatechars:150 }}</small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="mb-2">
+                                        <strong class="text-warning">Execução em andamento ou interrompida</strong>
+                                    </div>
+                                {% endif %}
+
+                                {% if execucao.log_execucao %}
+                                    <details class="mt-2">
+                                        <summary class="text-primary" style="cursor: pointer;">
+                                            <small><i class="bi bi-file-text"></i> Ver log detalhado</small>
+                                        </summary>
+                                        <div class="mt-2 p-2 bg-light border rounded">
+                                            <pre class="small mb-0">{{ execucao.log_execucao }}</pre>
+                                        </div>
+                                    </details>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-3 text-end">
+                                <div class="row text-center">
+                                    {% if execucao.tempo_execucao_ms %}
+                                        <div class="col-6">
+                                            <div class="fw-bold">{{ execucao.tempo_execucao_ms }}ms</div>
+                                            <small class="text-muted">Duração</small>
+                                        </div>
+                                    {% endif %}
+                                    {% if execucao.codigo_http %}
+                                        <div class="col-6">
+                                            <div class="fw-bold {% if execucao.codigo_http == 200 %}text-success{% else %}text-danger{% endif %}">
+                                                {{ execucao.codigo_http }}
+                                            </div>
+                                            <small class="text-muted">HTTP</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if execucao.data_fim %}
+                                    <small class="text-muted d-block mt-2">
+                                        Finalizado: {{ execucao.data_fim|date:"H:i:s" }}
+                                    </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Paginação -->
+                {% if page_obj.has_other_pages %}
+                    <nav aria-label="Paginação de execuções" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if data_inicio_filter %}data_inicio={{ data_inicio_filter|date:'Y-m-d' }}&{% endif %}{% if data_fim_filter %}data_fim={{ data_fim_filter|date:'Y-m-d' }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                        <i class="bi bi-chevron-left"></i> Anterior
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if data_inicio_filter %}data_inicio={{ data_inicio_filter|date:'Y-m-d' }}&{% endif %}{% if data_fim_filter %}data_fim={{ data_fim_filter|date:'Y-m-d' }}&{% endif %}page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if data_inicio_filter %}data_inicio={{ data_inicio_filter|date:'Y-m-d' }}&{% endif %}{% if data_fim_filter %}data_fim={{ data_fim_filter|date:'Y-m-d' }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                        Próxima <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-clock-history text-muted" style="font-size: 4rem;"></i>
+                    <h5 class="text-muted mt-3">Nenhuma execução encontrada</h5>
+                    <p class="text-muted">Este crawler ainda não foi executado ou não há execuções que correspondam aos filtros aplicados.</p>
+                    
+                    {% if not status_filter and not data_inicio_filter and not data_fim_filter %}
+                        {% if crawler.ativo and crawler.status == 'ATIVO' %}
+                            <div class="mt-3">
+                                <button onclick="executarCrawler('{{ crawler.pk }}')" class="btn btn-success">
+                                    <i class="bi bi-play"></i> Executar Crawler Agora
+                                </button>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="mt-3">
+                            <a href="{% url 'produto:crawler_execucoes' crawler.pk %}" class="btn btn-primary">
+                                <i class="bi bi-x-circle"></i> Remover Filtros
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function executarCrawler(crawlerId) {
+    if (!confirm('Deseja executar este crawler agora?')) {
+        return;
+    }
+    
+    const button = event.target;
+    const originalContent = button.innerHTML;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Executando...';
+    button.disabled = true;
+    
+    fetch(`/produto/crawlers/${crawlerId}/executar/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        button.innerHTML = originalContent;
+        button.disabled = false;
+        
+        if (data.success) {
+            showAlert('success', `Crawler executado com sucesso! Status: ${data.status}`);
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showAlert('danger', `Erro ao executar crawler: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        button.innerHTML = originalContent;
+        button.disabled = false;
+        showAlert('danger', 'Erro de comunicação com o servidor');
+        console.error('Error:', error);
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

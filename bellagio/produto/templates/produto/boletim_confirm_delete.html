@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Boletim - Bellagio{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-bellagio">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i> Confirmar Exclusão</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="lead text-navy">Tem certeza que deseja excluir este boletim?</p>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <strong class="text-navy">{{ object.titulo }}</strong>
+                        <div class="small text-muted">Publicado em {{ object.data_publicacao|date:"d/m/Y H:i" }}</div>
+                    </div>
+                    <p class="text-muted small mb-0">Esta ação não pode ser desfeita. Se prefere apenas ocultar dos produtores, edite o boletim e desmarque "Publicado".</p>
+                </div>
+                <div class="card-footer d-flex justify-content-end gap-2">
+                    <a href="{% url 'produto:boletim_list' %}" class="btn btn-outline-navy">
+                        <i class="bi bi-x-lg me-1"></i> Cancelar
+                    </a>
+                    <form method="post" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i> Confirmar Exclusão
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

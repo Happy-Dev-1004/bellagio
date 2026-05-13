@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ titulo }} - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-coffee-dark mb-1">
+            <i class="bi bi-person-{% if acao == 'criar' %}plus{% else %}pencil{% endif %}-fill me-2"></i>{{ titulo }}
+        </h2>
+        <p class="text-muted mb-0">
+            {% if acao == 'criar' %}
+                Cadastrar novo usuário no sistema
+            {% else %}
+                Editar informações do usuário
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'usuarios:usuario_list' %}" class="btn btn-outline-plantation">
+        <i class="bi bi-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="post" id="usuarioForm">
+            {% csrf_token %}
+            
+            <!-- Abas -->
+            <ul class="nav nav-tabs mb-4" id="usuarioTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="dados-tab" data-bs-toggle="tab" 
+                            data-bs-target="#dados" type="button" role="tab">
+                        <i class="bi bi-person-fill me-2"></i>Dados Básicos
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="perfil-tab" data-bs-toggle="tab" 
+                            data-bs-target="#perfil" type="button" role="tab">
+                        <i class="bi bi-card-text me-2"></i>Perfil
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="grupos-tab" data-bs-toggle="tab" 
+                            data-bs-target="#grupos" type="button" role="tab">
+                        <i class="bi bi-shield-check me-2"></i>Grupos e Permissões
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Conteúdo das Abas -->
+            <div class="tab-content" id="usuarioTabsContent">
+                <!-- Aba Dados Básicos -->
+                <div class="tab-pane fade show active" id="dados" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header bg-coffee-light text-white">
+                            <h6 class="mb-0"><i class="bi bi-person-fill me-2"></i>Informações Básicas</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                                            Nome de Usuário *
+                                        </label>
+                                        {{ form.username }}
+                                        {% if form.username.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {{ form.username.errors|first }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">
+                                            E-mail *
+                                        </label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {{ form.email.errors|first }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">
+                                            Nome *
+                                        </label>
+                                        {{ form.first_name }}
+                                        {% if form.first_name.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {{ form.first_name.errors|first }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">
+                                            Sobrenome *
+                                        </label>
+                                        {{ form.last_name }}
+                                        {% if form.last_name.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {{ form.last_name.errors|first }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if acao == 'criar' %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.cpf.id_for_label }}" class="form-label fw-semibold">
+                                                CPF
+                                            </label>
+                                            {{ form.cpf }}
+                                            <small class="text-muted">Informe o CPF para vincular a um cliente existente ou criar um novo</small>
+                                            {% if form.cpf.errors %}
+                                                <div class="text-danger small mt-1">
+                                                    {{ form.cpf.errors|first }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold">
+                                                Senha *
+                                            </label>
+                                            {{ form.password1 }}
+                                            {% if form.password1.errors %}
+                                                <div class="text-danger small mt-1">
+                                                    {{ form.password1.errors|first }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold">
+                                                Confirmar Senha *
+                                            </label>
+                                            {{ form.password2 }}
+                                            {% if form.password2.errors %}
+                                                <div class="text-danger small mt-1">
+                                                    {{ form.password2.errors|first }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if acao == 'editar' %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                {{ form.is_active }}
+                                                <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                                    Usuário Ativo
+                                                </label>
+                                            </div>
+                                            <small class="text-muted">Desmarque para desativar o usuário</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Perfil -->
+                <div class="tab-pane fade" id="perfil" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header bg-plantation-green text-white">
+                            <h6 class="mb-0"><i class="bi bi-card-text me-2"></i>Informações do Perfil</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.telefone.id_for_label }}" class="form-label fw-semibold">
+                                            Telefone
+                                        </label>
+                                        {{ form.telefone }}
+                                        <small class="text-muted">Formato: (11) 99999-9999</small>
+                                        {% if form.telefone.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {{ form.telefone.errors|first }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.cargo.id_for_label }}" class="form-label fw-semibold">
+                                            Cargo
+                                        </label>
+                                        {{ form.cargo }}
+                                        {% if form.cargo.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {{ form.cargo.errors|first }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            {{ form.recebe_notificacoes }}
+                                            <label class="form-check-label fw-semibold" for="{{ form.recebe_notificacoes.id_for_label }}">
+                                                Receber Notificações por E-mail
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">O usuário receberá notificações importantes do sistema</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Grupos -->
+                <div class="tab-pane fade" id="grupos" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header bg-coffee-medium text-white">
+                            <h6 class="mb-0"><i class="bi bi-shield-check me-2"></i>Grupos e Permissões</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if acao == 'criar' %}
+                                <div class="mb-3">
+                                    <label for="{{ form.grupo.id_for_label }}" class="form-label fw-semibold">
+                                        Grupo *
+                                    </label>
+                                    {{ form.grupo }}
+                                    <small class="text-muted d-block mt-1">
+                                        Selecione o grupo principal do usuário
+                                    </small>
+                                    {% if form.grupo.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.grupo.errors|first }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Grupos</label>
+                                    <div class="border rounded p-3">
+                                        {% for grupo in form.grupos %}
+                                            <div class="form-check mb-2">
+                                                {{ grupo.tag }}
+                                                <label class="form-check-label" for="{{ grupo.id_for_label }}">
+                                                    {{ grupo.choice_label }}
+                                                    {% if grupo.choice_label == 'Administradores' %}
+                                                        <span class="badge bg-coffee-dark ms-2">Admin</span>
+                                                    {% elif 'Produtor' in grupo.choice_label %}
+                                                        <span class="badge bg-plantation-green ms-2">Cliente</span>
+                                                    {% endif %}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <small class="text-muted">
+                                        Selecione os grupos que o usuário deve pertencer
+                                    </small>
+                                </div>
+                            {% endif %}
+
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading">
+                                    <i class="bi bi-info-circle me-2"></i>Sobre os Grupos
+                                </h6>
+                                <ul class="mb-0">
+                                    <li><strong>Administradores:</strong> Acesso total ao sistema, podem gerenciar usuários e configurações</li>
+                                    <li><strong>Clientes / Produtor de Café:</strong> Acesso limitado, podem apenas editar seu próprio perfil</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'usuarios:usuario_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-coffee">
+                    <i class="bi bi-check-circle me-2"></i>
+                    {% if acao == 'criar' %}Criar Usuário{% else %}Salvar Alterações{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sidebar com Informações -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Dicas</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Use um nome de usuário único e fácil de lembrar
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        O e-mail será usado para login e notificações
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Escolha uma senha forte com pelo menos 8 caracteres
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Defina o grupo correto para as permissões adequadas
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        {% if acao == 'editar' %}
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Segurança</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">Para alterar a senha do usuário:</p>
+                    <a href="{% url 'usuarios:usuario_set_password' object.pk %}" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-key me-2"></i>Redefinir Senha
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Máscara para CPF
+const cpfInput = document.getElementById('{{ form.cpf.id_for_label }}');
+if (cpfInput) {
+    cpfInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 9) {
+            value = value.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, '$1.$2.$3-$4');
+        } else if (value.length > 6) {
+            value = value.replace(/^(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+        } else if (value.length > 3) {
+            value = value.replace(/^(\d{3})(\d{0,3})/, '$1.$2');
+        }
+        e.target.value = value;
+    });
+}
+
+// Máscara para telefone
+document.getElementById('{{ form.telefone.id_for_label }}').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 11) {
+        value = value.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+    } else if (value.length >= 7) {
+        value = value.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
+    } else if (value.length >= 3) {
+        value = value.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+    } else if (value.length >= 1) {
+        value = value.replace(/^(\d{0,2})/, '($1');
+    }
+    e.target.value = value;
+});
+
+// Validação do formulário
+document.getElementById('usuarioForm').addEventListener('submit', function(e) {
+    const requiredFields = document.querySelectorAll('input[required], select[required]');
+    let hasError = false;
+
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            field.classList.add('is-invalid');
+            hasError = true;
+        } else {
+            field.classList.remove('is-invalid');
+        }
+    });
+
+    if (hasError) {
+        e.preventDefault();
+        alert('Por favor, preencha todos os campos obrigatórios.');
+    }
+});
+</script>
+{% endblock %}

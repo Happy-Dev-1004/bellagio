@@ -1,0 +1,1217 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+/* ── Mercado collapsible ─────────────────────────────── */
+.mercado-collapsible { background:#fff; border:1px solid #e9ecef; border-radius:10px; margin-bottom:1.25rem; }
+.mercado-summary { padding:.85rem 1.2rem; cursor:pointer; display:flex; align-items:center; gap:.7rem; font-weight:600; font-size:.9rem; color:#1A1D35; list-style:none; user-select:none; }
+.mercado-summary::-webkit-details-marker { display:none; }
+.mercado-resumo { font-size:.78rem; color:#6b7280; margin-left:auto; margin-right:.5rem; }
+details[open] .mercado-summary .bi-chevron-down { transform:rotate(180deg); }
+.bi-chevron-down { transition:transform .2s; }
+.mercado-body { padding:1.1rem 1.2rem; border-top:1px solid #f1f3f5; }
+
+/* ── Source cards ────────────────────────────────────── */
+.source-cards { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem; }
+.source-card { background:#fff; border:2px solid #e9ecef; border-radius:10px; padding:1rem 1.2rem; transition:border-color .2s, box-shadow .2s; }
+.source-card.active { border-color:#BC9B5F; box-shadow:0 0 0 3px rgba(188,155,95,.12); }
+.source-card .card-icon { font-size:1.4rem; color:#BC9B5F; margin-bottom:.35rem; display:block; }
+.source-card .form-select, .source-card .form-control { margin-top:.5rem; }
+.source-card-full { width:100%; }
+
+/* ── Comparison table ────────────────────────────────── */
+.comparison-wrap { background:#fff; border:1px solid #e9ecef; border-radius:10px; overflow:hidden; margin-bottom:.75rem; }
+.comp-table-header { background:#1A1D35; color:#fff; padding:.75rem 1.2rem; display:flex; align-items:center; justify-content:space-between; }
+.comp-table-header h6 { margin:0; font-size:.95rem; color:#fff; font-weight:700; letter-spacing:.02em; }
+.comparison-table { width:100%; border-collapse:collapse; }
+.comparison-table th { background:#f0f2f5; padding:.6rem 1rem; font-size:.73rem; text-transform:uppercase; letter-spacing:.05em; color:#374151; border-bottom:1px solid #d1d5db; font-weight:700; }
+.comparison-table td { padding:.65rem 1rem; border-bottom:1px solid #f0f2f5; vertical-align:middle; }
+.comparison-table tbody tr:last-child td { border-bottom:none; }
+.comparison-table tbody tr:hover td { background:#f8f9fb; }
+.col-cliente { text-align:center; width:18%; font-weight:700; font-size:.92rem; color:#111827; }
+.col-diff { text-align:center; width:8%; }
+.col-template { width:18%; }
+.col-template .form-control { font-size:.85rem; padding:.28rem .5rem; max-width:110px; }
+.col-cliente .form-control { font-size:.85rem; padding:.28rem .5rem; max-width:110px; margin:0 auto; text-align:center; }
+.field-label { font-size:.87rem; color:#111827; font-weight:600; }
+.bebida-row td { padding:.5rem 1rem; background:#fafbfc; }
+.bebida-checkboxes { display:flex; flex-wrap:wrap; gap:.35rem .9rem; }
+.bebida-checkboxes .form-check { margin:0; }
+.bebida-checkboxes .form-check-label { font-size:.8rem; }
+
+/* ── Diff badges ─────────────────────────────────────── */
+.diff-badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:.76rem; font-weight:700; }
+.diff-positive { background:#d1fae5; color:#065f46; }
+.diff-negative { background:#fee2e2; color:#991b1b; }
+.diff-neutral   { background:#f3f4f6; color:#9ca3af; }
+
+/* ── Regras chips (hidden container for JS compat) ───── */
+.regras-chips { display:flex; flex-wrap:wrap; gap:.35rem; }
+.regra-chip { display:none; } /* hidden — admin only */
+
+/* ── Sticky result bar ───────────────────────────────── */
+.resultado-sticky {
+    position:fixed; bottom:0; left:0; right:0;   /* left overridden by JS */
+    z-index:1050;
+    background:linear-gradient(135deg, #1A1D35 0%, #252a5e 100%);
+    display:flex; align-items:stretch;
+    box-shadow:0 -4px 24px rgba(0,0,0,.28);
+    height:76px; border-top:2px solid #BC9B5F;
+    transition: left .3s;
+}
+.resultado-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid rgba(255,255,255,.07); padding:0 .5rem; }
+.resultado-label { font-size:.62rem; text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,.6); margin-bottom:1px; }
+.resultado-valor { font-size:1.2rem; font-weight:700; color:#fff; line-height:1.15; }
+.resultado-cliente  .resultado-valor { color:#4ade80; }
+.resultado-template .resultado-valor { color:#BC9B5F; }
+.resultado-sub { font-size:.62rem; color:rgba(255,255,255,.5); }
+/* Detalhes toggle */
+.btn-detalhe { background:none; border:none; color:rgba(255,255,255,.65); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:.65rem; padding:0 .7rem; flex:none; transition:color .2s; border-right:1px solid rgba(255,255,255,.07); }
+.btn-detalhe:hover { color:#fff; }
+.btn-detalhe .bi { font-size:.95rem; transition:transform .25s; }
+/* Action buttons inside sticky */
+.sticky-actions { display:flex; flex-direction:column; justify-content:center; gap:.35rem; padding:0 .9rem; flex-shrink:0; }
+.sticky-btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:.3rem .85rem; border-radius:6px; font-size:.78rem; font-weight:600; cursor:pointer; white-space:nowrap; text-decoration:none; border:1px solid transparent; line-height:1.3; }
+.sticky-btn-calc   { background:rgba(188,155,95,.18); color:#f0c97a; border-color:rgba(188,155,95,.35); }
+.sticky-btn-calc:hover { background:rgba(188,155,95,.32); color:#f5d98a; }
+.sticky-btn-cancel { background:rgba(255,255,255,.07); color:rgba(255,255,255,.75); border-color:rgba(255,255,255,.15); }
+.sticky-btn-cancel:hover { background:rgba(255,255,255,.14); color:#fff; }
+.sticky-btn-save   { background:#BC9B5F; color:#fff; border-color:#a88548; }
+.sticky-btn-save:hover { background:#a88548; }
+.sticky-btn-reset {
+    align-self:center;
+    margin:0 .9rem 0 .8rem;
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:6px;
+    padding:.4rem .85rem;
+    font-size:.78rem;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:.35rem;
+    white-space:nowrap;
+    flex-shrink:0;
+}
+.sticky-btn-reset:hover { background:rgba(188,155,95,.22); border-color:#BC9B5F; }
+
+/* ── Detail panel (above sticky) ────────────────────── */
+.detalhe-expandido {
+    position:fixed; bottom:80px; left:0; right:0;  /* left overridden by JS */
+    z-index:1049;
+    background:#fff; border-top:2px solid #e9ecef;
+    box-shadow:0 -4px 20px rgba(0,0,0,.1);
+    padding:1rem 1.5rem;
+    display:none;
+}
+.detalhe-expandido.open { display:block; }
+.detalhe-col-title { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; margin-bottom:.5rem; }
+.detalhe-metric { background:#f8f9fa; border-radius:6px; padding:.4rem .7rem; }
+.detalhe-metric small { font-size:.7rem; color:#9ca3af; display:block; }
+.detalhe-metric div { font-size:.88rem; font-weight:600; color:#1A1D35; }
+
+/* ── Obs section ─────────────────────────────────────── */
+.obs-section { margin-bottom:110px; }
+
+/* ── Focus ring ──────────────────────────────────────── */
+.form-control:focus, .form-select:focus {
+    border-color:#BC9B5F;
+    box-shadow:0 0 0 .2rem rgba(188,155,95,.2);
+}
+
+/* ── Mobile ──────────────────────────────────────────── */
+@media (max-width:768px) {
+    .source-cards { grid-template-columns:1fr; }
+    .col-diff { display:none; }
+    .comp-table-header { flex-direction:column; align-items:flex-start; gap:.6rem; }
+    .regras-cols { grid-template-columns:1fr; }
+    .resultado-sticky { height:72px; }
+    .resultado-valor { font-size:1.05rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+
+    <!-- ── Page Header ───────────────────────────────────── -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1" style="color:#1A1D35; font-weight:700;">
+                <i class="bi bi-calculator me-2" style="color:#BC9B5F;"></i>
+                {% if object %}Editar Simulação{% else %}Nova Simulação de Preço{% endif %}
+            </h1>
+            <p class="text-muted mb-0 small">Compare a qualidade do produtor com o padrão Bellagio</p>
+        </div>
+        <a href="{% url 'produto:simulacao_preco_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+
+    <form method="post" id="simulacao-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger alert-dismissible d-flex align-items-center mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>{{ form.non_field_errors }}</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <!-- ── Referências de Mercado (oculto — valores carregados funcionam nos cálculos) ─── -->
+        <details id="referencias-mercado-container" class="mercado-collapsible" style="display:none;">
+            <summary class="mercado-summary">
+                <i class="bi bi-graph-up-arrow" style="color:#BC9B5F;"></i>
+                Referências de Mercado
+                <span id="mercado-resumo" class="mercado-resumo">—</span>
+                <i class="bi bi-chevron-down"></i>
+            </summary>
+            <div class="mercado-body">
+                <div class="row g-3" id="cotacoes-row">
+                    <div class="col-lg col-md-4">
+                        <label class="form-label fw-bold small">Cotação Bolsa</label>
+                        {{ form.cotacao_bolsa }}
+                        {% if form.cotacao_bolsa.errors %}<div class="text-danger small">{{ form.cotacao_bolsa.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label fw-bold small">Valor Bolsa</label>
+                        {{ form.bolsa_valor }}
+                        {% if form.bolsa_valor.errors %}<div class="text-danger small">{{ form.bolsa_valor.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-lg col-md-4">
+                        <label class="form-label fw-bold small">Cotação Dólar</label>
+                        {{ form.cotacao_dolar }}
+                        {% if form.cotacao_dolar.errors %}<div class="text-danger small">{{ form.cotacao_dolar.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label fw-bold small">Valor Dólar</label>
+                        {{ form.dolar_valor }}
+                        {% if form.dolar_valor.errors %}<div class="text-danger small">{{ form.dolar_valor.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold small">Taxa</label>
+                        <input type="number" class="form-control" name="{{ form.taxa_manual.html_name }}" value="1.3228" step="0.0001" id="{{ form.taxa_manual.id_for_label }}">
+                        {% if form.taxa_manual.errors %}<div class="text-danger small">{{ form.taxa_manual.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="atualizar-cotacoes-auto">
+                        <label class="form-check-label small fw-bold" for="atualizar-cotacoes-auto">
+                            <i class="bi bi-arrow-repeat me-1"></i>
+                            Atualizar cotações automaticamente
+                            <span class="badge bg-info ms-2" id="status-atualizacao">Ativo</span>
+                        </label>
+                        <small class="d-block text-muted mt-1">Atualiza a cada 30 segundos quando ativo</small>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- ── Source Cards (Classificação do Produtor + Padrão Bellagio) ─── -->
+        <div class="source-cards">
+            <div class="source-card" id="card-classificacao">
+                <span class="card-icon"><i class="bi bi-clipboard-check-fill"></i></span>
+                <label class="form-label fw-bold mb-1">Classificação do Produtor</label>
+                {{ form.classificacao_cafe }}
+                {% if form.classificacao_cafe.errors %}<div class="text-danger small">{{ form.classificacao_cafe.errors }}</div>{% endif %}
+                <small class="text-muted d-block mt-1">Dados reais de um lote classificado</small>
+            </div>
+            <div class="source-card" id="card-qualidade">
+                <span class="card-icon"><i class="bi bi-award-fill"></i></span>
+                <label class="form-label fw-bold mb-1">Padrão Bellagio</label>
+                {{ form.qualidade_cafe }}
+                {% if form.qualidade_cafe.errors %}<div class="text-danger small">{{ form.qualidade_cafe.errors }}</div>{% endif %}
+                <small class="text-muted d-block mt-1">Template padrão de qualidade</small>
+            </div>
+        </div>
+
+        <!-- Hidden mirror select used by JS (calcularSimulacaoComRegras, aplicarTemplate) -->
+        <select id="qualidade-comparacao" style="display:none;"><option value=""></option></select>
+
+        <!-- Hidden display for JS compat -->
+        <div id="classificacao-real-display" style="display:none;"></div>
+
+        <!-- ── Comparison Table ──────────────────────────── -->
+        <div class="comparison-wrap mb-3">
+            <div class="comp-table-header">
+                <h6>
+                    <i class="bi bi-table me-2" style="color:#BC9B5F;"></i>Análise Comparativa de Qualidade
+                </h6>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width:22%;">Atributo</th>
+                        <th class="col-cliente">
+                            <i class="bi bi-person-check me-1"></i>Produtor <small class="text-muted fw-normal">(editável)</small>
+                        </th>
+                        <th class="col-diff" title="Diferença: Produtor vs Padrão Bellagio">Δ</th>
+                        <th class="col-template">
+                            <i class="bi bi-award me-1"></i>Padrão Bellagio <small class="text-muted fw-normal">(editável)</small>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="field-label">Peneira 17 (%)</td>
+                        <td class="col-cliente">
+                            {{ form.peneira_17_produtor }}
+                            {% if form.peneira_17_produtor.errors %}<div class="text-danger small">{{ form.peneira_17_produtor.errors }}</div>{% endif %}
+                        </td>
+                        <td class="col-diff"><span id="diff-peneira-17" class="diff-badge diff-neutral">—</span></td>
+                        <td class="col-template">
+                            {{ form.peneira_17 }}
+                            {% if form.peneira_17.errors %}<div class="text-danger small">{{ form.peneira_17.errors }}</div>{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Catação (%)</td>
+                        <td class="col-cliente">
+                            {{ form.catacao_produtor }}
+                            {% if form.catacao_produtor.errors %}<div class="text-danger small">{{ form.catacao_produtor.errors }}</div>{% endif %}
+                        </td>
+                        <td class="col-diff"><span id="diff-catacao" class="diff-badge diff-neutral">—</span></td>
+                        <td class="col-template">
+                            {{ form.catacao }}
+                            {% if form.catacao.errors %}<div class="text-danger small">{{ form.catacao.errors }}</div>{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Fundo (%)</td>
+                        <td class="col-cliente">
+                            {{ form.fundo_produtor }}
+                            {% if form.fundo_produtor.errors %}<div class="text-danger small">{{ form.fundo_produtor.errors }}</div>{% endif %}
+                        </td>
+                        <td class="col-diff"><span id="diff-fundo" class="diff-badge diff-neutral">—</span></td>
+                        <td class="col-template">
+                            {{ form.fundo }}
+                            {% if form.fundo.errors %}<div class="text-danger small">{{ form.fundo.errors }}</div>{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Broca (%)</td>
+                        <td class="col-cliente">
+                            {{ form.broca_produtor }}
+                            {% if form.broca_produtor.errors %}<div class="text-danger small">{{ form.broca_produtor.errors }}</div>{% endif %}
+                        </td>
+                        <td class="col-diff"><span id="diff-broca" class="diff-badge diff-neutral">—</span></td>
+                        <td class="col-template">
+                            {{ form.broca }}
+                            {% if form.broca.errors %}<div class="text-danger small">{{ form.broca.errors }}</div>{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="field-label">Impureza (%)</td>
+                        <td class="col-cliente">
+                            {{ form.impureza_produtor }}
+                            {% if form.impureza_produtor.errors %}<div class="text-danger small">{{ form.impureza_produtor.errors }}</div>{% endif %}
+                        </td>
+                        <td class="col-diff"><span id="diff-impureza" class="diff-badge diff-neutral">—</span></td>
+                        <td class="col-template">
+                            {{ form.impureza }}
+                            {% if form.impureza.errors %}<div class="text-danger small">{{ form.impureza.errors }}</div>{% endif %}
+                        </td>
+                    </tr>
+                    <tr style="background:#f9fafb;">
+                        <td class="field-label" style="color:#6b7280;">Catação Total</td>
+                        <td class="col-cliente" style="color:#6b7280;">
+                            <div class="form-control bg-light text-muted" id="disp-catacao-total-cliente" style="font-size:.88rem; padding:.3rem .6rem;">—</div>
+                        </td>
+                        <td class="col-diff"></td>
+                        <td class="col-template">
+                            <div class="form-control bg-light text-muted" id="catacao-total-display" style="font-size:.88rem; padding:.3rem .6rem;">—</div>
+                        </td>
+                    </tr>
+                    <tr class="bebida-row">
+                        <td class="field-label">Tipos de Café / Bebida</td>
+                        <td class="col-cliente" style="font-size:.8rem;">
+                            <div class="bebida-checkboxes">
+                                {% for choice in form.bebidas_tipos_produtor %}
+                                    <div class="form-check form-check-sm">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label small" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.bebidas_tipos_produtor.errors %}<div class="text-danger small mt-1">{{ form.bebidas_tipos_produtor.errors }}</div>{% endif %}
+                        </td>
+                        <td class="col-diff"></td>
+                        <td class="col-template" colspan="1">
+                            <div class="bebida-checkboxes">
+                                {% for choice in form.bebidas_tipos %}
+                                    <div class="form-check form-check-sm">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label small" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.bebidas_tipos.errors %}<div class="text-danger small mt-1">{{ form.bebidas_tipos.errors }}</div>{% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Regras: divs ocultos para compat JS (não exibidos ao usuário) -->
+            <div style="display:none;">
+                <div id="regras-count-badge"></div>
+                <div id="regras-aplicadas-left" class="regras-chips"></div>
+                <div id="regras-aplicadas-right" class="regras-chips"></div>
+            </div>
+        </div>
+
+        <!-- ── Observações ────────────────────────────────── -->
+        <div class="obs-section">
+            <div class="card shadow-sm">
+                <div class="card-body py-3">
+                    <label class="form-label fw-bold small mb-2">
+                        <i class="bi bi-sticky me-1" style="color:#BC9B5F;"></i>{{ form.observacoes.label }}
+                    </label>
+                    {{ form.observacoes }}
+                    {% if form.observacoes.errors %}<div class="text-danger small">{{ form.observacoes.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- espaço para não cobrir conteúdo com a sticky bar -->
+        <div style="height:90px;"></div>
+
+        <!-- Hidden compat elements for JS -->
+        <div style="display:none;">
+            <span id="left-proposta-destaque"></span>
+            <span id="right-proposta-destaque"></span>
+            <span id="diff-proposta-destaque"></span>
+            <span id="diff-percent-destaque"></span>
+        </div>
+
+    </form><!-- /form -->
+
+    <!-- ── Sticky Bar: resultados + ações ───────────────── -->
+    <div class="resultado-sticky" id="resultado-sticky">
+        <button type="button" class="sticky-btn-reset" onclick="resetarTudo()" title="Limpar valores do Produtor e do Padrão Bellagio">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+        </button>
+        <div class="resultado-col resultado-cliente">
+            <div class="resultado-label">Produtor</div>
+            <div class="resultado-valor" id="sticky-proposta-left">—</div>
+            <div class="resultado-sub">/saca</div>
+        </div>
+        <div class="resultado-col resultado-diff">
+            <div class="resultado-label">Diferença</div>
+            <div class="resultado-valor" id="sticky-diff" style="font-size:1.05rem;">—</div>
+            <div class="resultado-sub" id="sticky-diff-pct">—</div>
+        </div>
+        <div class="resultado-col resultado-template">
+            <div class="resultado-label">Padrão Bellagio</div>
+            <div class="resultado-valor" id="sticky-proposta-right">—</div>
+            <div class="resultado-sub">/saca</div>
+        </div>
+        <!-- Detalhes toggle -->
+        <button class="btn-detalhe" onclick="toggleDetalhe()" title="Ver detalhes do cálculo">
+            <i class="bi bi-chevron-up" id="detalhe-icon"></i>
+            Detalhes
+        </button>
+        <!-- Ações -->
+        <div class="sticky-actions">
+            <button type="button" class="sticky-btn sticky-btn-calc" onclick="calcularSimulacao()">
+                <i class="bi bi-calculator"></i> Calcular
+            </button>
+            <div class="d-flex gap-1">
+                <a href="{% url 'produto:simulacao_preco_list' %}" class="sticky-btn sticky-btn-cancel flex-fill justify-content-center">
+                    <i class="bi bi-x-lg"></i> Cancelar
+                </a>
+                <button type="submit" form="simulacao-form" class="sticky-btn sticky-btn-save flex-fill justify-content-center">
+                    <i class="bi bi-save2"></i> {% if object %}Atualizar{% else %}Salvar{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Detail Panel (above sticky) ──────────────────── -->
+    <div class="detalhe-expandido" id="detalhe-expandido">
+        <div class="row g-3">
+            <div class="col-lg-5">
+                <div class="detalhe-col-title"><i class="bi bi-person-check me-1"></i>Produtor (Classificação)</div>
+                <div class="row g-2">
+                    <div class="col-3"><div class="detalhe-metric"><small>Diferencial</small><div id="left-diferencial">—</div></div></div>
+                    <div class="col-3"><div class="detalhe-metric"><small>R1</small><div id="left-resultado1">—</div></div></div>
+                    <div class="col-3"><div class="detalhe-metric"><small>R2</small><div id="left-resultado2">—</div></div></div>
+                    <div class="col-3"><div class="detalhe-metric" style="background:#d1fae5; border:1px solid #6ee7b7;"><small>Proposta</small><div style="color:#065f46;">R$ <span id="left-proposta">—</span></div></div></div>
+                </div>
+            </div>
+            <div class="col-lg-2 d-flex align-items-center justify-content-center">
+                <div class="text-center">
+                    <div class="detalhe-col-title">Diferença</div>
+                    <div class="detalhe-metric text-center">
+                        <div id="diff-proposta" style="font-size:1rem; font-weight:700;">—</div>
+                        <small id="diff-percent" style="font-size:.75rem; color:#6b7280;"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="detalhe-col-title"><i class="bi bi-award me-1"></i>Padrão Bellagio</div>
+                <div class="row g-2">
+                    <div class="col-3"><div class="detalhe-metric"><small>Diferencial</small><div id="right-diferencial">—</div></div></div>
+                    <div class="col-3"><div class="detalhe-metric"><small>R1</small><div id="right-resultado1">—</div></div></div>
+                    <div class="col-3"><div class="detalhe-metric"><small>R2</small><div id="right-resultado2">—</div></div></div>
+                    <div class="col-3"><div class="detalhe-metric" style="background:#fef3c7; border:1px solid #fcd34d;"><small>Proposta</small><div style="color:#92400e;">R$ <span id="right-proposta">—</span></div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /content-wrapper -->
+
+<!-- JSON Data Scripts -->
+<script id="templates-data"      type="application/json">{{ templates_json|safe }}</script>
+<script id="regras-data"         type="application/json">{{ regras_json|safe }}</script>
+<script id="classificacoes-data" type="application/json">{{ classificacoes_json|safe }}</script>
+<script id="qualidades-data"     type="application/json">{{ qualidades_json|safe }}</script>
+<script id="tipos-data"          type="application/json">{{ tipos_json|safe }}</script>
+
+<script>
+// ── Sticky bar: respect sidebar position ─────────────────────────────────────
+function syncStickyLeft() {
+    const mainContent = document.getElementById('mainContent')
+                     || document.querySelector('.main-content');
+    const sidebar     = document.getElementById('sidebar');
+    let left = 0;
+    if (mainContent) {
+        const rect = mainContent.getBoundingClientRect();
+        left = Math.round(rect.left);
+    } else if (sidebar) {
+        left = Math.round(sidebar.getBoundingClientRect().right);
+    }
+    ['resultado-sticky', 'detalhe-expandido'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.left = left + 'px';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Small delay ensures CSS transitions have settled
+    setTimeout(syncStickyLeft, 80);
+    // Re-sync on resize
+    window.addEventListener('resize', syncStickyLeft);
+    // Re-sync when sidebar collapses/expands
+    const sidebarEl = document.getElementById('sidebar');
+    if (sidebarEl) {
+        new MutationObserver(() => setTimeout(syncStickyLeft, 320))
+            .observe(sidebarEl, { attributes: true, attributeFilter: ['class'] });
+    }
+});
+
+// ── Global state ──────────────────────────────────────────────────────────────
+const templatesData      = JSON.parse(document.getElementById('templates-data')?.textContent || '{}');
+const regrasData         = JSON.parse(document.getElementById('regras-data')?.textContent || '{}');
+const classificacoesData = JSON.parse(document.getElementById('classificacoes-data')?.textContent || '{}');
+const qualidadesData     = JSON.parse(document.getElementById('qualidades-data')?.textContent || '{}');
+const tiposData          = JSON.parse(document.getElementById('tipos-data')?.textContent || '{}');
+
+// ── UI helpers ────────────────────────────────────────────────────────────────
+
+function atualizarSteps(step) { /* no-op: barra de progresso removida */ }
+
+function atualizarMercadoResumo() {
+    const bolsa = document.getElementById('id_bolsa_valor')?.value || '—';
+    const dolar = document.getElementById('id_dolar_valor')?.value || '—';
+    const taxa  = document.getElementById('id_taxa_manual')?.value || '—';
+    const el = document.getElementById('mercado-resumo');
+    if (el) el.textContent = `Bolsa R$${bolsa} · Dólar R$${dolar} · Taxa ${taxa}`;
+}
+
+const HIGHER_IS_BETTER = ['peneira_17'];
+const HIGHER_IS_WORSE  = ['catacao', 'fundo', 'broca', 'impureza'];
+
+function clienteInputIdFromField(field) {
+    return 'id_' + field + '_produtor';
+}
+
+function atualizarDiffs() {
+    [...HIGHER_IS_BETTER, ...HIGHER_IS_WORSE].forEach(field => {
+        const cInput = document.getElementById(clienteInputIdFromField(field));
+        const badgeId = 'diff-' + field.replace(/_/g, '-');
+        const badge = document.getElementById(badgeId);
+        if (!badge) return;
+        const cRaw = cInput?.value;
+        const tRaw = document.getElementById('id_' + field)?.value;
+        if (cRaw === '' || cRaw == null || tRaw === '' || tRaw == null) {
+            badge.textContent = '—';
+            badge.className = 'diff-badge diff-neutral';
+            return;
+        }
+        const cVal = parseFloat(cRaw);
+        const tVal = parseFloat(tRaw);
+        if (isNaN(cVal) || isNaN(tVal)) {
+            badge.textContent = '—';
+            badge.className = 'diff-badge diff-neutral';
+            return;
+        }
+        const diff = cVal - tVal;
+        if (diff === 0) {
+            badge.textContent = '=';
+            badge.className = 'diff-badge diff-neutral';
+        } else {
+            badge.textContent = diff > 0 ? '+' + diff.toFixed(1) : diff.toFixed(1);
+            const isBetter = HIGHER_IS_BETTER.includes(field) ? diff > 0 : diff < 0;
+            badge.className = 'diff-badge ' + (isBetter ? 'diff-positive' : 'diff-negative');
+        }
+    });
+}
+
+function preencherInputsCliente(classificacao) {
+    const map = {
+        'id_peneira_17_produtor': 'peneira_17',
+        'id_catacao_produtor':    'catacao',
+        'id_fundo_produtor':      'fundo',
+        'id_broca_produtor':      'broca',
+        'id_impureza_produtor':   'impureza',
+    };
+    if (!classificacao) {
+        Object.keys(map).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        document.querySelectorAll('input[name="bebidas_tipos_produtor"]').forEach(cb => cb.checked = false);
+        calcularCatacaoTotalCliente();
+        return;
+    }
+    Object.entries(map).forEach(([id, field]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = classificacao[field] != null ? parseFloat(classificacao[field]) : '';
+    });
+    document.querySelectorAll('input[name="bebidas_tipos_produtor"]').forEach(cb => {
+        const codigo = tiposData[cb.value];
+        cb.checked = codigo ? (classificacao.bebida || []).includes(codigo) : false;
+    });
+    calcularCatacaoTotalCliente();
+}
+
+function calcularCatacaoTotalCliente() {
+    const catacao = parseFloat(document.getElementById('id_catacao_produtor')?.value);
+    const fundo   = parseFloat(document.getElementById('id_fundo_produtor')?.value);
+    const el = document.getElementById('disp-catacao-total-cliente');
+    if (!el) return;
+    if (isNaN(catacao) && isNaN(fundo)) { el.textContent = '—'; return; }
+    const total = (isNaN(catacao) ? 0 : catacao) + (isNaN(fundo) ? 0 : fundo);
+    el.textContent = total.toFixed(2) + '%';
+}
+
+const fmtBRL = v => new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'}).format(v || 0);
+
+function atualizarStickyResultado(leftProposta, rightProposta) {
+    const hasLeft  = leftProposta  != null && !isNaN(leftProposta);
+    const hasRight = rightProposta != null && !isNaN(rightProposta);
+
+    document.getElementById('sticky-proposta-left').textContent  = hasLeft  ? fmtBRL(leftProposta)  : '—';
+    document.getElementById('sticky-proposta-right').textContent = hasRight ? fmtBRL(rightProposta) : '—';
+
+    if (hasLeft && hasRight) {
+        const diff = rightProposta - leftProposta;
+        const pct  = leftProposta !== 0 ? ((diff / Math.abs(leftProposta)) * 100).toFixed(2) : '0.00';
+        document.getElementById('sticky-diff').textContent    = fmtBRL(diff);
+        document.getElementById('sticky-diff-pct').textContent = (diff >= 0 ? '+' : '') + pct + '%';
+        const diffEl = document.querySelector('.resultado-diff .resultado-valor');
+        if (diffEl) diffEl.style.color = diff > 0 ? '#4ade80' : diff < 0 ? '#f87171' : '#fff';
+    } else {
+        document.getElementById('sticky-diff').textContent     = '—';
+        document.getElementById('sticky-diff-pct').textContent = '—';
+    }
+    atualizarSteps(hasLeft || hasRight ? 3 : 2);
+}
+
+function toggleDetalhe() {
+    const panel = document.getElementById('detalhe-expandido');
+    const icon  = document.getElementById('detalhe-icon');
+    panel.classList.toggle('open');
+    icon.style.transform = panel.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+function atualizarRegrasChips(regrasArr, containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (!regrasArr || regrasArr.length === 0) {
+        container.innerHTML = '<span class="text-muted small">Nenhuma regra aplicada.</span>';
+        return;
+    }
+    container.innerHTML = regrasArr.map(r => {
+        const isPos = r.includes('(+');
+        const isNeg = r.includes('(-') || (r.includes('(') && !r.includes('(+'));
+        const cls = isPos ? 'positive' : isNeg ? 'negative' : '';
+        return `<span class="regra-chip ${cls}">${r}</span>`;
+    }).join('');
+    // Update count badge
+    const totalLeft  = document.getElementById('regras-aplicadas-left')?.querySelectorAll('.regra-chip').length || 0;
+    const totalRight = document.getElementById('regras-aplicadas-right')?.querySelectorAll('.regra-chip').length || 0;
+    const badge = document.getElementById('regras-count-badge');
+    if (badge) badge.textContent = totalLeft + totalRight;
+}
+
+// ── Existing functions (unchanged) ───────────────────────────────────────────
+
+function exibirClassificacaoReal(classificacaoId) {
+    const classificacaoDisplay = document.getElementById('classificacao-real-display');
+    const classificacao = classificacoesData[classificacaoId];
+    if (!classificacao) {
+        classificacaoDisplay.innerHTML = '';
+        preencherInputsCliente(null);
+        atualizarDiffs();
+        return;
+    }
+    preencherInputsCliente(classificacao);
+    atualizarDiffs();
+    classificacaoDisplay.innerHTML = `<div data-lote="${classificacao.item_codigo}" data-qualidade="${classificacao.qualidade_nome}"></div>`;
+}
+
+function popularQualidadeComparacao() {
+    const qualidadeComparacaoSelect = document.getElementById('qualidade-comparacao');
+    const qualidadeOriginalSelect   = document.getElementById('id_qualidade_cafe');
+    if (!qualidadeComparacaoSelect || !qualidadeOriginalSelect) return;
+    qualidadeComparacaoSelect.innerHTML = '<option value="">Selecione uma qualidade...</option>';
+    Array.from(qualidadeOriginalSelect.options).forEach(option => {
+        if (option.value) {
+            const newOption = document.createElement('option');
+            newOption.value = option.value;
+            newOption.textContent = option.textContent;
+            qualidadeComparacaoSelect.appendChild(newOption);
+        }
+    });
+}
+
+function copiarDadosClassificacao() {
+    const classificacaoSelect = document.getElementById('id_classificacao_cafe');
+    if (!classificacaoSelect?.value) { alert('Selecione uma classificação primeiro'); return; }
+    const classificacao = classificacoesData[classificacaoSelect.value];
+    if (!classificacao) { alert('Dados da classificação não encontrados'); return; }
+    document.getElementById('id_peneira_17').value = classificacao.peneira_17;
+    document.getElementById('id_catacao').value    = classificacao.catacao;
+    document.getElementById('id_fundo').value      = classificacao.fundo;
+    document.getElementById('id_broca').value      = classificacao.broca;
+    document.getElementById('id_impureza').value   = classificacao.impureza;
+    const bebidaCheckboxes = document.querySelectorAll('input[name="bebidas_tipos"]');
+    bebidaCheckboxes.forEach(cb => {
+        const codigo = tiposData[cb.value];
+        cb.checked = codigo ? classificacao.bebida.includes(codigo) : false;
+    });
+    calcularCatacaoTotal();
+    atualizarDiffs();
+    calcularSimulacaoComRegras();
+}
+
+function aplicarTemplate() {
+    const qualidadeComparacaoSelect = document.getElementById('qualidade-comparacao');
+    if (!qualidadeComparacaoSelect?.value) { alert('Selecione uma qualidade para comparação primeiro'); return; }
+    const template = templatesData[qualidadeComparacaoSelect.value];
+    if (!template) { alert('Template não encontrado para esta qualidade'); return; }
+    document.getElementById('id_peneira_17').value = template.peneira_17;
+    document.getElementById('id_catacao').value    = template.catacao;
+    document.getElementById('id_fundo').value      = template.fundo;
+    document.getElementById('id_broca').value      = template.broca;
+    document.getElementById('id_impureza').value   = template.impureza;
+    const bebidaCheckboxes = document.querySelectorAll('input[name="bebidas_tipos"]');
+    bebidaCheckboxes.forEach(cb => {
+        cb.checked = template.bebidas_padrao && template.bebidas_padrao.includes(cb.value);
+    });
+    calcularCatacaoTotal();
+    atualizarDiffs();
+    calcularSimulacaoComRegras();
+}
+
+function limparCampos() {
+    ['id_peneira_17','id_catacao','id_fundo','id_broca','id_impureza'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.querySelectorAll('input[name="bebidas_tipos"]').forEach(cb => cb.checked = false);
+    calcularCatacaoTotal();
+    atualizarDiffs();
+    calcularSimulacaoComRegras();
+}
+
+function resetarTudo() {
+    // Produtor: volta aos valores originais da classificação (se houver); senão limpa
+    const classifSel = document.getElementById('id_classificacao_cafe');
+    const classif = classifSel?.value ? classificacoesData[classifSel.value] : null;
+    preencherInputsCliente(classif || null);
+
+    // Padrão Bellagio: volta aos valores originais do template da qualidade (se houver); senão limpa
+    const qualSel = document.getElementById('id_qualidade_cafe');
+    if (qualSel?.value && templatesData[qualSel.value]) {
+        preencherDadosTemplate(qualSel.value);
+    } else {
+        ['id_peneira_17','id_catacao','id_fundo','id_broca','id_impureza'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.value = '';
+        });
+        document.querySelectorAll('input[name="bebidas_tipos"]').forEach(cb => cb.checked = false);
+        calcularCatacaoTotal();
+    }
+
+    calcularCatacaoTotalCliente();
+    atualizarDiffs();
+    calcularSimulacaoComRegras();
+}
+
+function exibirTemplate(qualidadeId) { return; }
+
+function preencherDadosClassificacao(classificacaoId) {
+    // Preenche os inputs do lado Produtor (não toca no Padrão Bellagio)
+    const classificacao = classificacoesData[classificacaoId];
+    if (!classificacao) return;
+    preencherInputsCliente(classificacao);
+    atualizarDiffs();
+    calcularSimulacao();
+}
+
+function preencherDadosTemplate(qualidadeId) {
+    const template = templatesData[qualidadeId];
+    if (!template) return;
+    if (document.getElementById('id_peneira_17')) document.getElementById('id_peneira_17').value = template.peneira_17;
+    if (document.getElementById('id_catacao'))    document.getElementById('id_catacao').value    = template.catacao;
+    if (document.getElementById('id_fundo'))      document.getElementById('id_fundo').value      = template.fundo;
+    if (document.getElementById('id_broca'))      document.getElementById('id_broca').value      = template.broca;
+    if (document.getElementById('id_impureza'))   document.getElementById('id_impureza').value   = template.impureza;
+    document.querySelectorAll('input[name="bebidas_tipos"]').forEach(cb => {
+        cb.checked = template.bebidas_padrao && template.bebidas_padrao.includes(cb.value);
+    });
+    calcularCatacaoTotal();
+    atualizarDiffs();
+    calcularSimulacao();
+}
+
+function preencherValoresCotacoes() {
+    const cotacaoBolsaSelect = document.getElementById('id_cotacao_bolsa');
+    const bolsaValorInput    = document.getElementById('id_bolsa_valor');
+    if (cotacaoBolsaSelect && bolsaValorInput && cotacaoBolsaSelect.value) {
+        const valorMatch = cotacaoBolsaSelect.selectedOptions[0].textContent.match(/=\s*([\d.,]+)/);
+        if (valorMatch) bolsaValorInput.value = parseFloat(valorMatch[1].replace(',','.')).toFixed(4);
+    }
+    const cotacaoDolarSelect = document.getElementById('id_cotacao_dolar');
+    const dolarValorInput    = document.getElementById('id_dolar_valor');
+    if (cotacaoDolarSelect && dolarValorInput && cotacaoDolarSelect.value) {
+        const valorMatch = cotacaoDolarSelect.selectedOptions[0].textContent.match(/=\s*([\d.,]+)/);
+        if (valorMatch) dolarValorInput.value = parseFloat(valorMatch[1].replace(',','.')).toFixed(6);
+    }
+    atualizarMercadoResumo();
+}
+
+function calcularCatacaoTotal() {
+    const catacao = parseFloat(document.getElementById('id_catacao')?.value) || 0;
+    const fundo   = parseFloat(document.getElementById('id_fundo')?.value)   || 0;
+    const total   = catacao + fundo;
+    const el = document.getElementById('catacao-total-display');
+    if (el) el.textContent = total.toFixed(2) + '%';
+}
+
+function computeResultados({ bolsaValor, dolarValor, taxaManual, params, qualidadeId }) {
+    if (!qualidadeId) return null;
+    const qualidadeInfo = qualidadesData[qualidadeId];
+    if (!qualidadeInfo) return null;
+
+    const usarBaseSacaFixa = qualidadeInfo.usar_base_saca_fixa || false;
+    const valorBaseSacaFixo = qualidadeInfo.valor_base_saca;
+
+    let diferencialBase = 0, resultado1 = null, resultado2 = null;
+    let valorBaseSaca = 0, modoCalculo = 'dinamico';
+
+    if (usarBaseSacaFixa && valorBaseSacaFixo != null) {
+        modoCalculo = 'fixo';
+        valorBaseSaca = parseFloat(valorBaseSacaFixo);
+        const pregaoInfo = qualidadeInfo.pregao || {};
+        if (pregaoInfo.valor_percentual && parseFloat(pregaoInfo.valor_percentual) > 0) {
+            const agora = new Date();
+            const horaAtual = agora.getHours() * 100 + agora.getMinutes();
+            const diaAtual  = agora.getDay();
+            const horaAbre  = parseInt((pregaoInfo.hora_abre  || '09:00').replace(':','')) || 900;
+            const horaFecha = parseInt((pregaoInfo.hora_fecha || '17:00').replace(':','')) || 1700;
+            const ehFimDeSemana = (diaAtual === 0 || diaAtual === 6);
+            const foraDoHorario = (horaAtual < horaAbre || horaAtual > horaFecha);
+            if (ehFimDeSemana || foraDoHorario) {
+                valorBaseSaca += valorBaseSaca * (parseFloat(pregaoInfo.valor_percentual) / 100);
+            }
+        }
+    } else {
+        modoCalculo = 'dinamico';
+        diferencialBase = parseFloat(qualidadeInfo.diferencial_valor) || 0;
+        resultado1 = bolsaValor - diferencialBase;
+        resultado2 = resultado1 * taxaManual;
+        valorBaseSaca = resultado2 * dolarValor;
+    }
+
+    let ajustesTotais = 0, regrasAplicadas = [];
+    const regras = regrasData[qualidadeId] || [];
+
+    regras.forEach(regra => {
+        // Regras BEBIDA são tratadas separadamente (dependem de bebidas, não de campo numérico)
+        if (regra.modo === 'BEBIDA') {
+            const bebidasAp = regra.bebidas_aplicaveis || [];
+            if ((params.bebidas || []).some(b => bebidasAp.includes(b))) {
+                ajustesTotais += parseFloat(regra.ajuste_preco || 0);
+                regrasAplicadas.push(`Bebida: ${regra.descricao} (${regra.ajuste_preco > 0 ? '+' : ''}${regra.ajuste_preco})`);
+            }
+            return;
+        }
+        let valorParaComparar = 0, nomeParametro = '';
+        switch (regra.campo_classificacao) {
+            case 'PENEIRA':       valorParaComparar = params.peneira_17 || 0; nomeParametro = 'Peneira 17'; break;
+            case 'CATACAO':       valorParaComparar = params.catacao    || 0; nomeParametro = 'Catação';    break;
+            case 'FUNDO':         valorParaComparar = params.fundo      || 0; nomeParametro = 'Fundo';      break;
+            case 'BROCA':         valorParaComparar = params.broca      || 0; nomeParametro = 'Broca';      break;
+            case 'IMPUREZA':      valorParaComparar = params.impureza   || 0; nomeParametro = 'Impureza';   break;
+            case 'CATACAO_TOTAL': valorParaComparar = (params.catacao || 0) + (params.fundo || 0); nomeParametro = 'Catação Total'; break;
+        }
+        const valorMin = parseFloat(regra.valor_minimo  ?? 0);
+        const valorMax = parseFloat(regra.valor_maximo  ?? 999999);
+        if (valorParaComparar >= valorMin && valorParaComparar <= valorMax) {
+            if (regra.modo === 'PROGRESSIVA') {
+                const ref = parseFloat(regra.valor_referencia ?? 0);
+                const intervalo = parseFloat(regra.intervalo_progressivo ?? 1);
+                const ajusteBase = parseFloat(regra.ajuste_preco ?? 0);
+                let diferenca = 0;
+                if (regra.direcao_progressiva === 'MAIS' && valorParaComparar > ref) diferenca = valorParaComparar - ref;
+                else if (regra.direcao_progressiva === 'MENOS' && valorParaComparar < ref) diferenca = ref - valorParaComparar;
+                const mult = Math.floor(diferenca / intervalo);
+                const ajusteProgressivo = ajusteBase * mult;
+                if (ajusteProgressivo !== 0) {
+                    ajustesTotais += ajusteProgressivo;
+                    regrasAplicadas.push(`${nomeParametro}: ${regra.descricao} - ${mult}x (${ajusteProgressivo > 0 ? '+' : ''}${ajusteProgressivo.toFixed(4)})`);
+                }
+            } else {
+                ajustesTotais += parseFloat(regra.ajuste_preco || 0);
+                regrasAplicadas.push(`${nomeParametro}: ${regra.descricao} (${regra.ajuste_preco > 0 ? '+' : ''}${regra.ajuste_preco})`);
+            }
+        }
+    });
+
+    return {
+        diferencialAplicado: diferencialBase,
+        resultado1, resultado2,
+        proposta: valorBaseSaca + ajustesTotais,
+        regrasAplicadas,
+        valorBaseSeca: valorBaseSaca,
+        ajustesTotais,
+        modoCalculo
+    };
+}
+
+function atualizarModoCalculoUI(qualidadeId) {
+    const qualidadeInfo = qualidadesData[qualidadeId];
+    const usarBaseSacaFixa = qualidadeInfo?.usar_base_saca_fixa || false;
+    const container = document.getElementById('referencias-mercado-container');
+    const checkbox  = document.getElementById('atualizar-cotacoes-auto');
+    if (usarBaseSacaFixa) {
+        if (container) container.style.display = 'none';
+        if (checkbox) { checkbox.checked = false; checkbox.disabled = true; pararAtualizacaoAutomatica(); }
+    } else {
+        if (container) container.style.display = '';
+        if (checkbox) checkbox.disabled = false;
+    }
+}
+
+function verificarModoFixoGlobal() {
+    for (const qid in qualidadesData) {
+        if (qualidadesData[qid]?.usar_base_saca_fixa) return true;
+    }
+    return false;
+}
+
+function verificarModoFixoInicial() {
+    if (verificarModoFixoGlobal()) {
+        const c = document.getElementById('referencias-mercado-container');
+        if (c) c.style.display = 'none';
+        return;
+    }
+    const qcSel = document.getElementById('qualidade-comparacao');
+    if (qcSel?.value) { atualizarModoCalculoUI(qcSel.value); return; }
+    const qSel = document.getElementById('id_qualidade_cafe');
+    if (qSel?.value) { atualizarModoCalculoUI(qSel.value); return; }
+    const cSel = document.getElementById('id_classificacao_cafe');
+    if (cSel?.value) {
+        const c = classificacoesData[cSel.value];
+        if (c?.qualidade_id) { atualizarModoCalculoUI(c.qualidade_id); return; }
+    }
+    const cr = document.getElementById('cotacoes-row');
+    if (cr) cr.style.display = '';
+}
+
+function calcularSimulacaoComRegras() {
+    const bolsaValor = parseFloat(document.getElementById('id_bolsa_valor')?.value) || 0;
+    const dolarValor = parseFloat(document.getElementById('id_dolar_valor')?.value) || 0;
+    const taxaManual = parseFloat(document.getElementById('id_taxa_manual')?.value) || 0;
+
+    const classificacaoSelect      = document.getElementById('id_classificacao_cafe');
+    const qualidadeComparacaoSelect = document.getElementById('qualidade-comparacao');
+
+    let left = null, right = null;
+
+    // LEFT: Produtor (lê dos inputs editáveis do form)
+    if (classificacaoSelect?.value) {
+        const c = classificacoesData[classificacaoSelect.value];
+        const qualidadeId = c?.qualidade_id;
+        const params = {
+            peneira_17: parseFloat(document.getElementById('id_peneira_17_produtor')?.value) || 0,
+            catacao:    parseFloat(document.getElementById('id_catacao_produtor')?.value)    || 0,
+            fundo:      parseFloat(document.getElementById('id_fundo_produtor')?.value)      || 0,
+            broca:      parseFloat(document.getElementById('id_broca_produtor')?.value)      || 0,
+            impureza:   parseFloat(document.getElementById('id_impureza_produtor')?.value)   || 0,
+            bebidas:    Array.from(document.querySelectorAll('input[name="bebidas_tipos_produtor"]:checked'))
+                             .map(cb => tiposData[cb.value]).filter(Boolean)
+        };
+        left = computeResultados({ bolsaValor, dolarValor, taxaManual, params, qualidadeId });
+        if (left) {
+            const isModoFixo = left.modoCalculo === 'fixo';
+            document.getElementById('left-diferencial').textContent = isModoFixo ? 'N/A' : left.diferencialAplicado.toFixed(4);
+            document.getElementById('left-resultado1').textContent  = isModoFixo ? 'N/A' : left.resultado1.toFixed(4);
+            document.getElementById('left-resultado2').textContent  = isModoFixo ? 'N/A' : left.resultado2.toFixed(4);
+            document.getElementById('left-proposta').textContent    = left.proposta.toFixed(2);
+            const leftRegras = [...left.regrasAplicadas];
+            if (isModoFixo) leftRegras.unshift('Modo Fixo · Base: R$ ' + left.valorBaseSeca.toFixed(2));
+            atualizarRegrasChips(leftRegras, 'regras-aplicadas-left');
+        }
+    } else {
+        ['left-diferencial','left-resultado1','left-resultado2','left-proposta'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.textContent = '—';
+        });
+        atualizarRegrasChips(null, 'regras-aplicadas-left');
+    }
+
+    // RIGHT: Comparação (template)
+    if (qualidadeComparacaoSelect?.value) {
+        const params = {
+            peneira_17: parseFloat(document.getElementById('id_peneira_17')?.value) || 0,
+            catacao:    parseFloat(document.getElementById('id_catacao')?.value)    || 0,
+            fundo:      parseFloat(document.getElementById('id_fundo')?.value)      || 0,
+            broca:      parseFloat(document.getElementById('id_broca')?.value)      || 0,
+            impureza:   parseFloat(document.getElementById('id_impureza')?.value)   || 0,
+            bebidas:    Array.from(document.querySelectorAll('input[name="bebidas_tipos"]:checked'))
+                            .map(cb => tiposData[cb.value]).filter(Boolean)
+        };
+        right = computeResultados({ bolsaValor, dolarValor, taxaManual, params, qualidadeId: qualidadeComparacaoSelect.value });
+        if (right) {
+            const isModoFixo = right.modoCalculo === 'fixo';
+            document.getElementById('right-diferencial').textContent = isModoFixo ? 'N/A' : right.diferencialAplicado.toFixed(4);
+            document.getElementById('right-resultado1').textContent  = isModoFixo ? 'N/A' : right.resultado1.toFixed(4);
+            document.getElementById('right-resultado2').textContent  = isModoFixo ? 'N/A' : right.resultado2.toFixed(4);
+            document.getElementById('right-proposta').textContent    = right.proposta.toFixed(2);
+            const rightRegras = [...right.regrasAplicadas];
+            if (isModoFixo) rightRegras.unshift('Modo Fixo · Base: R$ ' + right.valorBaseSeca.toFixed(2));
+            atualizarRegrasChips(rightRegras, 'regras-aplicadas-right');
+        }
+    } else {
+        ['right-diferencial','right-resultado1','right-resultado2','right-proposta'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.textContent = '—';
+        });
+        atualizarRegrasChips(null, 'regras-aplicadas-right');
+    }
+
+    // Diff in detail panel
+    if (left && right) {
+        const diff = right.proposta - left.proposta;
+        const perc = left.proposta ? (diff / left.proposta) * 100 : 0;
+        document.getElementById('diff-proposta').textContent = fmtBRL(diff);
+        document.getElementById('diff-percent').textContent  = (perc >= 0 ? '+' : '') + perc.toFixed(2) + '%';
+    } else {
+        document.getElementById('diff-proposta').textContent = '—';
+        document.getElementById('diff-percent').textContent  = '';
+    }
+
+    // Update sticky
+    atualizarStickyResultado(left?.proposta, right?.proposta);
+}
+
+function calcularSimulacao() { calcularSimulacaoComRegras(); }
+
+// ── Event Listeners ───────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+    popularQualidadeComparacao();
+
+    // ── Helpers ─────────────────────────────────────────────────────────
+    function selecionarClassificacao(val) {
+        // Ao selecionar classificação, preenche inputs do Produtor e calcula LEFT
+        if (val) {
+            exibirClassificacaoReal(val);
+            const classif = classificacoesData[val];
+            if (classif?.qualidade_id) atualizarModoCalculoUI(classif.qualidade_id);
+            document.getElementById('card-classificacao')?.classList.add('active');
+        } else {
+            preencherInputsCliente(null);
+            atualizarDiffs();
+            document.getElementById('card-classificacao')?.classList.remove('active');
+            verificarModoFixoInicial();
+        }
+    }
+
+    // Classification change
+    const classificacaoSelect = document.getElementById('id_classificacao_cafe');
+    if (classificacaoSelect) {
+        classificacaoSelect.addEventListener('change', function() {
+            selecionarClassificacao(this.value);
+            calcularSimulacaoComRegras();
+        });
+    }
+
+    // Padrão Bellagio change (select visível = id_qualidade_cafe; espelha em qualidade-comparacao)
+    const qualidadeSelect = document.getElementById('id_qualidade_cafe');
+    if (qualidadeSelect) {
+        qualidadeSelect.addEventListener('change', function() {
+            const qcSel = document.getElementById('qualidade-comparacao');
+            if (this.value) {
+                if (qcSel) qcSel.value = this.value;
+                atualizarModoCalculoUI(this.value);
+                preencherDadosTemplate(this.value);
+                document.getElementById('card-qualidade')?.classList.add('active');
+            } else {
+                if (qcSel) qcSel.value = '';
+                document.getElementById('card-qualidade')?.classList.remove('active');
+                verificarModoFixoInicial();
+                calcularSimulacaoComRegras();
+            }
+        });
+    }
+
+    // Cotações change
+    ['id_cotacao_bolsa','id_cotacao_dolar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => { preencherValoresCotacoes(); calcularSimulacaoComRegras(); });
+    });
+
+    // Padrão Bellagio fields input → recalc + diff
+    ['id_peneira_17','id_catacao','id_fundo','id_broca','id_impureza',
+     'id_bolsa_valor','id_dolar_valor','id_taxa_manual'].forEach(fieldId => {
+        const el = document.getElementById(fieldId);
+        if (el) el.addEventListener('input', () => {
+            calcularCatacaoTotal();
+            atualizarDiffs();
+            atualizarMercadoResumo();
+            calcularSimulacaoComRegras();
+        });
+    });
+
+    // Produtor fields input → recalc + diff
+    ['id_peneira_17_produtor','id_catacao_produtor','id_fundo_produtor','id_broca_produtor','id_impureza_produtor'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+            calcularCatacaoTotalCliente();
+            atualizarDiffs();
+            calcularSimulacaoComRegras();
+        });
+    });
+
+    // Padrão Bellagio bebida checkboxes
+    document.querySelectorAll('input[name="bebidas_tipos"]').forEach(cb => {
+        cb.addEventListener('change', calcularSimulacaoComRegras);
+    });
+
+    // Produtor bebida checkboxes
+    document.querySelectorAll('input[name="bebidas_tipos_produtor"]').forEach(cb => {
+        cb.addEventListener('change', calcularSimulacaoComRegras);
+    });
+
+    // Initial load
+    setTimeout(() => {
+        preencherValoresCotacoes();
+        if (classificacaoSelect?.value) {
+            exibirClassificacaoReal(classificacaoSelect.value);
+            document.getElementById('card-classificacao')?.classList.add('active');
+        }
+        if (qualidadeSelect?.value) {
+            const qcSel = document.getElementById('qualidade-comparacao');
+            if (qcSel) qcSel.value = qualidadeSelect.value;
+            document.getElementById('card-qualidade')?.classList.add('active');
+        }
+        calcularCatacaoTotal();
+        calcularCatacaoTotalCliente();
+        calcularSimulacaoComRegras();
+        verificarModoFixoInicial();
+        atualizarMercadoResumo();
+    }, 100);
+});
+
+// ── Auto-update cotações ──────────────────────────────────────────────────────
+let intervaloCotacoes = null;
+let ultimaCotacaoBolsaId = null;
+let ultimaCotacaoDolarId = null;
+
+function inicializarUltimasCotacoes() {
+    const bs = document.getElementById('{{ form.cotacao_bolsa.id_for_label }}');
+    const ds = document.getElementById('{{ form.cotacao_dolar.id_for_label }}');
+    if (bs?.value) ultimaCotacaoBolsaId = bs.value;
+    if (ds?.value) ultimaCotacaoDolarId = ds.value;
+}
+
+async function atualizarCotacoesAutomaticamente() {
+    try {
+        const response = await fetch('{% url "produto:buscar_ultimas_cotacoes_ajax" %}', {
+            method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data.success) return;
+
+        const cbs = document.getElementById('{{ form.cotacao_bolsa.id_for_label }}');
+        const bvi = document.getElementById('{{ form.bolsa_valor.id_for_label }}');
+        const cds = document.getElementById('{{ form.cotacao_dolar.id_for_label }}');
+        const dvi = document.getElementById('{{ form.dolar_valor.id_for_label }}');
+
+        let atualizou = false;
+
+        if (data.bolsa?.id && data.bolsa.id !== ultimaCotacaoBolsaId) {
+            ultimaCotacaoBolsaId = data.bolsa.id;
+            if (cbs) {
+                let exists = Array.from(cbs.options).some(o => o.value == data.bolsa.id);
+                if (!exists) cbs.add(new Option(`Bolsa ${data.bolsa.data} = ${data.bolsa.valor}`, data.bolsa.id, true, true), 0);
+                else cbs.value = data.bolsa.id;
+                if (bvi) bvi.value = data.bolsa.valor;
+                atualizou = true;
+            }
+        }
+        if (data.dolar?.id && data.dolar.id !== ultimaCotacaoDolarId) {
+            ultimaCotacaoDolarId = data.dolar.id;
+            if (cds) {
+                let exists = Array.from(cds.options).some(o => o.value == data.dolar.id);
+                if (!exists) cds.add(new Option(`Dólar ${data.dolar.data} = ${data.dolar.valor}`, data.dolar.id, true, true), 0);
+                else cds.value = data.dolar.id;
+                if (dvi) dvi.value = data.dolar.valor;
+                atualizou = true;
+            }
+        }
+        if (atualizou) {
+            calcularSimulacaoComRegras();
+            atualizarMercadoResumo();
+            const statusBadge = document.getElementById('status-atualizacao');
+            if (statusBadge) {
+                statusBadge.textContent = 'Atualizado!';
+                statusBadge.className = 'badge bg-success ms-2';
+                setTimeout(() => { statusBadge.textContent = 'Ativo'; statusBadge.className = 'badge bg-info ms-2'; }, 2000);
+            }
+        }
+    } catch (e) { /* silently ignore */ }
+}
+
+function iniciarAtualizacaoAutomatica() {
+    if (intervaloCotacoes) clearInterval(intervaloCotacoes);
+    atualizarCotacoesAutomaticamente();
+    intervaloCotacoes = setInterval(atualizarCotacoesAutomaticamente, 30000);
+    const s = document.getElementById('status-atualizacao');
+    if (s) { s.textContent = 'Ativo'; s.className = 'badge bg-info ms-2'; }
+}
+
+function pararAtualizacaoAutomatica() {
+    if (intervaloCotacoes) { clearInterval(intervaloCotacoes); intervaloCotacoes = null; }
+    const s = document.getElementById('status-atualizacao');
+    if (s) { s.textContent = 'Inativo'; s.className = 'badge bg-secondary ms-2'; }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const checkbox = document.getElementById('atualizar-cotacoes-auto');
+    if (checkbox) {
+        inicializarUltimasCotacoes();
+        checkbox.checked = false;
+        pararAtualizacaoAutomatica();
+    }
+    window.addEventListener('beforeunload', () => { if (intervaloCotacoes) clearInterval(intervaloCotacoes); });
+});
+</script>
+{% endblock %}

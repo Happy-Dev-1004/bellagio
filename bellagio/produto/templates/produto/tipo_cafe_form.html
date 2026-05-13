@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if object %}Editar{% else %}Novo{% endif %} Tipo de Café - Bellagio
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy fw-bold">
+        <i class="bi bi-cup-hot icon-gold me-2"></i>
+        {% if object %}Editar{% else %}Novo{% endif %} Tipo de Café
+    </h1>
+    <a href="{% url 'produto:tipo_cafe_list' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card card-bellagio">
+            <div class="card-header card-header-bellagio">
+                <h5 class="mb-0">
+                    <i class="bi bi-form-text me-2"></i>
+                    Dados do Tipo de Café
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.codigo.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-tag icon-gold me-1"></i>
+                                Código *
+                            </label>
+                            {{ form.codigo }}
+                            {% if form.codigo.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.codigo.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Ex: B1B, DURO, RIADO</small>
+                        </div>
+                        
+                        <div class="col-md-8 mb-3">
+                            <label for="{{ form.nome.id_for_label }}" class="form-label text-navy fw-bold">
+                                <i class="bi bi-cup-hot icon-gold me-1"></i>
+                                Nome *
+                            </label>
+                            {{ form.nome }}
+                            {% if form.nome.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.nome.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Ex: Bebida Dura, Rio Zona, etc.</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.descricao.id_for_label }}" class="form-label text-navy fw-bold">
+                            <i class="bi bi-chat-text icon-gold me-1"></i>
+                            Descrição
+                        </label>
+                        {{ form.descricao }}
+                        {% if form.descricao.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.descricao.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">Detalhes adicionais sobre o tipo de café</small>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gold">
+                            <i class="bi bi-check-lg me-1"></i>
+                            Salvar Tipo
+                        </button>
+                        <a href="{% url 'produto:tipo_cafe_list' %}" class="btn btn-outline-navy">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card card-bellagio mb-3">
+            <div class="card-header card-header-gold">
+                <h6 class="mb-0 text-navy fw-bold">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Exemplos de Códigos
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <span class="badge badge-gold w-100">B1B</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="badge badge-navy w-100">B2B</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="badge badge-gold w-100">DURO</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="badge badge-navy w-100">RIADO</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="badge badge-gold w-100">RIO</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="badge badge-navy w-100">RZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card card-bellagio">
+            <div class="card-header card-header-bellagio">
+                <h6 class="mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    Dicas
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle icon-gold me-2"></i>
+                        <span class="text-navy">Use códigos padronizados</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle icon-gold me-2"></i>
+                        <span class="text-navy">Nome descritivo e claro</span>
+                    </li>
+                    <li class="mb-0">
+                        <i class="bi bi-check-circle icon-gold me-2"></i>
+                        <span class="text-navy">Evite caracteres especiais</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

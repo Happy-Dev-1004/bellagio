@@ -1,0 +1,2 @@
+# Procfile para Render - Opção 2: Processo Único
+web: python manage.py runserver 0.0.0.0:$PORT

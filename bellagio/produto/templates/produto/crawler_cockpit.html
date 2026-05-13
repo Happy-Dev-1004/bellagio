@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cockpit de Crawlers{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    transition: transform 0.2s;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+.execution-status {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+}
+.status-SUCESSO { background-color: #28a745; }
+.status-ERRO { background-color: #dc3545; }
+.status-EXECUTANDO { background-color: #ffc107; }
+.status-TIMEOUT { background-color: #fd7e14; }
+.crawler-card {
+    border-left: 4px solid #007bff;
+    transition: all 0.2s;
+}
+.crawler-card:hover {
+    box-shadow: 0 4px 15px rgba(0,123,255,0.1);
+}
+.progress-thin {
+    height: 4px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-robot text-primary"></i> Cockpit de Crawlers</h2>
+            <p class="text-muted mb-0">Controle e monitoramento dos crawlers de cotações</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'produto:crawler_list' %}" class="btn btn-outline-primary">
+                <i class="bi bi-list-ul"></i> Gerenciar Crawlers
+            </a>
+            <a href="{% url 'produto:setup_crawlers_padrao' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Setup Padrão
+            </a>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card text-center py-3">
+                <div class="card-body">
+                    <i class="bi bi-robot fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ total_crawlers }}</h3>
+                    <p class="mb-0">Total de Crawlers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card text-center py-3" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <div class="card-body">
+                    <i class="bi bi-play-circle fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ crawlers_ativos }}</h3>
+                    <p class="mb-0">Crawlers Ativos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card text-center py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body">
+                    <i class="bi bi-clock-history fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ total_execucoes_24h }}</h3>
+                    <p class="mb-0">Execuções (24h)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card text-center py-3" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333;">
+                <div class="card-body">
+                    <i class="bi bi-graph-up fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ taxa_sucesso|floatformat:1 }}%</h3>
+                    <p class="mb-0">Taxa de Sucesso</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Lista de Crawlers -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-list-check"></i> Status dos Crawlers</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="window.location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i> Atualizar
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    {% for crawler in crawlers %}
+                    <div class="crawler-card p-3 border-bottom">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        {% if crawler.tipo == 'DOLAR' %}
+                                            <i class="bi bi-currency-dollar text-success fs-4"></i>
+                                        {% else %}
+                                            <i class="bi bi-cup-hot text-warning fs-4"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">{{ crawler.nome }}</h6>
+                                        <small class="text-muted">{{ crawler.get_tipo_display }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                {% if crawler.ativo and crawler.status == 'ATIVO' %}
+                                    <span class="badge bg-success">Ativo</span>
+                                {% elif crawler.status == 'MANUTENCAO' %}
+                                    <span class="badge bg-warning">Manutenção</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inativo</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <small class="d-block text-muted">Execuções</small>
+                                <strong>{{ crawler.total_execucoes }}</strong>
+                            </div>
+                            <div class="col-md-2">
+                                {% if crawler.total_execucoes > 0 %}
+                                    {% widthratio crawler.execucoes_sucesso crawler.total_execucoes 100 as taxa %}
+                                    <div class="progress progress-thin mb-1">
+                                        <div class="progress-bar bg-success" style="width: {{ taxa }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ taxa }}% sucesso</small>
+                                {% else %}
+                                    <small class="text-muted">Sem execuções</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-12">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'produto:crawler_detail' crawler.pk %}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if crawler.ativo and crawler.status == 'ATIVO' %}
+                                        <button onclick="executarCrawler('{{ crawler.pk }}')" 
+                                                class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-play"></i>
+                                        </button>
+                                    {% endif %}
+                                    <a href="{% url 'produto:crawler_edit' crawler.pk %}" 
+                                       class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-gear"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-robot text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="text-muted mt-3">Nenhum crawler configurado</h5>
+                        <a href="{% url 'produto:setup_crawlers_padrao' %}" class="btn btn-primary mt-2">
+                            <i class="bi bi-plus-circle"></i> Criar Crawlers Padrão
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimas Execuções -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Últimas Execuções</h5>
+                </div>
+                <div class="card-body p-0" style="max-height: 500px; overflow-y: auto;">
+                    {% for execucao in ultimas_execucoes %}
+                    <div class="d-flex align-items-center p-3 border-bottom">
+                        <div class="execution-status status-{{ execucao.status }} me-2"></div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 small">{{ execucao.crawler.nome }}</h6>
+                            <small class="text-muted">
+                                {{ execucao.data_inicio|date:"d/m H:i" }}
+                                {% if execucao.duracao_formatada != '-' %}
+                                    • {{ execucao.duracao_formatada }}
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div>
+                            {% if execucao.status == 'SUCESSO' %}
+                                <span class="badge bg-success status-badge">OK</span>
+                            {% elif execucao.status == 'ERRO' %}
+                                <span class="badge bg-danger status-badge">ERRO</span>
+                            {% elif execucao.status == 'EXECUTANDO' %}
+                                <span class="badge bg-warning status-badge">EXEC</span>
+                            {% else %}
+                                <span class="badge bg-secondary status-badge">{{ execucao.get_status_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-clock text-muted fs-3"></i>
+                        <p class="text-muted mt-2">Nenhuma execução registrada</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Card de Ações Rápidas -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Ações Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button onclick="executarTodosCrawlers()" class="btn btn-primary">
+                            <i class="bi bi-play-fill"></i> Executar Todos os Crawlers
+                        </button>
+                        <a href="{% url 'produto:crawler_create' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-plus-circle"></i> Novo Crawler
+                        </a>
+                        <a href="{% url 'produto:agendamento_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-calendar-check"></i> Agendamentos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Loading -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <p class="mb-0">Executando crawler...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function executarCrawler(crawlerId) {
+    const modal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    modal.show();
+    
+    fetch(`/produto/crawlers/${crawlerId}/executar/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        modal.hide();
+        if (data.success) {
+            showAlert('success', `Crawler executado com sucesso! Status: ${data.status}`);
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showAlert('danger', `Erro ao executar crawler: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        modal.hide();
+        showAlert('danger', 'Erro de comunicação com o servidor');
+        console.error('Error:', error);
+    });
+}
+
+function executarTodosCrawlers() {
+    if (!confirm('Deseja executar todos os crawlers ativos?')) {
+        return;
+    }
+    
+    const crawlerCards = document.querySelectorAll('.crawler-card');
+    let executed = 0;
+    
+    crawlerCards.forEach(card => {
+        const playButton = card.querySelector('button[onclick*="executarCrawler"]');
+        if (playButton) {
+            const crawlerId = playButton.getAttribute('onclick').match(/'([^']+)'/)[1];
+            setTimeout(() => {
+                executarCrawler(crawlerId);
+            }, executed * 2000); // Executa com intervalo de 2s
+            executed++;
+        }
+    });
+    
+    if (executed === 0) {
+        showAlert('warning', 'Nenhum crawler ativo encontrado para execução');
+    } else {
+        showAlert('info', `Iniciando execução de ${executed} crawlers...`);
+    }
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Auto-refresh a cada 30 segundos
+setInterval(() => {
+    const lastRefresh = localStorage.getItem('lastRefresh');
+    const now = Date.now();
+    
+    if (!lastRefresh || (now - parseInt(lastRefresh)) > 30000) {
+        localStorage.setItem('lastRefresh', now.toString());
+        window.location.reload();
+    }
+}, 30000);
+</script>
+{% endblock %}

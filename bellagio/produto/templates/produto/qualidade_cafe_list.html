@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Qualidades de Café - Bellagio{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-navy fw-bold">
+                    <i class="bi bi-award me-2 icon-gold"></i>
+                    Qualidades de Café
+                </h2>
+                <div class="btn-group">
+                    <a href="{% url 'produto:qualidade_cafe_create' %}" class="btn btn-gold">
+                        <i class="bi bi-plus-lg me-2"></i>Nova Qualidade
+                    </a>
+                </div>
+            </div>
+
+            {% if page_obj %}
+            <div class="card card-bellagio">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-navy-gradient text-white">
+                                <tr>
+                                    <th class="ps-4">Código</th>
+                                    <th>Valor Base</th>
+                                    <th>Status</th>
+                                    <th>Descrição</th>
+                                    <th>Data Criação</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for qualidade in page_obj %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="badge badge-gold fs-6">{{ qualidade.codigo }}</span>
+                                    </td>
+                                    <td>
+                                        {% if qualidade.valor_base_saca %}
+                                            <span class="text-navy fw-semibold">R$ {{ qualidade.valor_base_saca|floatformat:2 }}</span>
+                                        {% else %}
+                                            <span class="text-muted">--</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if qualidade.ativo %}
+                                            <span class="badge bg-success">Ativo</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inativo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="text-navy">{{ qualidade.descricao|truncatechars:50|default:"Sem descrição" }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">{{ qualidade.criado_em|date:"d/m/Y H:i" }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{% url 'produto:qualidade_cafe_edit' qualidade.pk %}" 
+                                               class="btn btn-outline-navy"
+                                               title="Visualizar qualidade">
+                                                <i class="bi bi-eye me-1"></i>Ver
+                                            </a>
+                                            <a href="{% url 'produto:qualidade_cafe_edit' qualidade.pk %}"
+                                               class="btn btn-navy"
+                                               title="Editar qualidade">
+                                                <i class="bi bi-pencil me-1"></i>Editar
+                                            </a>
+                                            <a href="{% url 'produto:qualidade_cafe_delete' qualidade.pk %}"
+                                               class="btn btn-outline-gold"
+                                               title="Excluir qualidade">
+                                                <i class="bi bi-trash me-1"></i>Excluir
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Paginação -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="card-footer bg-transparent border-0">
+                        <nav aria-label="Navegação da página">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link text-navy" href="?page={{ page_obj.previous_page_number }}">
+                                            <i class="bi bi-chevron-left"></i> Anterior
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link bg-navy border-navy">
+                                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link text-navy" href="?page={{ page_obj.next_page_number }}">
+                                            Próxima <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="card card-bellagio">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-award icon-gold mb-3" style="font-size: 4rem;"></i>
+                    <h5 class="text-navy">Nenhuma qualidade de café cadastrada</h5>
+                    <p class="text-muted mb-4">Cadastre a primeira qualidade para começar.</p>
+                    <a href="{% url 'produto:qualidade_cafe_create' %}" class="btn btn-gold">
+                        <i class="bi bi-plus-lg me-2"></i>Criar Primeira Qualidade
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

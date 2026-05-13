@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Entrada de Café - Bellagio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-navy">
+        <i class="bi bi-exclamation-triangle icon-gold me-2"></i>
+        Excluir Entrada de Café
+    </h1>
+    <a href="{% url 'produto:entrada_cafe_list' %}" class="btn btn-outline-navy">
+        <i class="bi bi-arrow-left me-1"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-bellagio border-danger shadow-sm">
+            <div class="card-header card-header-bellagio bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmar Exclusão
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="bi bi-box-arrow-in-down text-danger mb-3" style="font-size: 3rem;"></i>
+                
+                <p class="mb-3 text-navy">Tem certeza que deseja excluir esta entrada de café?</p>
+                
+                <div class="bg-gold-light p-3 rounded mb-4">
+                    <h6 class="text-navy mb-3">Detalhes da Entrada:</h6>
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <p class="mb-1 text-navy"><strong>Data de Entrada:</strong> {{ object.data_entrada|date:"d/m/Y" }}</p>
+                            <p class="mb-1 text-navy"><strong>Produtor:</strong> {{ object.produtor.nome }}</p>
+                        </div>
+                        <div class="col-md-6 text-start">
+                            {% if object.numero_documento %}
+                            <p class="mb-1 text-navy"><strong>Documento:</strong> {{ object.numero_documento }}</p>
+                            {% endif %}
+                            <p class="mb-1 text-navy"><strong>Criado em:</strong> {{ object.criado_em|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                    {% if object.observacoes %}
+                    <p class="mb-0 text-center mt-2 text-navy"><strong>Observações:</strong> {{ object.observacoes|truncatechars:100 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Atenção:</strong> Esta ação irá excluir também todos os lotes relacionados a esta entrada. Esta ação não pode ser desfeita.
+                </div>
+                
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-2">
+                        <i class="bi bi-trash me-1"></i>
+                        Sim, Excluir Tudo
+                    </button>
+                    <a href="{% url 'produto:entrada_cafe_list' %}" class="btn btn-outline-navy">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

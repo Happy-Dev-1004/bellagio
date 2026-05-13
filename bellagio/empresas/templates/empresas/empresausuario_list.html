@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Usuários da Empresa{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 mb-1 text-coffee-dark">
+            <i class="bi bi-people me-2"></i>
+            Usuários da Empresa
+        </h1>
+        <p class="text-muted mb-0">Gerencie os vínculos de usuários com as empresas</p>
+    </div>
+    <a class="btn btn-coffee" href="{% url 'empresas:empresausuario_create' %}">
+        <i class="bi bi-person-plus me-2"></i>
+        Novo Vínculo
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3 fw-semibold">
+                            <i class="bi bi-person-fill me-2 text-coffee-medium"></i>
+                            Usuário
+                        </th>
+                        <th class="py-3 fw-semibold">
+                            <i class="bi bi-shield-check me-2 text-coffee-medium"></i>
+                            Papel
+                        </th>
+                        <th class="py-3 fw-semibold">
+                            <i class="bi bi-check-circle me-2 text-coffee-medium"></i>
+                            Status
+                        </th>
+                        <th class="py-3 fw-semibold text-end pe-4">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in object_list %}
+                    <tr class="border-bottom">
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-plantation-green d-flex align-items-center justify-content-center text-white me-3" 
+                                     style="width: 32px; height: 32px;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <span class="fw-medium text-coffee-dark">{{ obj.usuario.get_username }}</span>
+                            </div>
+                        </td>
+                        <td class="py-3">
+                            <span class="badge bg-coffee-light text-white">
+                                <i class="bi bi-award me-1"></i>
+                                {{ obj.get_papel_display }}
+                            </span>
+                        </td>
+                        <td class="py-3">
+                            {% if obj.ativo %}
+                                <span class="badge bg-plantation-green text-white">
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    Ativo
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-x-circle-fill me-1"></i>
+                                    Inativo
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 text-end pe-4">
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'empresas:empresausuario_update' obj.pk %}" 
+                                   class="btn btn-sm btn-outline-plantation" 
+                                   title="Editar vínculo">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'empresas:empresausuario_delete' obj.pk %}" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   title="Excluir vínculo">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="bi bi-people display-1 opacity-25 mb-3"></i>
+                            <p class="mb-0">Nenhum vínculo de usuário cadastrado ainda.</p>
+                            <small>Clique em "Novo Vínculo" para começar.</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
